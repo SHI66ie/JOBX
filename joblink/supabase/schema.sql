@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   title TEXT,
   skills TEXT[] DEFAULT '{}'::TEXT[],
   resume_url TEXT,
+  cv_data JSONB,
   rating_avg NUMERIC(3,2),
   rating_count INT DEFAULT 0,
   jobs_completed INT DEFAULT 0,
@@ -37,6 +38,9 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'resume_url') THEN
     ALTER TABLE public.users ADD COLUMN resume_url TEXT;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'cv_data') THEN
+    ALTER TABLE public.users ADD COLUMN cv_data JSONB;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'users' AND column_name = 'rating_avg') THEN
     ALTER TABLE public.users ADD COLUMN rating_avg NUMERIC(3,2);

@@ -439,15 +439,16 @@ export async function actionSaveAICV(params: {
       console.warn("Could not sync public.users profile:", profileError.message);
     }
 
-    // 4. Also store structured CV JSON in user metadata so users can edit it anytime from profile
-    try {
-      await supabase.auth.updateUser({
-        data: {
-          saved_cv_data: params.cvData,
-        },
-      });
-    } catch (saveJsonErr) {
-      console.warn("Could not persist saved_cv_data metadata:", saveJsonErr);
+    // 4. Store the structured CV JSON on the users row, not in user_metadata:
+    //    metadata ships inside the session JWT and bloats the session cookie.
+    const { error: cvError } = await supabase
+      .from("users")
+      .update({ cv_data: params.cvData })
+      .eq("id", user.id);
+    if (cvError) {
+      // cv_data column not migrated yet — keep the old behaviour so the CV isn't lost.
+      console.warn("Could not persist cv_data on users row:", cvError.message);
+      await supabase.auth.updateUser({ data: { saved_cv_data: params.cvData } });
     }
 
     // 5. Sign a short-lived URL for immediate preview/download
@@ -479,7 +480,15 @@ export async function actionLoadSavedCV(): Promise<{ data?: CVPdfData | null; er
       return { error: "Please sign in again." };
     }
 
-    const saved = (user.user_metadata?.saved_cv_data as CVPdfData) || null;
+    // Prefer the users row; fall back to the legacy metadata copy so CVs saved
+    // before the migration still load.
+    const { data: row } = await supabase
+      .from("users")
+      .select("cv_data")
+      .eq("id", user.id)
+      .maybeSingle();
+    const saved =
+      (row?.cv_data as CVPdfData) || (user.user_metadata?.saved_cv_data as CVPdfData) || null;
     return { data: saved };
   } catch (err: unknown) {
     return { error: getErrorMessage(err, "Failed to load CV data") };
