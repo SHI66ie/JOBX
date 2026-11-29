@@ -15,22 +15,20 @@ export default function WelcomeOnboarding() {
   const [name, setName] = useState("");
 
   useEffect(() => {
+    // Only the auth bridge's /?welcome=1 redirect opens the chooser.
+    if (!welcome) return;
+
     const supabase = createClient();
     let cancelled = false;
 
     supabase.auth.getUser().then(({ data }) => {
       if (cancelled) return;
       const user = data.user;
-      if (!user) return;
-
-      if (!isGoogleUser(user) || user.user_metadata?.onboarded) {
-        setOpen(false);
-        return;
-      }
+      if (!user || !isGoogleUser(user) || user.user_metadata?.onboarded) return;
 
       const first = user.user_metadata?.first_name || user.user_metadata?.full_name || user.email || "";
       setName(String(first).split(" ")[0]);
-      setOpen(welcome || true);
+      setOpen(true);
     });
 
     return () => {
