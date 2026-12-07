@@ -53,6 +53,7 @@ export default function LandingPage() {
             <a href="#register" className="text-[14.5px] font-medium text-white/70 hover:text-white">Get started</a>
           </div>
           <div className="flex items-center gap-3">
+            <Link href="/waitlist" className="hidden rounded-xl border border-white/20 px-5 py-2.5 text-[14.5px] font-semibold text-white hover:border-white sm:inline-block">Join the waitlist</Link>
             <Link href="/login" className="rounded-xl border border-white/20 px-5 py-2.5 text-[14.5px] font-semibold text-white hover:border-white">Log in</Link>
             <Link href="/signup" className="rounded-xl bg-white px-5 py-2.5 text-[14.5px] font-semibold text-[#01224F]">Register</Link>
           </div>
@@ -73,6 +74,7 @@ export default function LandingPage() {
           <div className="mt-10 flex flex-wrap items-center gap-3.5">
             <Link href="/signup" className="rounded-xl bg-white px-6 py-3 text-[14.5px] font-semibold text-[#01224F]">Find work</Link>
             <Link href="/signup?role=employer" className="rounded-xl border border-white/20 px-6 py-3 text-[14.5px] font-semibold text-white hover:border-white">Hire talent</Link>
+            <Link href="/waitlist" className="rounded-xl bg-[#ee1a63] px-6 py-3 text-[14.5px] font-semibold text-white transition hover:bg-[#d61457]">Join the waitlist</Link>
           </div>
           <div className="mt-8">
             <p className="mb-3 text-[12.5px] font-medium uppercase tracking-[0.16em] text-white/60">Follow JOMP</p>
@@ -280,6 +282,7 @@ export default function LandingPage() {
               <a href="#connection" className="hover:text-white">How it works</a>
               <a href="#stats" className="hover:text-white">Platform stats</a>
               <Link href="/signup" className="hover:text-white">Register</Link>
+              <Link href="/waitlist" className="hover:text-white">Join the waitlist</Link>
               <Link href="/login" className="hover:text-white">Log in</Link>
             </div>
           </div>

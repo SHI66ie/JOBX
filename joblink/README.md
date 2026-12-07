@@ -18,6 +18,11 @@ Set `NEXT_PUBLIC_SITE_URL=https://jomponline.com` in the Netlify environment. Do
 
 ## Database updates
 
+Waitlist signups from `/waitlist` are stored in `public.waitlist_signups`. Before they can be saved,
+run [`supabase/migrations/20261207_waitlist_signups.sql`](supabase/migrations/20261207_waitlist_signups.sql)
+in the connected project's Supabase SQL Editor. It adds the table and an insert-only RLS policy for
+anonymous visitors; the form shows an inline error until the table exists.
+
 If posting returns `PGRST204` for `jobs.company_id`, run
 [`supabase/migrations/20260929_job_posting_columns.sql`](supabase/migrations/20260929_job_posting_columns.sql)
 in the connected project's Supabase SQL Editor, then retry posting. This adds the
