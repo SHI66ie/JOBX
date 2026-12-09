@@ -41,7 +41,7 @@ export default function LandingPage() {
       <Suspense fallback={null}>
         <WelcomeOnboarding />
       </Suspense>
-      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#01224F]/95 backdrop-blur-md">
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#01224F]">
         <div className="mx-auto flex h-[68px] max-w-[1120px] items-center justify-between px-7">
           <Link href="/" className="text-white">
             <Logo variant="lockup" tone="white" className="h-10" markClassName="h-8 w-8" />
@@ -53,37 +53,30 @@ export default function LandingPage() {
             <a href="#register" className="text-[14.5px] font-medium text-white/70 hover:text-white">Get started</a>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/waitlist" className="hidden rounded-xl border border-white/20 px-5 py-2.5 text-[14.5px] font-semibold text-white hover:border-white sm:inline-block">Join the waitlist</Link>
-            <Link href="/login" className="rounded-xl border border-white/20 px-5 py-2.5 text-[14.5px] font-semibold text-white hover:border-white">Log in</Link>
-            <Link href="/signup" className="rounded-xl bg-white px-5 py-2.5 text-[14.5px] font-semibold text-[#01224F]">Register</Link>
+            <Link href="/waitlist" className="hidden rounded-lg border border-white/20 px-5 py-2.5 text-[14.5px] font-medium text-white/80 transition hover:border-white hover:text-white sm:inline-block">Join the waitlist</Link>
+            <Link href="/login" className="rounded-lg px-4 py-2.5 text-[14.5px] font-medium text-white/80 transition hover:text-white">Log in</Link>
+            <Link href="/signup" className="rounded-lg bg-white px-5 py-2.5 text-[14.5px] font-semibold text-[#01224F] transition hover:bg-white/90">Create account</Link>
           </div>
         </div>
       </nav>
-      <header className="relative overflow-hidden bg-[#01224F] pb-[120px] pt-[100px]">
-        <div className="relative z-10 mx-auto max-w-[1120px] px-7">
-          <div className="mb-1 text-[13px] font-semibold uppercase tracking-[0.22em] text-white/70">
-            <Logo variant="lockup" tone="white" className="h-12" markClassName="h-10 w-10" />
-            <span className="mt-4 block text-[12.5px] font-medium tracking-[0.16em]">{APP_TAGLINE.toUpperCase()}</span>
-          </div>
-          <h1 className="mt-6 max-w-[780px] text-[clamp(36px,6vw,64px)] font-bold leading-[1.05] text-white" style={{ fontFamily: "var(--font-heading)" }}>
-            Build Your Career<br />With {APP_NAME}
+      <header className="bg-[#01224F] pb-24 pt-20 sm:pt-28">
+        <div className="mx-auto max-w-[1120px] px-7">
+          <p className="text-[13px] font-medium uppercase tracking-[0.18em] text-white/60">{APP_TAGLINE}</p>
+          <h1 className="mt-6 max-w-[760px] text-[clamp(36px,5.6vw,60px)] font-bold leading-[1.08] text-white" style={{ fontFamily: "var(--font-heading)" }}>
+            Good work starts with a real conversation.
           </h1>
-          <p className="mt-7 max-w-[520px] text-[17px] leading-relaxed text-white/70">
-            Pursue real career paths through employer-posted positions, connect with top companies, and access free tools backed by {APP_NAME}&apos;s expertise — built for applicants and employers who want to work on open ground.
+          <p className="mt-6 max-w-[560px] text-[17.5px] leading-[1.7] text-white/75">
+            {APP_NAME} puts people and employers in direct contact. Browse roles that are actually open, apply in a few minutes, and hear back from the person doing the hiring.
           </p>
-          <div className="mt-10 flex flex-wrap items-center gap-3.5">
-            <Link href="/signup" className="rounded-xl bg-white px-6 py-3 text-[14.5px] font-semibold text-[#01224F]">Find work</Link>
-            <Link href="/signup?role=employer" className="rounded-xl border border-white/20 px-6 py-3 text-[14.5px] font-semibold text-white hover:border-white">Hire talent</Link>
-            <Link href="/waitlist" className="rounded-xl bg-[#ee1a63] px-6 py-3 text-[14.5px] font-semibold text-white transition hover:bg-[#d61457]">Join the waitlist</Link>
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <Link href="/signup" className="rounded-lg bg-white px-6 py-3.5 text-[15px] font-semibold text-[#01224F] transition hover:bg-white/90">Find a job</Link>
+            <Link href="/signup?role=employer" className="rounded-lg border border-white/30 px-6 py-3.5 text-[15px] font-semibold text-white transition hover:border-white hover:bg-white/5">Hire talent</Link>
+            <Link href="/waitlist" className="px-3 py-3.5 text-[15px] font-medium text-white/75 underline-offset-4 transition hover:text-white hover:underline">Join the waitlist</Link>
           </div>
-          <div className="mt-8">
-            <p className="mb-3 text-[12.5px] font-medium uppercase tracking-[0.16em] text-white/60">Follow JOMP</p>
-            <SocialLinks />
-          </div>
-          <div className="mt-16 flex flex-wrap gap-12">
-            <div><strong className="block text-[26px] font-bold text-white">12k+</strong><span className="text-[13.5px] text-white/70">Verified applicants</span></div>
-            <div><strong className="block text-[26px] font-bold text-white">3.4k+</strong><span className="text-[13.5px] text-white/70">Employers hiring</span></div>
-            <div><strong className="block text-[26px] font-bold text-white">98%</strong><span className="text-[13.5px] text-white/70">Jobs completed on time</span></div>
+          <div className="mt-16 grid max-w-[640px] grid-cols-3 gap-8 border-t border-white/15 pt-8">
+            <div><strong className="block text-[28px] font-bold text-white">12k+</strong><span className="text-[13.5px] text-white/65">Applicants</span></div>
+            <div><strong className="block text-[28px] font-bold text-white">3.4k+</strong><span className="text-[13.5px] text-white/65">Employers</span></div>
+            <div><strong className="block text-[28px] font-bold text-white">98%</strong><span className="text-[13.5px] text-white/65">On-time delivery</span></div>
           </div>
         </div>
       </header>
@@ -91,13 +84,13 @@ export default function LandingPage() {
         <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-14 px-7 lg:grid-cols-2">
           <div className="reveal">
             <span className="inline-flex rounded-full bg-[#01224F]/10 px-4 py-1.5 text-[12.5px] font-semibold uppercase tracking-wider text-[#01224F]">For employers</span>
-            <h2 className="mt-5 max-w-[520px] text-[clamp(28px,4vw,42px)] font-bold leading-tight text-[#01224F]" style={{ fontFamily: "var(--font-heading)" }}>Get the best applicants to get the job done.</h2>
-            <p className="mt-5 max-w-[480px] text-[16.5px] leading-relaxed text-[#111111]/70">Post a role once and reach vetted applicants with real work history and ratings.</p>
+            <h2 className="mt-5 max-w-[520px] text-[clamp(28px,4vw,42px)] font-bold leading-tight text-[#01224F]" style={{ fontFamily: "var(--font-heading)" }}>Meet people who are ready to do the work.</h2>
+            <p className="mt-5 max-w-[480px] text-[16.5px] leading-relaxed text-[#111111]/70">Post a role once. Read real profiles, ask real questions, and make decisions with the full picture in front of you.</p>
             <div className="mt-8 flex flex-col gap-5">
               {[
-                ["01", "Vetted, ranked talent", "Check track records before you hire."],
-                ["02", "Post once, reach thousands", "Reach applicants looking for your exact skill set."],
-                ["03", "Free hiring tools", "Screening, messaging and tracking built in."],
+                ["01", "Profiles you can trust", "See experience and track record before you reach out."],
+                ["02", "One posting, the right people", "Reach applicants searching for your exact skill set."],
+                ["03", "Everything in one place", "Screening, messaging and tracking are built in."],
               ].map(([n, title, body]) => (
                 <div key={n} className="flex gap-3.5">
                   <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] bg-[#01224F] text-[14px] font-bold text-white">{n}</div>
@@ -109,20 +102,20 @@ export default function LandingPage() {
               ))}
             </div>
           </div>
-          <div className="reveal relative min-h-[380px] overflow-hidden rounded-[28px] bg-[#01224F] p-8 text-white">
-            <span className="absolute right-6 top-6 h-[38px] w-[38px] rotate-[10deg] rounded-[10px] bg-[#ee1a63]" />
+          <div className="reveal relative min-h-[380px] overflow-hidden rounded-2xl bg-[#01224F] p-8 text-white">
+            <p className="mb-5 text-[12.5px] font-medium uppercase tracking-[0.16em] text-white/60">Recently posted</p>
             {[
-              { name: "Product Designer", meta: "4.9 · 62 jobs", rate: "$45/hr", bg: "linear-gradient(135deg,#2fd8d0,#1aa9a2)" },
-              { name: "Backend Engineer", meta: "5.0 · 40 jobs", rate: "$60/hr", bg: "linear-gradient(135deg,#ee1a63,#ff4d8d)" },
-              { name: "Content Strategist", meta: "4.8 · 88 jobs", rate: "$32/hr", bg: "linear-gradient(135deg,#f2871f,#ffb35c)" },
+              { name: "Product Designer", meta: "Abuja · Full-time", rate: "Open" },
+              { name: "Backend Engineer", meta: "Remote · Contract", rate: "Open" },
+              { name: "Content Strategist", meta: "Lagos · Part-time", rate: "Open" },
             ].map((card) => (
               <div key={card.name} className="mb-3.5 flex items-center gap-3.5 rounded-2xl border border-white/10 bg-[#001c40] px-5 py-4">
-                <div className="h-11 w-11 shrink-0 rounded-full" style={{ background: card.bg }} />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[14px] font-semibold text-white">{card.name.split(" ").map((w) => w[0]).join("")}</div>
                 <div>
                   <h5 className="text-[14.5px] font-semibold text-white">{card.name}</h5>
                   <span className="text-[12.5px] text-white/60">{card.meta}</span>
                 </div>
-                <div className="ml-auto text-[13.5px] font-bold text-white">{card.rate}</div>
+                <div className="ml-auto rounded-full border border-white/20 px-3 py-1 text-[12px] font-medium text-white/80">{card.rate}</div>
               </div>
             ))}
           </div>
@@ -139,7 +132,7 @@ export default function LandingPage() {
               ["DIRECT", "No hidden middlemen", "Applicants and employers message and negotiate directly on the platform."],
               ["FAIR", "Reputation both ways", "Ratings run in both directions, so trust is earned by everyone on JOMP."],
             ].map(([kicker, title, body]) => (
-              <div key={kicker} className="reveal rounded-[18px] border border-white/10 bg-white/5 p-6">
+              <div key={kicker} className="reveal rounded-xl border border-white/10 bg-white/5 p-6">
                 <div className="text-[13px] font-bold tracking-[0.1em] text-white">{kicker}</div>
                 <h4 className="mt-2.5 text-[16px] font-semibold text-white">{title}</h4>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-white/60">{body}</p>
@@ -156,11 +149,11 @@ export default function LandingPage() {
             <p className="mt-4 text-[16px] leading-relaxed text-[#111111]/70">A quick look at who&apos;s on the platform, and how many applicants go on to get hired.</p>
           </div>
           <div className="mt-10 grid grid-cols-1 items-stretch gap-7 lg:grid-cols-[0.85fr_1.15fr]">
-            <div className="reveal rounded-[28px] bg-[#01224F] p-9 text-white">
+            <div className="reveal rounded-2xl bg-[#01224F] p-9 text-white">
               <span className="text-[13px] font-semibold uppercase tracking-[0.22em] text-white/70">Platform mix</span>
               <h3 className="mt-2.5 text-[20px] font-semibold text-white">Applicants vs Employers</h3>
               <div className="my-8 flex justify-center">
-                <div className="flex h-[190px] w-[190px] shrink-0 items-center justify-center rounded-full" style={{ background: "conic-gradient(#2fd8d0 0% 72%, #ee1a63 72% 100%)" }}>
+                <div className="flex h-[190px] w-[190px] shrink-0 items-center justify-center rounded-full" style={{ background: "conic-gradient(#ffffff 0% 72%, rgba(255,255,255,0.25) 72% 100%)" }}>
                   <div className="flex h-[120px] w-[120px] flex-col items-center justify-center rounded-full bg-[#01224F]">
                     <strong className="text-[26px] font-bold text-white">72%</strong>
                     <span className="mt-1 text-xs text-white/60">Applicants</span>
@@ -168,12 +161,12 @@ export default function LandingPage() {
                 </div>
               </div>
               <div className="flex flex-col gap-3">
-                <div className="flex items-center gap-2.5 text-[14px] text-[#dfe6f5]"><span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#2fd8d0]" /><span>Applicants</span><span className="ml-auto font-bold text-white">72%</span></div>
-                <div className="flex items-center gap-2.5 text-[14px] text-[#dfe6f5]"><span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#ee1a63]" /><span>Employers</span><span className="ml-auto font-bold text-white">28%</span></div>
+                <div className="flex items-center gap-2.5 text-[14px] text-[#dfe6f5]"><span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white" /><span>Applicants</span><span className="ml-auto font-bold text-white">72%</span></div>
+                <div className="flex items-center gap-2.5 text-[14px] text-[#dfe6f5]"><span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white/25" /><span>Employers</span><span className="ml-auto font-bold text-white">28%</span></div>
               </div>
             </div>
-            <div className="reveal rounded-[28px] bg-[#01224F] p-9 text-white">
-              <span className="text-[13px] font-semibold uppercase tracking-[0.22em] text-[#f2871f]">Growth index</span>
+            <div className="reveal rounded-2xl bg-[#01224F] p-9 text-white">
+              <span className="text-[13px] font-semibold uppercase tracking-[0.22em] text-white/70">Growth index</span>
               <h3 className="mt-2.5 text-[20px] font-semibold text-white">Applicants & Employed Applicants</h3>
               <svg className="mt-7 block h-auto w-full" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid meet">
                 <g stroke="rgba(255,255,255,0.08)" strokeWidth="1">
@@ -200,19 +193,19 @@ export default function LandingPage() {
                 </g>
                 <defs>
                   <linearGradient id="applicantFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2fd8d0" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#2fd8d0" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
                   </linearGradient>
                   <linearGradient id="employedFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#f2871f" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#f2871f" stopOpacity="0" />
+                    <stop offset="0%" stopColor="rgba(255,255,255,0.55)" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="rgba(255,255,255,0.55)" stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 <path d="M40,250 L40,210 L156,185 L272,154 L388,112 L504,62 L620,20 L620,250 Z" fill="url(#applicantFill)" />
-                <path d="M40,210 L156,185 L272,154 L388,112 L504,62 L620,20" fill="none" stroke="#2fd8d0" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M40,210 L156,185 L272,154 L388,112 L504,62 L620,20" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M40,250 L40,239 L156,229 L272,214 L388,196 L504,173 L620,148 L620,250 Z" fill="url(#employedFill)" />
-                <path d="M40,239 L156,229 L272,214 L388,196 L504,173 L620,148" fill="none" stroke="#f2871f" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                <g fill="#2fd8d0">
+                <path d="M40,239 L156,229 L272,214 L388,196 L504,173 L620,148" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                <g fill="#ffffff">
                   <circle cx="40" cy="210" r="4" />
                   <circle cx="156" cy="185" r="4" />
                   <circle cx="272" cy="154" r="4" />
@@ -220,7 +213,7 @@ export default function LandingPage() {
                   <circle cx="504" cy="62" r="4" />
                   <circle cx="620" cy="20" r="4" />
                 </g>
-                <g fill="#f2871f">
+                <g fill="rgba(255,255,255,0.55)">
                   <circle cx="40" cy="239" r="4" />
                   <circle cx="156" cy="229" r="4" />
                   <circle cx="272" cy="214" r="4" />
@@ -230,10 +223,10 @@ export default function LandingPage() {
                 </g>
               </svg>
               <div className="mt-5 flex flex-wrap gap-6">
-                <div className="flex items-center gap-2.5 text-[14px] text-[#dfe6f5]"><span className="h-2.5 w-2.5 rounded-full bg-[#2fd8d0]" />Applicants</div>
-                <div className="flex items-center gap-2.5 text-[14px] text-[#dfe6f5]"><span className="h-2.5 w-2.5 rounded-full bg-[#f2871f]" />Employed applicants</div>
+                <div className="flex items-center gap-2.5 text-[14px] text-[#dfe6f5]"><span className="h-2.5 w-2.5 rounded-full bg-white" />Applicants</div>
+                <div className="flex items-center gap-2.5 text-[14px] text-[#dfe6f5]"><span className="h-2.5 w-2.5 rounded-full bg-[rgba(255,255,255,0.55)]" />Employed applicants</div>
               </div>
-              <p className="mt-5 border-t border-white/10 pt-4 text-[13.5px] leading-relaxed text-white/60">By June, <strong className="text-[#2fd8d0]">44%</strong> of applicants on JOMP had been hired for at least one role.</p>
+              <p className="mt-5 border-t border-white/10 pt-4 text-[13.5px] leading-relaxed text-white/60">By June, <strong className="text-white">44%</strong> of applicants on JOMP had been hired for at least one role.</p>
             </div>
           </div>
         </div>
@@ -246,7 +239,7 @@ export default function LandingPage() {
             <p className="mt-4 text-[16px] leading-relaxed text-[#111111]/70">Two paths, one open platform. Pick the one that&apos;s yours and set up your profile in minutes.</p>
           </div>
           <div className="mt-14 grid grid-cols-1 gap-7 md:grid-cols-2">
-            <div className="reveal rounded-[26px] border border-white/15 bg-[#01224F] p-10 text-white">
+            <div className="reveal rounded-2xl border border-white/15 bg-[#01224F] p-10 text-white">
               <div className="mb-5 flex h-[52px] w-[52px] items-center justify-center rounded-[15px] bg-white/10 text-[20px] font-bold text-white">A</div>
               <h3 className="text-[23px] font-bold">I&apos;m an applicant</h3>
               <p className="mt-3 max-w-[340px] text-[14.5px] leading-relaxed text-white/70">Find real, employer-posted work in your field and get paid for jobs you finish.</p>
@@ -255,9 +248,9 @@ export default function LandingPage() {
                 <li className="flex items-center gap-2.5"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" />Apply directly to open roles, no bidding wars</li>
                 <li className="flex items-center gap-2.5"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" />Get rated and build your reputation over time</li>
               </ul>
-              <Link href="/signup" className="mt-7 flex w-full items-center justify-center rounded-xl bg-white py-3.5 text-[14.5px] font-semibold text-[#01224F]">Register as an applicant</Link>
+              <Link href="/signup" className="mt-7 flex w-full items-center justify-center rounded-lg bg-white py-3.5 text-[14.5px] font-semibold text-[#01224F]">Register as an applicant</Link>
             </div>
-            <div className="reveal rounded-[26px] border border-[#01224F]/15 bg-white p-10 text-[#111111]">
+            <div className="reveal rounded-2xl border border-[#01224F]/15 bg-white p-10 text-[#111111]">
               <div className="mb-5 flex h-[52px] w-[52px] items-center justify-center rounded-[15px] bg-[#01224F] text-[20px] font-bold text-white">E</div>
               <h3 className="text-[23px] font-bold text-[#01224F]">I&apos;m an employer</h3>
               <p className="mt-3 max-w-[340px] text-[14.5px] leading-relaxed text-[#111111]/70">Post a role and connect with applicants who are ready to get the job done.</p>
@@ -266,7 +259,7 @@ export default function LandingPage() {
                 <li className="flex items-center gap-2.5"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#01224F]" />Review real work history before you hire</li>
                 <li className="flex items-center gap-2.5"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#01224F]" />Manage hires with free built-in tools</li>
               </ul>
-              <Link href="/signup?role=employer" className="mt-7 flex w-full items-center justify-center rounded-xl bg-[#01224F] py-3.5 text-[14.5px] font-semibold text-white">Register as an employer</Link>
+              <Link href="/signup?role=employer" className="mt-7 flex w-full items-center justify-center rounded-lg bg-[#01224F] py-3.5 text-[14.5px] font-semibold text-white">Register as an employer</Link>
             </div>
           </div>
         </div>
@@ -299,11 +292,11 @@ export default function LandingPage() {
                 </p>
                 <div className="flex flex-col gap-2">
                   <Link href="/terms" className="hover:text-white transition flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
                     <span>Candidate Terms of Service</span>
                   </Link>
                   <Link href="/employer-terms" className="hover:text-white transition flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
                     <span>Employer Terms &amp; Conditions</span>
                   </Link>
                 </div>
@@ -314,11 +307,11 @@ export default function LandingPage() {
                 </p>
                 <div className="flex flex-col gap-2">
                   <Link href="/privacy" className="hover:text-white transition flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
                     <span>Privacy Policy</span>
                   </Link>
                   <Link href="/cookies" className="hover:text-white transition flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
                     <span>Cookie Policy &amp; Acceptable Use</span>
                   </Link>
                 </div>
