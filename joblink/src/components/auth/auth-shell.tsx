@@ -88,13 +88,7 @@ export function AuthHeading({ title, description }: { title: string; description
 function AuthShowcase({ title, body }: Showcase) {
   return (
     <aside className="sticky top-0 hidden h-screen p-3 lg:block">
-      <div className="auth-showcase relative flex h-full flex-col justify-between overflow-hidden rounded-[28px] bg-[#000f24] p-10 xl:p-12">
-        <div aria-hidden className="auth-aurora">
-          <span className="auth-blob auth-blob-1" />
-          <span className="auth-blob auth-blob-2" />
-          <span className="auth-blob auth-blob-3" />
-        </div>
-        <div aria-hidden className="auth-grain" />
+      <div className="auth-showcase relative flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-[#01224F] p-10 xl:p-12">
 
         <Logo variant="mark" tone="white" className="relative h-10 w-10 opacity-90" />
 
