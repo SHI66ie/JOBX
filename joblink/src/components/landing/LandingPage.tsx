@@ -53,6 +53,7 @@ export default function LandingPage() {
             <a href="#register" className="text-[14.5px] font-medium text-white/70 hover:text-white">Get started</a>
           </div>
           <div className="flex items-center gap-3">
+            <Link href="/waitlist" className="hidden rounded-lg border border-white/20 px-5 py-2.5 text-[14.5px] font-medium text-white/80 transition hover:border-white hover:text-white sm:inline-block">Join the waitlist</Link>
             <Link href="/login" className="rounded-lg px-4 py-2.5 text-[14.5px] font-medium text-white/80 transition hover:text-white">Log in</Link>
             <Link href="/signup" className="rounded-lg bg-white px-5 py-2.5 text-[14.5px] font-semibold text-[#01224F] transition hover:bg-white/90">Create account</Link>
           </div>
@@ -274,6 +275,7 @@ export default function LandingPage() {
               <a href="#connection" className="hover:text-white">How it works</a>
               <a href="#stats" className="hover:text-white">Platform stats</a>
               <Link href="/signup" className="hover:text-white">Register</Link>
+              <Link href="/waitlist" className="hover:text-white">Join the waitlist</Link>
               <Link href="/login" className="hover:text-white">Log in</Link>
             </div>
           </div>
