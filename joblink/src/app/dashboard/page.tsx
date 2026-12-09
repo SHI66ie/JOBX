@@ -10,7 +10,8 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { AINicheSearch } from "@/components/dashboard/ai-niche-search";
 import { AICVArranger } from "@/components/ai/ai-cv-arranger";
 import { JOB_TYPES, jobTypeOf, matchSkills, sanitizeSearch, type JobListing } from "@/lib/jobs";
-import { candidateProfileFromMeta, profileStrength } from "@/lib/profile";
+import { profileStrength } from "@/lib/profile";
+import { loadCandidateProfile } from "@/lib/public-user";
 import { signResume } from "@/lib/resumes";
 import { cn } from "@/lib/utils";
 
@@ -27,7 +28,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
   }
 
   const meta = user.user_metadata ?? {};
-  const profile = candidateProfileFromMeta(meta);
+  const profile = await loadCandidateProfile(supabase, user);
   const applicant = { ...profile, email: user.email ?? "", resumeViewUrl: await signResume(supabase, profile.resumeUrl) };
   const skills = profile.skills;
 

@@ -3,7 +3,7 @@
 -- session cookie on every request. Large CVs pushed the Cookie header past
 -- Netlify's ~16 KB request limit, where requests die with an empty HTTP 400 — a
 -- blank white page that a reload can never fix. Keep it on the users row instead.
---   supabase db query --linked -f supabase/migrations/20261129_users_cv_data.sql
+--   supabase db query --remote -f supabase/migrations/20261129_users_cv_data.sql
 BEGIN;
 
 ALTER TABLE public.users ADD COLUMN IF NOT EXISTS cv_data JSONB;

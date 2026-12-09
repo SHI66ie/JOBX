@@ -4,7 +4,7 @@ import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { COVER_NOTE_LIMIT } from "@/lib/applications";
-import { candidateProfileFromMeta } from "@/lib/profile";
+import { loadCandidateProfile, persistCandidateProfile } from "@/lib/public-user";
 import { ownsResume, resumePath, signResume } from "@/lib/resumes";
 
 export async function createCompanyProfile(formData: FormData) {
@@ -97,7 +97,8 @@ export async function applyForJob(jobId: string, input: { coverLetter?: string }
   // The CV is read from the profile on the server, never trusted from the client,
   // and its object path is snapshotted onto the application so later profile edits
   // don't change what was sent (storage RLS lets the employer open exactly this file).
-  const stored = String(user.user_metadata?.resume_url || "");
+  const profile = await loadCandidateProfile(supabase, user);
+  const stored = profile.resumeUrl;
   const resume_url = ownsResume(stored, user.id) ? resumePath(stored) : null;
   if (!resume_url) {
     return { error: "Add your CV to your profile before applying." };
@@ -112,7 +113,6 @@ export async function applyForJob(jobId: string, input: { coverLetter?: string }
     return { error: "This job is no longer taking applications." };
   }
 
-  const profile = candidateProfileFromMeta(user.user_metadata);
   const application = {
     job_id: jobId,
     candidate_id: user.id,
@@ -157,9 +157,9 @@ export async function saveResume(path: string): Promise<{ error?: string; path?:
     return { error: "That CV upload didn't go through. Please try again." };
   }
 
-  const { error } = await supabase.auth.updateUser({ data: { resume_url } });
+  const { error } = await persistCandidateProfile(supabase, user, { resume_url });
   if (error) {
-    return { error: error.message };
+    return { error };
   }
 
   revalidatePath("/dashboard", "layout");
@@ -220,19 +220,15 @@ export async function updateCandidateProfile(input: {
     return { error: "That CV link doesn't look right. Try uploading it again." };
   }
 
-  const { error } = await supabase.auth.updateUser({
-    data: { first_name, last_name, title, bio, skills, resume_url },
-  });
+  const { error } = await persistCandidateProfile(
+    supabase,
+    user,
+    { first_name, last_name, bio, title, skills, resume_url },
+    { first_name, last_name },
+  );
   if (error) {
-    return { error: error.message };
+    return { error };
   }
-
-  // Keep the public profile row (what employers see) in sync; not fatal if it fails.
-  const { error: profileError } = await supabase
-    .from("users")
-    .update({ first_name, last_name, bio, title, skills, resume_url })
-    .eq("id", user.id);
-  if (profileError) console.warn("Could not sync public.users profile:", profileError.message);
 
   revalidatePath("/dashboard", "layout");
   return {};

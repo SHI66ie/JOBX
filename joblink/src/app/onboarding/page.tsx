@@ -1,6 +1,7 @@
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
 import { getUserRoles, hasCompletedOnboarding } from "@/utils/auth";
+import { loadCandidateProfile } from "@/lib/public-user";
 import OnboardingForm from "./onboarding-form";
 import EmployerOnboardingForm from "./employer-onboarding-form";
 
@@ -39,16 +40,17 @@ export default async function OnboardingPage({
   // redirect here would yank people off the success screen.
   const isComplete = hasCompletedOnboarding(user, isEmployer ? "employer" : "candidate");
 
-  const names = nameFromUser(user);
+  const [names, profile] = await Promise.all([
+    Promise.resolve(nameFromUser(user)),
+    loadCandidateProfile(supabase, user),
+  ]);
   const initialData = {
-    firstName: names.firstName,
-    lastName: names.lastName,
+    firstName: profile.firstName || names.firstName,
+    lastName: profile.lastName || names.lastName,
     email: user.email || "",
-    title: String(user.user_metadata?.title || ""),
-    bio: String(user.user_metadata?.bio || ""),
-    skills: Array.isArray(user.user_metadata?.skills)
-      ? user.user_metadata.skills.join(", ")
-      : String(user.user_metadata?.skills || ""),
+    title: profile.title,
+    bio: profile.bio,
+    skills: profile.skills.join(", "),
   };
 
   return isEmployer ? (

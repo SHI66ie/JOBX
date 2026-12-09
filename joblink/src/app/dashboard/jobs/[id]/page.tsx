@@ -13,7 +13,7 @@ import { AIMockInterview } from "@/components/ai/ai-mock-interview";
 import { AISalaryAdvisor } from "@/components/ai/ai-salary-advisor";
 import { Icon } from "@/components/ui/icon";
 import { applyJob, getJobListing, matchSkills } from "@/lib/jobs";
-import { candidateProfileFromMeta } from "@/lib/profile";
+import { loadCandidateProfile } from "@/lib/public-user";
 import { signResume } from "@/lib/resumes";
 import { JobPostingSchema } from "@/components/jobs/job-posting-schema";
 
@@ -72,9 +72,10 @@ export default async function CandidateJobPage({ params }: { params: Promise<{ i
     redirect("/login");
   }
 
-  const [job, { data: application }] = await Promise.all([
+  const [job, { data: application }, profile] = await Promise.all([
     getJobListing(supabase, id, { publishedOnly: true }),
     supabase.from("applications").select("id").eq("job_id", id).eq("candidate_id", user.id).maybeSingle(),
+    loadCandidateProfile(supabase, user),
   ]);
 
   const back = (
@@ -100,7 +101,6 @@ export default async function CandidateJobPage({ params }: { params: Promise<{ i
     );
   }
 
-  const profile = candidateProfileFromMeta(user.user_metadata);
   const resumeViewUrl = application ? null : await signResume(supabase, profile.resumeUrl);
   const matched = matchSkills(job, profile.skills);
 

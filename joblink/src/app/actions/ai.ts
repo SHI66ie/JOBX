@@ -50,6 +50,7 @@ import {
 import { createClient } from "@/utils/supabase/server";
 import { generateAICVPdf, type CVPdfData } from "@/lib/cv-pdf";
 import { RESUME_BUCKET } from "@/lib/resumes";
+import { persistCandidateProfile } from "@/lib/public-user";
 import { revalidatePath } from "next/cache";
 
 function getErrorMessage(err: unknown, fallback: string): string {
@@ -413,7 +414,7 @@ export async function actionSaveAICV(params: {
       return { error: "Failed to save AI-generated CV. Please try again." };
     }
 
-    // 3. Persist to auth metadata and public users row
+    // 3. Persist profile fields on public.users (not user_metadata) to keep the JWT cookie small.
     const first_name = params.profileUpdate.firstName.trim().slice(0, 60);
     const last_name = params.profileUpdate.lastName.trim().slice(0, 60);
     const title = params.profileUpdate.title.trim().slice(0, 100);
@@ -423,20 +424,14 @@ export async function actionSaveAICV(params: {
     ).slice(0, 30);
     const resume_url = objectPath;
 
-    const { error: metaError } = await supabase.auth.updateUser({
-      data: { first_name, last_name, title, bio, skills, resume_url },
-    });
-    if (metaError) {
-      return { error: metaError.message };
-    }
-
-    // Sync public profile (non-fatal)
-    const { error: profileError } = await supabase
-      .from("users")
-      .update({ first_name, last_name, bio, title, skills, resume_url })
-      .eq("id", user.id);
+    const { error: profileError } = await persistCandidateProfile(
+      supabase,
+      user,
+      { first_name, last_name, bio, title, skills, resume_url },
+      { first_name, last_name },
+    );
     if (profileError) {
-      console.warn("Could not sync public.users profile:", profileError.message);
+      return { error: profileError };
     }
 
     // 4. Store the structured CV JSON on the users row, not in user_metadata:
@@ -449,6 +444,8 @@ export async function actionSaveAICV(params: {
       // cv_data column not migrated yet — keep the old behaviour so the CV isn't lost.
       console.warn("Could not persist cv_data on users row:", cvError.message);
       await supabase.auth.updateUser({ data: { saved_cv_data: params.cvData } });
+    } else if (user.user_metadata?.saved_cv_data != null) {
+      await supabase.auth.updateUser({ data: { saved_cv_data: null } });
     }
 
     // 5. Sign a short-lived URL for immediate preview/download

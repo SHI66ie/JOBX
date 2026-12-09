@@ -3,6 +3,7 @@ import { auth } from "@/auth"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { getUserRoles, hasCompletedOnboarding, onboardingPath } from "@/utils/auth"
+import { clearAuthJsCookies } from "@/utils/auth-cookies"
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url)
@@ -11,11 +12,12 @@ export async function GET(request: Request) {
 
   const session = await auth()
 
+  const cookieStore = await cookies()
+
   if (!session || !(session as any).supabaseAccessToken) {
+    clearAuthJsCookies(cookieStore.getAll(), cookieStore)
     return NextResponse.redirect(new URL("/login?message=Google+sign-in+failed", baseUrl))
   }
-
-  const cookieStore = await cookies()
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -40,17 +42,13 @@ export async function GET(request: Request) {
     refresh_token: (session as any).supabaseRefreshToken,
   })
 
+  // Clear temporary Auth.js cookies now that auth() has handed off the tokens.
+  // This prevents the Cookie header from bloating and hitting Netlify's 8KB HTTP 400 limit.
+  clearAuthJsCookies(cookieStore.getAll(), cookieStore)
+
   if (error || !data.user) {
     console.error("Bridge setSession error:", error)
     return NextResponse.redirect(new URL("/login?message=Could+not+create+session", baseUrl))
-  }
-
-  // Clear temporary Auth.js cookies now that Supabase session is safely established.
-  // This prevents the Cookie header from bloating and hitting Netlify's 8KB HTTP 400 limit.
-  for (const c of cookieStore.getAll()) {
-    if (c.name.includes("authjs")) {
-      cookieStore.delete(c.name);
-    }
   }
 
   let user = data.user

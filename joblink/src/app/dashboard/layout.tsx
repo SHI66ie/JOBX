@@ -8,7 +8,7 @@ import { ThemeSwitch } from "@/components/dashboard/theme-switch";
 
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { AICoPilotBubble } from "@/components/ai/ai-copilot-bubble";
-import { candidateProfileFromMeta } from "@/lib/profile";
+import { loadCandidateProfile } from "@/lib/public-user";
 
 export default async function DashboardLayout({
   children,
@@ -29,9 +29,8 @@ export default async function DashboardLayout({
     redirect(onboardingPath("candidate"));
   }
 
-  const firstName = String(user.user_metadata?.first_name || "");
-  const lastName = String(user.user_metadata?.last_name || "");
-  const name = [firstName, lastName].filter(Boolean).join(" ") || "Applicant";
+  const profile = await loadCandidateProfile(supabase, user);
+  const name = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || "Applicant";
   const avatarUrl = String(user.user_metadata?.avatar_url || user.user_metadata?.picture || "") || null;
   const roles = getUserRoles(user);
   const hasEmployer = roles.includes("employer");
@@ -43,8 +42,6 @@ export default async function DashboardLayout({
     { href: "/dashboard/settings", label: "Settings" },
     ...(isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
   ];
-
-  const profile = candidateProfileFromMeta(user.user_metadata);
 
   return (
     <div className="app-theme flex min-h-screen flex-col bg-surface text-neutral-900">

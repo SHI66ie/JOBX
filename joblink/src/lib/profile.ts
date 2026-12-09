@@ -10,24 +10,64 @@ export type CandidateProfile = {
 export type ProfileCheck = { id: "title" | "bio" | "skills" | "resume"; done: boolean; missing: string };
 export type ProfileStrength = { percent: number; missing: string[]; checks: ProfileCheck[] };
 
+export type CandidateProfileRow = {
+  first_name?: string | null;
+  last_name?: string | null;
+  title?: string | null;
+  bio?: string | null;
+  skills?: string[] | string | null;
+  resume_url?: string | null;
+};
+
+function parseSkills(raw: unknown): string[] {
+  if (Array.isArray(raw)) {
+    return raw.map(String).map((item) => item.trim()).filter(Boolean);
+  }
+  return String(raw || "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function pickText(rowValue: unknown, metaValue: unknown): string {
+  if (typeof rowValue === "string" && rowValue.trim() !== "") return rowValue;
+  if (typeof metaValue === "string" && metaValue.trim() !== "") return metaValue;
+  if (typeof rowValue === "string") return rowValue;
+  return typeof metaValue === "string" ? metaValue : "";
+}
+
 /** Reads the candidate profile out of Supabase auth metadata. */
 export function candidateProfileFromMeta(meta: Record<string, unknown> | undefined | null): CandidateProfile {
   const data = meta ?? {};
-  const rawSkills = data.skills;
-  const skills = Array.isArray(rawSkills)
-    ? rawSkills.map(String).filter(Boolean)
-    : String(rawSkills || "")
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
-
   return {
     firstName: String(data.first_name || ""),
     lastName: String(data.last_name || ""),
     title: String(data.title || ""),
     bio: String(data.bio || ""),
-    skills,
+    skills: parseSkills(data.skills),
     resumeUrl: String(data.resume_url || ""),
+  };
+}
+
+/**
+ * Prefers profile fields stored on `public.users` and falls back to legacy
+ * values still sitting in `auth.users.user_metadata`.
+ */
+export function candidateProfileFromRowAndMeta(
+  row: CandidateProfileRow | undefined | null,
+  meta: Record<string, unknown> | undefined | null,
+): CandidateProfile {
+  const data = meta ?? {};
+  const rowSkills = parseSkills(row?.skills);
+  const metaSkills = parseSkills(data.skills);
+
+  return {
+    firstName: pickText(row?.first_name, data.first_name),
+    lastName: pickText(row?.last_name, data.last_name),
+    title: pickText(row?.title, data.title),
+    bio: pickText(row?.bio, data.bio),
+    skills: rowSkills.length > 0 ? rowSkills : metaSkills,
+    resumeUrl: pickText(row?.resume_url, data.resume_url),
   };
 }
 
