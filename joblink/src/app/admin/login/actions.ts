@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { logActivity } from "@/lib/admin-events";
 
 export async function adminLogin(formData: FormData) {
   const email = (formData.get("email") as string | null)?.trim() ?? "";
@@ -38,6 +39,21 @@ export async function adminLogin(formData: FormData) {
     );
   }
 
+  await logActivity({
+    userId: data.user.id,
+    userEmail: data.user.email,
+    userRole: "admin",
+    eventType: "signed_in",
+    description: "Signed in to the admin console",
+  });
+
   revalidatePath("/", "layout");
   redirect("/admin");
+}
+
+export async function adminSignOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  revalidatePath("/", "layout");
+  redirect("/admin/login?message=You+have+been+signed+out.");
 }

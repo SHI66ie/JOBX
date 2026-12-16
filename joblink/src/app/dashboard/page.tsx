@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowDown01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
 import { createClient } from "@/utils/supabase/server";
 import { JobRow } from "@/components/dashboard/job-card";
 import { JobFilters } from "@/components/dashboard/job-filters";
@@ -9,6 +10,7 @@ import { EmptyJobsArt } from "@/components/dashboard/empty-jobs-art";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { AINicheSearch } from "@/components/dashboard/ai-niche-search";
 import { AICVArranger } from "@/components/ai/ai-cv-arranger";
+import { Icon } from "@/components/ui/icon";
 import { JOB_TYPES, jobTypeOf, matchSkills, sanitizeSearch, type JobListing } from "@/lib/jobs";
 import { profileStrength } from "@/lib/profile";
 import { loadCandidateProfile } from "@/lib/public-user";
@@ -16,6 +18,21 @@ import { signResume } from "@/lib/resumes";
 import { cn } from "@/lib/utils";
 
 type SearchParams = { q?: string; type?: string | string[]; tab?: string; hide?: string };
+
+/** "react" and "React" are one skill. Keep the nicer-cased spelling, in first-seen order. */
+function tidySkills(list: string[]): string[] {
+  const seen = new Map<string, string>();
+  for (const raw of list) {
+    const skill = raw.trim();
+    if (!skill) continue;
+    const key = skill.toLowerCase();
+    const prev = seen.get(key);
+    if (!prev || (prev === prev.toLowerCase() && skill !== skill.toLowerCase())) {
+      seen.set(key, skill);
+    }
+  }
+  return Array.from(seen.values());
+}
 
 export default async function JobBoardPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const supabase = await createClient();
@@ -30,7 +47,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
   const meta = user.user_metadata ?? {};
   const profile = await loadCandidateProfile(supabase, user);
   const applicant = { ...profile, email: user.email ?? "", resumeViewUrl: await signResume(supabase, profile.resumeUrl) };
-  const skills = profile.skills;
+  const skills = tidySkills(profile.skills);
 
   const params = await searchParams;
   const q = sanitizeSearch(params.q ?? "");
@@ -92,6 +109,23 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
     feed.sort((a, b) => b.matched.length - a.matched.length);
   }
 
+  const isFiltered = Boolean(q || types.length || hideApplied);
+
+  // A search with no hits should never leave the page empty: show what is open right now instead.
+  let openNow: { job: JobListing; matched: string[] }[] = [];
+  if (!feed.length && isFiltered) {
+    const { data: latest } = await supabase
+      .from("jobs")
+      .select("id, title, description, requirements, location, type, job_type, salary_range, created_at, company:companies (name)")
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .limit(8);
+    openNow = ((latest ?? []) as unknown as JobListing[])
+      .filter((job) => !hideApplied || !appliedJobIds.has(job.id))
+      .slice(0, 5)
+      .map((job) => ({ job, matched: matchSkills(job, skills) }));
+  }
+
   const { firstName, lastName, title } = profile;
   const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Your profile";
   const avatarUrl = String(meta.avatar_url || meta.picture || "") || null;
@@ -114,41 +148,60 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
   if (tab === "recent" && skills.length) hidden.tab = "recent";
   if (hideApplied) hidden.hide = "applied";
 
-  const isFiltered = Boolean(q || types.length || hideApplied);
+  const nicheJobs = feed.slice(0, 15).map(({ job }) => ({
+    id: job.id,
+    title: job.title,
+    company: job.company?.name ?? undefined,
+    salary_range: job.salary_range ?? undefined,
+    type: jobTypeOf(job) ?? undefined,
+    description: job.description ?? undefined,
+    requirements: job.requirements ?? undefined,
+  }));
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:px-8 lg:py-10">
+    <div className="mx-auto grid max-w-7xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-14 lg:px-8 lg:py-10">
       <section aria-labelledby="feed-heading" className="min-w-0">
         <div className="mb-8">
           <PromoCarousel strength={strength} />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
           <h1 id="feed-heading" className="text-[26px] font-semibold tracking-[-0.03em] text-neutral-900">
             {firstName ? `Jobs for you, ${firstName}` : "Jobs for you"}
           </h1>
-          <AICVArranger initialProfile={profile} label="Arrange CV with AI" />
+          <p className="mt-1.5 text-[14px] leading-6 text-neutral-600">
+            Search open roles, or tell AI what kind of work you want.
+          </p>
         </div>
 
+        {/* One primary search box. The plain-language helper stays closed until someone wants it. */}
         <div className="mt-5">
-          <AINicheSearch
-            candidateTitle={profile.title}
-            candidateBio={profile.bio}
-            candidateSkills={skills}
-            jobs={feed.slice(0, 15).map(({ job }) => ({
-              id: job.id,
-              title: job.title,
-              company: job.company?.name ?? undefined,
-              salary_range: job.salary_range ?? undefined,
-              type: jobTypeOf(job) ?? undefined,
-              description: job.description ?? undefined,
-              requirements: job.requirements ?? undefined,
-            }))}
-          />
+          <JobSearch q={q} hidden={hidden} />
         </div>
 
-        <div className="mt-4">
-          <JobSearch q={q} hidden={hidden} />
+        <details className="group mt-3">
+          <summary className="flex w-fit max-w-full cursor-pointer list-none items-start gap-2 text-left text-[13.5px] font-medium text-neutral-600 transition-colors hover:text-neutral-900 [&::-webkit-details-marker]:hidden">
+            <Icon icon={SparklesIcon} size={16} className="mt-0.5 shrink-0 text-brand" />
+            <span>Not sure what to search? Describe the work you want in your own words</span>
+            <Icon
+              icon={ArrowDown01Icon}
+              size={16}
+              className="mt-0.5 shrink-0 text-neutral-400 transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <div className="mt-3">
+            <AINicheSearch
+              candidateTitle={profile.title}
+              candidateBio={profile.bio}
+              candidateSkills={skills}
+              jobs={nicheJobs}
+            />
+          </div>
+        </details>
+
+        {/* Mobile filters sit above the feed, where they are easy to find. */}
+        <div className="mt-5 lg:hidden">
+          <JobFilters counts={counts} placement="mobile" />
         </div>
 
         <div className="mt-6 flex items-end justify-between gap-4 border-b border-neutral-200">
@@ -162,17 +215,11 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
               Most recent
             </FeedTab>
           </nav>
-          <p className="pb-3 text-[13px] text-neutral-500">
+          <p className="pb-3 text-[13.5px] text-neutral-500">
             {feed.length} {feed.length === 1 ? "job" : "jobs"}
             {q ? ` for “${q}”` : ""}
           </p>
         </div>
-
-        {tab === "best" ? (
-          <p className="mt-4 text-[13px] text-neutral-500">
-            Ranked by how well each job matches the skills on your profile.
-          </p>
-        ) : null}
 
         {feed.length ? (
           <div className="mt-2 divide-y divide-neutral-200/80">
@@ -183,77 +230,94 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
             ))}
           </div>
         ) : (
-          <div className="mt-6 flex flex-col items-center rounded-2xl bg-neutral-50/70 px-6 pb-14 pt-12 text-center">
-            <EmptyJobsArt variant={isFiltered ? "search" : "empty"} />
-            <p className="mt-6 text-[17px] font-semibold tracking-[-0.015em] text-neutral-900">
-              {isFiltered ? "No jobs match your search" : "No open jobs yet"}
-            </p>
-            <p className="mt-1.5 max-w-sm text-[14px] leading-6 text-neutral-500">
-              {isFiltered ? "Try a broader keyword or fewer filters." : "New roles are posted often. Check back soon."}
-            </p>
-            {isFiltered ? (
-              <Link
-                href="/dashboard"
-                className="mt-5 rounded-full bg-surface px-4 py-2 text-[13px] font-medium text-neutral-800 ring-1 ring-inset ring-neutral-200 hover:bg-neutral-50"
-              >
-                Clear search
-              </Link>
+          <div className="mt-6">
+            <div className="flex flex-col items-center rounded-2xl bg-neutral-50/70 px-6 pb-10 pt-10 text-center">
+              <EmptyJobsArt variant={isFiltered ? "search" : "empty"} />
+              <p className="mt-5 text-[17px] font-semibold tracking-[-0.015em] text-neutral-900">
+                {isFiltered ? (q ? `Nothing open for “${q}” right now` : "No jobs fit those filters") : "No open jobs yet"}
+              </p>
+              <p className="mt-1.5 max-w-sm text-[14.5px] leading-6 text-neutral-600">
+                {isFiltered
+                  ? openNow.length
+                    ? "Here is what employers have posted most recently."
+                    : "Try a shorter keyword or remove a filter."
+                  : "New roles go up most days. Check back soon."}
+              </p>
+              {isFiltered ? (
+                <Link
+                  href="/dashboard"
+                  className="mt-5 rounded-full bg-surface px-4 py-2 text-[13.5px] font-medium text-neutral-800 ring-1 ring-inset ring-neutral-200 hover:bg-neutral-50"
+                >
+                  Clear search
+                </Link>
+              ) : null}
+            </div>
+
+            {openNow.length ? (
+              <div className="mt-8">
+                <h2 className="text-[15px] font-semibold text-neutral-900">Open now</h2>
+                <div className="mt-2 divide-y divide-neutral-200/80">
+                  {openNow.map(({ job, matched }) => (
+                    <div key={job.id}>
+                      <JobRow job={job} applicant={applicant} hasApplied={appliedJobIds.has(job.id)} matchedSkills={matched} />
+                    </div>
+                  ))}
+                </div>
+              </div>
             ) : null}
           </div>
         )}
       </section>
 
-      <aside className="space-y-6 lg:pt-1">
-        <div className="rounded-2xl p-5 ring-1 ring-neutral-200/80">
+      <aside className="space-y-8 lg:pt-1">
+        <div>
           <div className="flex items-center gap-3">
             <UserAvatar seed={user.email || fullName} imageUrl={avatarUrl} size={48} />
             <div className="min-w-0">
               <p className="truncate text-[15px] font-semibold text-neutral-900">{fullName}</p>
-              <p className="truncate text-[13px] text-neutral-500">{title || "Add a professional title"}</p>
+              <p className="truncate text-[13.5px] text-neutral-500">{title || "Add a professional title"}</p>
             </div>
           </div>
 
           {skills.length ? (
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {skills.slice(0, 8).map((skill) => (
-                <span key={skill} className="rounded-full bg-neutral-100 px-2.5 py-1 text-[12px] font-medium text-neutral-700">
-                  {skill}
-                </span>
-              ))}
-              {skills.length > 8 ? (
-                <span className="px-1 py-1 text-[12px] text-neutral-400">+{skills.length - 8} more</span>
-              ) : null}
-            </div>
+            <p className="mt-4 text-[13.5px] leading-6 text-neutral-600">
+              {skills.slice(0, 8).join(", ")}
+              {skills.length > 8 ? ` and ${skills.length - 8} more` : ""}
+            </p>
           ) : (
-            <p className="mt-4 text-[13px] leading-5 text-neutral-500">Add skills to your profile to get matched with the right jobs.</p>
+            <p className="mt-4 text-[13.5px] leading-6 text-neutral-600">
+              Add your skills so we can put the best-fitting jobs first.
+            </p>
           )}
 
-          <div className="mt-5 grid grid-cols-2 gap-2 border-t border-neutral-100 pt-4 text-center">
-            <Link href="/dashboard/applications" className="rounded-xl px-2 py-2 transition-colors hover:bg-neutral-50">
-              <span className="block text-[18px] font-semibold tabular-nums text-neutral-900">{appliedJobIds.size}</span>
-              <span className="text-[12px] text-neutral-500">Applications</span>
-            </Link>
-            <Link href="/dashboard/settings" className="flex flex-col items-center justify-center rounded-xl px-2 py-2 text-[13px] font-medium text-brand transition-colors hover:bg-neutral-50">
+          <div className="mt-4 flex flex-col items-start gap-2.5 text-[13.5px]">
+            {appliedJobIds.size ? (
+              <Link
+                href="/dashboard/applications"
+                className="font-medium text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-neutral-900"
+              >
+                {appliedJobIds.size} {appliedJobIds.size === 1 ? "application" : "applications"} sent
+              </Link>
+            ) : (
+              <p className="text-neutral-500">You haven&apos;t applied to anything yet.</p>
+            )}
+            <Link
+              href="/dashboard/settings"
+              className="font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand"
+            >
               Edit profile
             </Link>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-brand/20 bg-brand/[0.04] p-4 text-center">
-          <p className="text-[13px] font-semibold text-neutral-900">AI CV Arranger</p>
-          <p className="mt-1 text-[12px] text-neutral-600">
-            Structure your CV into STAR achievements and lock in your niche.
-          </p>
-          <div className="mt-3 flex justify-center">
+            {/* The only entry point to the CV tool on this page. */}
             <AICVArranger
               initialProfile={profile}
-              triggerClassName="inline-flex w-full justify-center items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-medium text-brand-fg hover:bg-brand-hover shadow-xs transition-colors"
+              label="Tidy up my CV"
+              triggerClassName="text-left font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand"
             />
           </div>
         </div>
 
-        <div className="lg:rounded-2xl lg:p-5 lg:ring-1 lg:ring-neutral-200/80">
-          <JobFilters counts={counts} />
+        <div className="hidden border-t border-neutral-200 pt-6 lg:block">
+          <JobFilters counts={counts} placement="desktop" />
         </div>
       </aside>
     </div>
@@ -267,7 +331,7 @@ function FeedTab({ href, active, children }: { href: string; active: boolean; ch
       scroll={false}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "border-b-2 pb-3 text-[14px] transition-colors",
+        "border-b-2 pb-3 text-[14.5px] transition-colors",
         active ? "border-brand font-medium text-neutral-900" : "border-transparent text-neutral-500 hover:text-neutral-900",
       )}
     >

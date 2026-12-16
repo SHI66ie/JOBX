@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { COVER_NOTE_LIMIT } from "@/lib/applications";
 import { loadCandidateProfile, persistCandidateProfile } from "@/lib/public-user";
 import { ownsResume, resumePath, signResume } from "@/lib/resumes";
+import { logActivity } from "@/lib/admin-events";
 
 export async function createCompanyProfile(formData: FormData) {
   const supabase = await createClient();
@@ -108,7 +109,7 @@ export async function applyForJob(jobId: string, input: { coverLetter?: string }
     return { error: `Keep your cover note to ${COVER_NOTE_LIMIT.toLocaleString()} characters or fewer.` };
   }
 
-  const { data: job } = await supabase.from("jobs").select("id").eq("id", jobId).eq("status", "published").maybeSingle();
+  const { data: job } = await supabase.from("jobs").select("id, title").eq("id", jobId).eq("status", "published").maybeSingle();
   if (!job) {
     return { error: "This job is no longer taking applications." };
   }
@@ -140,6 +141,17 @@ export async function applyForJob(jobId: string, input: { coverLetter?: string }
     };
   }
 
+  if (!error) {
+    await logActivity({
+      userId: user.id,
+      userEmail: user.email,
+      userRole: "candidate",
+      eventType: "application_submitted",
+      description: `Applied to ${job.title}`,
+      metadata: { job_id: jobId, job_title: job.title },
+    });
+  }
+
   revalidatePath("/dashboard", "layout");
   return {};
 }
@@ -161,6 +173,15 @@ export async function saveResume(path: string): Promise<{ error?: string; path?:
   if (error) {
     return { error };
   }
+
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "candidate",
+    eventType: "cv_uploaded",
+    description: "Uploaded a CV to their profile",
+    metadata: { resume_path: resume_url },
+  });
 
   revalidatePath("/dashboard", "layout");
   return { path: resume_url, viewUrl: await signResume(supabase, resume_url) };
@@ -229,6 +250,15 @@ export async function updateCandidateProfile(input: {
   if (error) {
     return { error };
   }
+
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "candidate",
+    eventType: "profile_updated",
+    description: "Updated their candidate profile",
+    metadata: { title: title || null, skills_count: skills.length },
+  });
 
   revalidatePath("/dashboard", "layout");
   return {};

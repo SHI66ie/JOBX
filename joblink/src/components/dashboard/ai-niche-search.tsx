@@ -9,11 +9,11 @@ import { actionMatchJobsToNiche, actionParseNicheSearch } from "@/app/actions/ai
 import type { JobNicheMatch, NicheMatchJobInput, NicheSearchAnalysis } from "@/lib/ai";
 
 const NICHE_PRESETS = [
-  { label: "🎯 My CV Match", query: "match-my-cv" },
-  { label: "⚛️ React & Next.js", query: "React Next.js" },
-  { label: "💻 Full-Stack Engineer", query: "Full-Stack Engineer" },
-  { label: "🎨 Product Design", query: "Product Design Figma" },
-  { label: "📈 Growth & Marketing", query: "Growth Marketing SEO" },
+  { label: "Match my CV", query: "match-my-cv" },
+  { label: "React & Next.js", query: "React Next.js" },
+  { label: "Full-Stack Engineer", query: "Full-Stack Engineer" },
+  { label: "Product Design", query: "Product Design Figma" },
+  { label: "Growth & Marketing", query: "Growth Marketing SEO" },
 ];
 
 export function AINicheSearch({
@@ -121,7 +121,7 @@ export function AINicheSearch({
   const busy = isSearching || isMatchingCv;
 
   return (
-    <div className="rounded-2xl border border-brand/20 bg-gradient-to-r from-brand/[0.04] via-brand/[0.02] to-transparent p-4 sm:p-5">
+    <div className="rounded-xl border border-brand/15 bg-brand/[0.03] p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/10 text-brand">
@@ -131,7 +131,7 @@ export function AINicheSearch({
             AI Niche Job Matcher
           </span>
           <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
-            Powered by Gemini
+            AI-powered
           </span>
         </div>
         <span className="text-[12px] text-neutral-500">
@@ -139,23 +139,24 @@ export function AINicheSearch({
         </span>
       </div>
 
-      <form onSubmit={handleSearchSubmit} className="mt-3 flex items-center gap-2">
-        <div className="relative flex-1">
+      <form onSubmit={handleSearchSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative min-w-0 flex-1">
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
             <Icon icon={Search01Icon} size={17} />
           </div>
           <input
             type="text"
+            aria-label="Describe the job you want"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="e.g. 'Senior remote React & TypeScript jobs' or 'High paying SaaS frontend'..."
-            className="h-11 w-full rounded-xl border border-neutral-200 bg-white pl-10 pr-4 text-[13.5px] text-neutral-900 placeholder:text-neutral-400 shadow-2xs focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+            placeholder="e.g. 'Senior remote React & TypeScript jobs'"
+            className="h-11 w-full rounded-xl border border-neutral-200 bg-surface pl-10 pr-4 text-[13.5px] text-neutral-900 placeholder:text-neutral-400 shadow-2xs focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
           />
         </div>
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 text-[13px] font-medium text-brand-fg transition-colors hover:bg-brand-hover disabled:opacity-60"
+          className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand px-4 text-[13px] font-medium text-brand-fg transition-colors hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
         >
           {isSearching ? (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-fg border-t-transparent" />
@@ -170,35 +171,37 @@ export function AINicheSearch({
 
       {/* Preset pills */}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <span className="text-[12px] font-medium text-neutral-400 mr-1">Quick Niche:</span>
+        <span className="mr-1 text-[12px] font-medium text-neutral-500">Try:</span>
         {NICHE_PRESETS.map((preset) => (
           <button
             key={preset.label}
             type="button"
             disabled={busy}
             onClick={() => handlePresetClick(preset.query)}
-            className="rounded-full border border-neutral-200/80 bg-white px-2.5 py-1 text-[12px] font-medium text-neutral-700 transition-colors hover:border-brand/40 hover:bg-brand/[0.04] hover:text-brand disabled:opacity-60"
+            className="rounded-full border border-neutral-200/80 bg-surface px-2.5 py-1 text-[12px] font-medium text-neutral-700 transition-colors hover:border-brand/40 hover:bg-brand/[0.04] hover:text-brand disabled:opacity-60"
           >
             {preset.query === "match-my-cv" && isMatchingCv ? "Matching CV…" : preset.label}
           </button>
         ))}
       </div>
 
-      {analysis ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand/15 bg-surface px-3.5 py-2.5 text-[12.5px] text-neutral-700">
-          <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-            {analysis.detectedNiche}
-          </span>
-          <span>{analysis.summary}</span>
-        </div>
-      ) : null}
+      <div aria-live="polite">
+        {analysis ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand/15 bg-surface px-3.5 py-2.5 text-[12.5px] text-neutral-700">
+            <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+              {analysis.detectedNiche}
+            </span>
+            <span>{analysis.summary}</span>
+          </div>
+        ) : null}
 
-      {matchError ? (
-        <p className="mt-3 text-[12.5px] text-amber-700">{matchError}</p>
-      ) : null}
+        {matchError ? (
+          <p role="alert" className="mt-3 text-[12.5px] text-amber-700">{matchError}</p>
+        ) : null}
+      </div>
 
       {cvMatches && cvMatches.length > 0 ? (
-        <div className="mt-4 space-y-2.5">
+        <div aria-live="polite" className="mt-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <p className="text-[12.5px] font-semibold text-neutral-900">Top AI CV Matches</p>
             <button

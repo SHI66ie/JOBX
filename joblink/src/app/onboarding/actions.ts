@@ -6,6 +6,7 @@ import { isEnterpriseTeam } from "@/lib/employer-options";
 import { getUserRoles } from "@/utils/auth";
 import { ownsResume, resumePath } from "@/lib/resumes";
 import { ensurePublicUser, loadCandidateProfile, persistCandidateProfile, publicErrorMessage } from "@/lib/public-user";
+import { logActivity } from "@/lib/admin-events";
 
 export async function startOnboardingRole(role: "employer" | "candidate") {
   const supabase = await createClient();
@@ -105,6 +106,15 @@ export async function completeCandidateOnboarding(formData: FormData) {
   if (saveError) {
     return { error: saveError };
   }
+
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "candidate",
+    eventType: "candidate_onboarded",
+    description: `Completed candidate onboarding as ${title}`,
+    metadata: { title, skills_count: skills.length },
+  });
 
   // No revalidatePath here: it re-renders /onboarding, which sees the finished
   // profile and redirects away before the success screen can be shown. The
@@ -217,6 +227,15 @@ export async function completeEmployerOnboarding(formData: FormData) {
   if (authError) {
     return { error: authError.message };
   }
+
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "employer",
+    eventType: "employer_onboarded",
+    description: `Completed employer onboarding for ${companyName}`,
+    metadata: { company_name: companyName, team_size, account_type },
+  });
 
   // No revalidatePath here: the client shows a success screen and moves on
   // with a full page load when the user clicks through.

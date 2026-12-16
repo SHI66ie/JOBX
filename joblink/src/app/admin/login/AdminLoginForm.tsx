@@ -27,8 +27,9 @@ function AdminLoginFormInner() {
         title="Admin sign in"
         description={
           <>
-            Restricted area.{" "}
-            <span className="text-red-500 font-medium">
+            Dedicated sign in for the JOMP admin console at{" "}
+            <span className="font-medium text-neutral-900">/admin</span>.{" "}
+            <span className="font-medium text-red-500">
               Admins only.
             </span>
           </>

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
+import { logActivity } from "@/lib/admin-events";
 
 // ---------------------------------------------------------------------------
 // Auth guard — only admins may call these actions
@@ -23,7 +24,10 @@ async function requireAdmin() {
 
   if (data?.role !== "admin") throw new Error("Forbidden");
 
-  return await createAdminClient();
+  return {
+    user,
+    adminClient: await createAdminClient(),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -35,7 +39,7 @@ export async function actionSetCompanyVerification(
 ) {
   if (!companyId) throw new Error("Missing companyId");
 
-  const adminClient = await requireAdmin();
+  const { user, adminClient } = await requireAdmin();
 
   const { error } = await adminClient
     .from("companies")
@@ -43,6 +47,15 @@ export async function actionSetCompanyVerification(
     .eq("id", companyId);
 
   if (error) throw new Error(error.message);
+
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "admin",
+    eventType: "admin_action",
+    description: `Set company verification to ${status}`,
+    metadata: { company_id: companyId, status },
+  });
 
   revalidatePath("/admin/companies");
   revalidatePath("/admin");
@@ -57,7 +70,7 @@ export async function actionSetJobStatus(
 ) {
   if (!jobId) throw new Error("Missing jobId");
 
-  const adminClient = await requireAdmin();
+  const { user, adminClient } = await requireAdmin();
 
   const { error } = await adminClient
     .from("jobs")
@@ -65,6 +78,15 @@ export async function actionSetJobStatus(
     .eq("id", jobId);
 
   if (error) throw new Error(error.message);
+
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "admin",
+    eventType: "admin_action",
+    description: `Set job status to ${status}`,
+    metadata: { job_id: jobId, status },
+  });
 
   revalidatePath("/admin/jobs");
   revalidatePath("/admin");
@@ -79,7 +101,7 @@ export async function actionSetUserRole(
 ) {
   if (!userId) throw new Error("Missing userId");
 
-  const adminClient = await requireAdmin();
+  const { user, adminClient } = await requireAdmin();
 
   const { error } = await adminClient
     .from("users")
@@ -87,6 +109,15 @@ export async function actionSetUserRole(
     .eq("id", userId);
 
   if (error) throw new Error(error.message);
+
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "admin",
+    eventType: "admin_action",
+    description: `Set a user role to ${role}`,
+    metadata: { target_user_id: userId, role },
+  });
 
   revalidatePath("/admin/users");
   revalidatePath("/admin");

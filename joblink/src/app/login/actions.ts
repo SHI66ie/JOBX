@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { headers } from 'next/headers'
 import { getUserRoles, hasCompletedOnboarding, isGoogleUser, onboardingPath } from '@/utils/auth'
+import { logActivity } from '@/lib/admin-events'
 
 function signupUrl(role: string, message?: string) {
   const params = new URLSearchParams()
@@ -50,6 +51,21 @@ export async function login(formData: FormData) {
 
   if (error) {
     return redirect(`/login?message=${encodeURIComponent(error.message)}`)
+  }
+
+  if (data.user) {
+    const role = Array.isArray(data.user.app_metadata?.roles)
+      ? String(data.user.app_metadata.roles[0] || 'user')
+      : data.user.user_metadata?.role === 'employer'
+        ? 'employer'
+        : 'candidate'
+    await logActivity({
+      userId: data.user.id,
+      userEmail: data.user.email,
+      userRole: String(role),
+      eventType: 'signed_in',
+      description: 'Signed in to JOMP',
+    })
   }
 
   revalidatePath('/', 'layout')

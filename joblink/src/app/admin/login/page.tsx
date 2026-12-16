@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import AdminLoginForm from "./AdminLoginForm";
 
 export const metadata = {
-  title: "Admin Login",
+  title: "Admin Sign In",
   robots: { index: false, follow: false }, // keep out of Google
 };
 

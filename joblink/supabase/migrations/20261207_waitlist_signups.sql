@@ -27,15 +27,11 @@ CREATE INDEX IF NOT EXISTS idx_waitlist_signups_created_at
 
 ALTER TABLE public.waitlist_signups ENABLE ROW LEVEL SECURITY;
 
--- The waitlist form is public, so anonymous visitors may add themselves.
--- There is deliberately no SELECT/UPDATE/DELETE policy: signups are only
--- readable with the service role key (dashboard, exports).
+-- Inserts are server-only. The /waitlist server action uses the service role
+-- key, which bypasses RLS, after it verifies the connection IP. Do not grant
+-- INSERT to anon or authenticated: that would let clients skip the IP limit.
 DROP POLICY IF EXISTS "Anyone can join the waitlist" ON public.waitlist_signups;
-CREATE POLICY "Anyone can join the waitlist"
-  ON public.waitlist_signups FOR INSERT
-  TO anon, authenticated
-  WITH CHECK (true);
-
-GRANT INSERT ON public.waitlist_signups TO anon, authenticated;
+REVOKE ALL ON public.waitlist_signups FROM anon, authenticated;
+GRANT SELECT, INSERT ON public.waitlist_signups TO service_role;
 
 NOTIFY pgrst, 'reload schema';

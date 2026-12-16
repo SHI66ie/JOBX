@@ -10,6 +10,7 @@ import { createNotification } from "@/lib/notifications";
 
 import { getUserRoles } from "@/utils/auth";
 import { ensurePublicUser, publicErrorMessage } from "@/lib/public-user";
+import { logActivity } from "@/lib/admin-events";
 
 type ActionResult = { error?: string };
 
@@ -153,6 +154,15 @@ export async function upsertCompanyProfile(formData: FormData): Promise<ActionRe
     };
   }
 
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "employer",
+    eventType: "company_updated",
+    description: `Updated company profile: ${name}`,
+    metadata: { company_id: existingCompany?.id ?? null },
+  });
+
   revalidatePath("/employer", "layout");
   return {};
 }
@@ -231,6 +241,15 @@ export async function postJob(_prevState: unknown, formData: FormData): Promise<
     return { error: jobSaveError(error, "Could not post this job. Your details are still here; please try again.") };
   }
 
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "employer",
+    eventType: "job_posted",
+    description: `Posted job: ${payload.title}`,
+    metadata: { job_id: job.id, job_title: payload.title, status: payload.status },
+  });
+
   revalidatePath("/employer/dashboard");
   revalidatePath("/employer/jobs");
   revalidatePath("/dashboard");
@@ -272,6 +291,15 @@ export async function updateJob(jobId: string, formData: FormData): Promise<Acti
     return { error: jobSaveError(error, "Could not save this job. It may have been removed. Your details are still here; please try again.") };
   }
 
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "employer",
+    eventType: "job_updated",
+    description: `Updated job: ${payload.title}`,
+    metadata: { job_id: jobId, job_title: payload.title, status: payload.status },
+  });
+
   revalidatePath("/employer/dashboard");
   revalidatePath("/employer/jobs");
   revalidatePath(`/employer/jobs/${jobId}`);
@@ -311,6 +339,15 @@ export async function setJobStatus(jobId: string, status: string) {
     throw new Error(error.message);
   }
 
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "employer",
+    eventType: "job_status",
+    description: `Changed job status to ${status}`,
+    metadata: { job_id: jobId, status },
+  });
+
   revalidatePath("/employer/dashboard");
   revalidatePath("/employer/jobs");
   revalidatePath(`/employer/jobs/${jobId}`);
@@ -337,6 +374,15 @@ export async function deleteJob(jobId: string) {
     console.error("Error deleting job:", error);
     throw new Error(error.message);
   }
+
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "employer",
+    eventType: "job_deleted",
+    description: "Deleted a job posting",
+    metadata: { job_id: jobId },
+  });
 
   revalidatePath("/employer/dashboard");
   revalidatePath("/employer/jobs");
@@ -370,6 +416,15 @@ export async function updateApplicationStatus(applicationId: string, status: str
     console.error("Error updating application status:", error);
     throw new Error(error.message);
   }
+
+  await logActivity({
+    userId: user.id,
+    userEmail: user.email,
+    userRole: "employer",
+    eventType: "application_status_changed",
+    description: `Moved application to ${status}`,
+    metadata: { application_id: applicationId, job_id: jobId, status },
+  });
 
   if (application) {
     try {

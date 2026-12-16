@@ -46,8 +46,10 @@ import {
   type CoPilotParams,
   type CoPilotResponse,
 } from "@/lib/ai";
+import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/utils/supabase/server";
 import { generateAICVPdf, type CVPdfData } from "@/lib/cv-pdf";
+import { logActivity, logAiUsage } from "@/lib/admin-events";
 import { RESUME_BUCKET } from "@/lib/resumes";
 import { isMissingColumnError, persistCandidateProfile, publicErrorMessage } from "@/lib/public-user";
 import { revalidatePath } from "next/cache";
@@ -83,26 +85,64 @@ async function requireAuthUser() {
   return user;
 }
 
-export async function actionGenerateJob(params: GenerateJobParams): Promise<{ data?: GeneratedJobResult; error?: string }> {
+function userRoleOf(user: User | null): string | null {
+  const role = user?.user_metadata?.role;
+  return typeof role === "string" ? role : null;
+}
+
+/**
+ * Runs one AI tool call, maps its error message, and records success, latency,
+ * and failures for /admin/ai. Logging never blocks or breaks the user request.
+ */
+async function runAiAction<T>(
+  tool: string,
+  fallback: string,
+  run: () => Promise<T>,
+): Promise<{ data?: T; error?: string }> {
+  const startedAt = Date.now();
+  let user: User | null = null;
   try {
-    await requireAuthUser();
+    user = await requireAuthUser();
+    const data = await run();
+    await logAiUsage({
+      userId: user.id,
+      userEmail: user.email,
+      userRole: userRoleOf(user),
+      tool,
+      status: "success",
+      durationMs: Date.now() - startedAt,
+    });
+    return { data };
+  } catch (err: unknown) {
+    const message = getErrorMessage(err, fallback);
+    await logAiUsage({
+      userId: user?.id,
+      userEmail: user?.email,
+      userRole: userRoleOf(user),
+      tool,
+      status: "error",
+      durationMs: Date.now() - startedAt,
+      errorMessage: message,
+    });
+    console.error(`AI ${tool} error:`, err);
+    return { error: message };
+  }
+}
+
+export async function actionGenerateJob(params: GenerateJobParams): Promise<{ data?: GeneratedJobResult; error?: string }> {
+  return runAiAction("generate_job", "Failed to generate job posting", async () => {
     const cleanParams: GenerateJobParams = {
       title: params.title?.trim().slice(0, 120),
       type: params.type?.trim().slice(0, 50),
       notes: params.notes?.trim().slice(0, 2000),
       companyName: params.companyName?.trim().slice(0, 100),
     };
-    const data = await generateJobListing(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Generate Job Error:", err);
-    return { error: getErrorMessage(err, "Failed to generate job posting") };
-  }
+    return generateJobListing(cleanParams);
+  });
 }
 
 export async function actionScreenCandidate(params: CandidateScoreParams): Promise<{ data?: CandidateScreeningResult; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("screen_candidate", "Failed to screen candidate", async () => {
     const cleanParams: CandidateScoreParams = {
       jobTitle: params.jobTitle.trim().slice(0, 120),
       jobDescription: params.jobDescription?.trim().slice(0, 4000),
@@ -113,17 +153,12 @@ export async function actionScreenCandidate(params: CandidateScoreParams): Promi
       candidateSkills: params.candidateSkills?.slice(0, 20).map((s) => s.trim().slice(0, 50)),
       coverLetter: params.coverLetter?.trim().slice(0, 2000),
     };
-    const data = await screenCandidate(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Screen Candidate Error:", err);
-    return { error: getErrorMessage(err, "Failed to screen candidate") };
-  }
+    return screenCandidate(cleanParams);
+  });
 }
 
 export async function actionGenerateInterviewQuestions(params: InterviewQuestionsParams): Promise<{ data?: { questions: InterviewQuestion[] }; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("interview_questions", "Failed to generate interview questions", async () => {
     const cleanParams: InterviewQuestionsParams = {
       jobTitle: params.jobTitle.trim().slice(0, 120),
       jobRequirements: params.jobRequirements?.trim().slice(0, 3000),
@@ -131,33 +166,23 @@ export async function actionGenerateInterviewQuestions(params: InterviewQuestion
       candidateSkills: params.candidateSkills?.slice(0, 20).map((s) => s.trim().slice(0, 50)),
       candidateBio: params.candidateBio?.trim().slice(0, 2000),
     };
-    const data = await generateInterviewQuestions(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Interview Questions Error:", err);
-    return { error: getErrorMessage(err, "Failed to generate interview questions") };
-  }
+    return generateInterviewQuestions(cleanParams);
+  });
 }
 
 export async function actionEnhanceBio(params: EnhanceBioParams): Promise<{ data?: EnhancedBioResult; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("enhance_bio", "Failed to enhance bio", async () => {
     const cleanParams: EnhanceBioParams = {
       currentTitle: params.currentTitle?.trim().slice(0, 100),
       currentBio: params.currentBio?.trim().slice(0, 2000),
       skills: params.skills?.slice(0, 30).map((s) => s.trim().slice(0, 50)),
     };
-    const data = await enhanceCandidateBio(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Enhance Bio Error:", err);
-    return { error: getErrorMessage(err, "Failed to enhance bio") };
-  }
+    return enhanceCandidateBio(cleanParams);
+  });
 }
 
 export async function actionTailorPitch(params: TailorPitchParams): Promise<{ data?: TailoredPitchResult; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("tailor_pitch", "Failed to generate pitch", async () => {
     const cleanParams: TailorPitchParams = {
       jobTitle: params.jobTitle.trim().slice(0, 120),
       companyName: params.companyName?.trim().slice(0, 100),
@@ -169,17 +194,12 @@ export async function actionTailorPitch(params: TailorPitchParams): Promise<{ da
       strategyTips: params.strategyTips?.slice(0, 5).map((s) => s.trim().slice(0, 300)).filter(Boolean),
       gapsToAddress: params.gapsToAddress?.slice(0, 5).map((s) => s.trim().slice(0, 300)).filter(Boolean),
     };
-    const data = await generateApplicationPitch(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Tailor Pitch Error:", err);
-    return { error: getErrorMessage(err, "Failed to generate pitch") };
-  }
+    return generateApplicationPitch(cleanParams);
+  });
 }
 
 export async function actionArrangeCV(params: ArrangeCVParams): Promise<{ data?: ArrangedCVResult; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("arrange_cv", "Failed to arrange CV", async () => {
     const cleanParams: ArrangeCVParams = {
       rawCVText: params.rawCVText?.slice(0, 10000),
       currentTitle: params.currentTitle?.trim().slice(0, 100),
@@ -187,17 +207,12 @@ export async function actionArrangeCV(params: ArrangeCVParams): Promise<{ data?:
       skills: params.skills?.slice(0, 40).map((s) => s.trim().slice(0, 50)),
       targetNiche: params.targetNiche?.trim().slice(0, 100),
     };
-    const data = await arrangeAndOptimizeCV(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Arrange CV Error:", err);
-    return { error: getErrorMessage(err, "Failed to arrange CV") };
-  }
+    return arrangeAndOptimizeCV(cleanParams);
+  });
 }
 
 export async function actionMatchJobsToNiche(params: NicheMatchParams): Promise<{ data?: { matches: JobNicheMatch[] }; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("match_jobs", "Failed to match jobs to niche", async () => {
     const cleanParams: NicheMatchParams = {
       candidateTitle: params.candidateTitle?.trim().slice(0, 100),
       candidateBio: params.candidateBio?.trim().slice(0, 3000),
@@ -213,29 +228,19 @@ export async function actionMatchJobsToNiche(params: NicheMatchParams): Promise<
         requirements: j.requirements?.slice(0, 1000),
       })),
     };
-    const data = await matchJobsToNiche(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Match Jobs to Niche Error:", err);
-    return { error: getErrorMessage(err, "Failed to match jobs to niche") };
-  }
+    return matchJobsToNiche(cleanParams);
+  });
 }
 
 export async function actionParseNicheSearch(prompt: string): Promise<{ data?: NicheSearchAnalysis; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("niche_search", "Failed to analyze niche search query", async () => {
     const cleanPrompt = prompt.trim().slice(0, 300);
-    const data = await parseNicheSearch(cleanPrompt);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Parse Niche Search Error:", err);
-    return { error: getErrorMessage(err, "Failed to analyze niche search query") };
-  }
+    return parseNicheSearch(cleanPrompt);
+  });
 }
 
 export async function actionAnalyzeJobFit(params: JobFitParams): Promise<{ data?: JobFitAnalysis; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("analyze_job_fit", "Failed to analyze job fit", async () => {
     const cleanParams: JobFitParams = {
       jobTitle: params.jobTitle.trim().slice(0, 120),
       companyName: params.companyName?.trim().slice(0, 100),
@@ -245,30 +250,21 @@ export async function actionAnalyzeJobFit(params: JobFitParams): Promise<{ data?
       candidateBio: params.candidateBio?.slice(0, 2000),
       candidateSkills: params.candidateSkills?.slice(0, 25).map((s) => s.trim().slice(0, 50)),
     };
-    const data = await analyzeJobFit(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Analyze Job Fit Error:", err);
-    return { error: getErrorMessage(err, "Failed to analyze job fit") };
-  }
+    return analyzeJobFit(cleanParams);
+  });
 }
 
 export async function actionEvaluateInterviewAnswer(
   params: MockInterviewCritiqueParams,
 ): Promise<{ data?: MockInterviewCritique; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("interview_answer", "Failed to critique interview answer", async () => {
     const cleanParams: MockInterviewCritiqueParams = {
       jobTitle: params.jobTitle.trim().slice(0, 120),
       question: params.question.trim().slice(0, 500),
       candidateAnswer: params.candidateAnswer.trim().slice(0, 3000),
     };
-    const data = await evaluateInterviewAnswer(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Evaluate Interview Answer Error:", err);
-    return { error: getErrorMessage(err, "Failed to critique interview answer") };
-  }
+    return evaluateInterviewAnswer(cleanParams);
+  });
 }
 
 export async function actionRankJobApplicants(params: {
@@ -276,8 +272,7 @@ export async function actionRankJobApplicants(params: {
   jobRequirements?: string;
   applicants: ApplicantForRanking[];
 }): Promise<{ data?: { ranked: RankedApplicant[] }; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("rank_applicants", "Failed to rank job applicants", async () => {
     const cleanParams = {
       jobTitle: params.jobTitle.trim().slice(0, 120),
       jobRequirements: params.jobRequirements?.slice(0, 3000),
@@ -290,12 +285,8 @@ export async function actionRankJobApplicants(params: {
         coverLetter: a.coverLetter?.slice(0, 1500),
       })),
     };
-    const data = await rankJobApplicants(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Rank Job Applicants Error:", err);
-    return { error: getErrorMessage(err, "Failed to rank job applicants") };
-  }
+    return rankJobApplicants(cleanParams);
+  });
 }
 
 /**
@@ -307,8 +298,7 @@ export async function actionRankJobApplicants(params: {
  */
 
 export async function actionAnalyzeSalary(params: SalaryBenchmarkParams): Promise<{ data?: SalaryBenchmarkResult; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("analyze_salary", "Failed to analyze salary benchmark", async () => {
     const cleanParams: SalaryBenchmarkParams = {
       jobTitle: params.jobTitle.trim().slice(0, 120),
       companyName: params.companyName?.trim().slice(0, 100),
@@ -317,17 +307,12 @@ export async function actionAnalyzeSalary(params: SalaryBenchmarkParams): Promis
       candidateBio: params.candidateBio?.slice(0, 1500),
       candidateSkills: params.candidateSkills?.slice(0, 25).map((s) => s.trim().slice(0, 50)),
     };
-    const data = await analyzeSalaryBenchmark(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Analyze Salary Error:", err);
-    return { error: getErrorMessage(err, "Failed to analyze salary benchmark") };
-  }
+    return analyzeSalaryBenchmark(cleanParams);
+  });
 }
 
 export async function actionDraftCandidateNote(params: DraftNoteParams): Promise<{ data?: DraftedNoteResult; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("draft_note", "Failed to draft candidate note", async () => {
     const cleanParams: DraftNoteParams = {
       noteType: params.noteType,
       jobTitle: params.jobTitle.trim().slice(0, 120),
@@ -336,33 +321,23 @@ export async function actionDraftCandidateNote(params: DraftNoteParams): Promise
       candidateTitle: params.candidateTitle?.trim().slice(0, 100),
       tone: params.tone,
     };
-    const data = await draftCandidateNote(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Draft Note Error:", err);
-    return { error: getErrorMessage(err, "Failed to draft candidate note") };
-  }
+    return draftCandidateNote(cleanParams);
+  });
 }
 
 export async function actionAuditJobInclusivity(params: InclusivityAuditParams): Promise<{ data?: InclusivityAuditResult; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("audit_inclusivity", "Failed to audit job posting", async () => {
     const cleanParams: InclusivityAuditParams = {
       jobTitle: params.jobTitle.trim().slice(0, 120),
       description: params.description?.slice(0, 4000),
       requirements: params.requirements?.slice(0, 3000),
     };
-    const data = await auditJobInclusivity(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI Audit Inclusivity Error:", err);
-    return { error: getErrorMessage(err, "Failed to audit job posting") };
-  }
+    return auditJobInclusivity(cleanParams);
+  });
 }
 
 export async function actionChatCoPilot(params: CoPilotParams): Promise<{ data?: CoPilotResponse; error?: string }> {
-  try {
-    await requireAuthUser();
+  return runAiAction("copilot_chat", "Failed to get Co-Pilot response", async () => {
     const cleanMessages = (params.messages || []).slice(-10).map((m) => ({
       role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
       content: String(m.content || "").slice(0, 1500),
@@ -378,12 +353,8 @@ export async function actionChatCoPilot(params: CoPilotParams): Promise<{ data?:
       userRole: params.userRole,
       currentPage: params.currentPage?.trim().slice(0, 100),
     };
-    const data = await chatWithCoPilot(cleanParams);
-    return { data };
-  } catch (err: unknown) {
-    console.error("AI CoPilot Error:", err);
-    return { error: getErrorMessage(err, "Failed to get Co-Pilot response") };
-  }
+    return chatWithCoPilot(cleanParams);
+  });
 }
 
 export async function actionSaveAICV(params: {
@@ -474,6 +445,15 @@ export async function actionSaveAICV(params: {
       .from(RESUME_BUCKET)
       .createSignedUrls([objectPath], 3600);
     const viewUrl = signedData?.[0]?.signedUrl ?? null;
+
+    await logActivity({
+      userId: user.id,
+      userEmail: user.email,
+      userRole: userRoleOf(user),
+      eventType: "cv_saved",
+      description: "Saved an AI-assisted CV",
+      metadata: { resume_path: objectPath },
+    });
 
     revalidatePath("/dashboard", "layout");
     return { resumePath: objectPath, viewUrl };
