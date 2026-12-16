@@ -14,12 +14,37 @@ export function isAIConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
 }
 
-const GEMINI_MODELS = [
-  process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-3.6-flash",
-  "gemini-3-flash-preview",
-];
+const GEMINI_MODELS = Array.from(
+  new Set([
+    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3-flash-preview",
+  ]),
+);
+
+/** Extracts a valid JSON string from a model response, stripping prose or markdown fences. */
+export function extractJsonText(raw: string): string {
+  const trimmed = raw
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  try {
+    JSON.parse(trimmed);
+    return trimmed;
+  } catch {
+    const startObj = trimmed.indexOf("{");
+    const endObj = trimmed.lastIndexOf("}");
+    if (startObj !== -1 && endObj > startObj) {
+      const slice = trimmed.slice(startObj, endObj + 1);
+      JSON.parse(slice);
+      return slice;
+    }
+    throw new Error("AI returned invalid JSON");
+  }
+}
 
 /** Low-level Gemini caller with multi-model failover & transient retry */
 async function callGemini(opts: {
@@ -27,6 +52,7 @@ async function callGemini(opts: {
   userPrompt: string;
   jsonMode?: boolean;
   temperature?: number;
+  maxOutputTokens?: number;
 }): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is not configured");
@@ -40,6 +66,7 @@ async function callGemini(opts: {
       contents: [{ role: "user", parts: [{ text: opts.userPrompt }] }],
       generationConfig: {
         temperature: opts.temperature ?? 0.4,
+        maxOutputTokens: opts.maxOutputTokens ?? 2048,
         responseMimeType: opts.jsonMode ? "application/json" : "text/plain",
       },
     };
@@ -54,18 +81,31 @@ async function callGemini(opts: {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
+          signal: AbortSignal.timeout(25000),
         });
 
         if (res.ok) {
           const data = await res.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const candidate = data?.candidates?.[0];
+          const text = (candidate?.content?.parts ?? [])
+            .map((part: { text?: string }) => part?.text ?? "")
+            .join("")
+            .trim();
           if (text) return text;
+
+          const reason = candidate?.finishReason || data?.promptFeedback?.blockReason || "empty response";
+          lastError = new Error(`Gemini ${model} returned ${reason}`);
+          break;
         }
 
         const errorText = await res.text();
         const status = res.status;
 
-        if (status === 503 || status === 429) {
+        if (status === 401 || status === 403) {
+          throw new Error(`Gemini API authentication failed (${status}). Check GEMINI_API_KEY.`);
+        }
+
+        if (status === 429 || status >= 500) {
           lastError = new Error(`Gemini API ${model} (${status}): ${errorText}`);
           if (attempt === 0) {
             await new Promise((r) => setTimeout(r, 400));
@@ -74,9 +114,15 @@ async function callGemini(opts: {
           break;
         }
 
-        throw new Error(`Gemini API error (${status}): ${errorText}`);
+        // 400 / 404 on this model: move straight to the next model without retrying.
+        lastError = new Error(`Gemini API ${model} (${status}): ${errorText}`);
+        break;
       } catch (err: unknown) {
-        lastError = err instanceof Error ? err : new Error(String(err));
+        const error = err instanceof Error ? err : new Error(String(err));
+        if (/authentication failed/i.test(error.message)) {
+          throw error;
+        }
+        lastError = error;
         if (attempt === 0) {
           await new Promise((r) => setTimeout(r, 400));
           continue;
@@ -94,6 +140,7 @@ async function callOpenAI(opts: {
   userPrompt: string;
   jsonMode?: boolean;
   temperature?: number;
+  maxOutputTokens?: number;
 }): Promise<string> {
   const openai = getOpenAIClient();
   if (!openai) throw new Error("OPENAI_API_KEY is not configured");
@@ -108,6 +155,7 @@ async function callOpenAI(opts: {
     model: AI_MODEL,
     messages,
     temperature: opts.temperature ?? 0.5,
+    max_tokens: opts.maxOutputTokens ?? 2048,
     ...(opts.jsonMode ? { response_format: { type: "json_object" } } : {}),
   });
 
@@ -122,8 +170,8 @@ export async function askAI(opts: {
   userPrompt: string;
   jsonMode?: boolean;
   temperature?: number;
-}): Promise<string | null> {
-  // Prefer Gemini if available (e.g. Free Tier)
+  maxOutputTokens?: number;
+}): Promise<string> {
   if (process.env.GEMINI_API_KEY) {
     try {
       return await callGemini(opts);
@@ -136,30 +184,23 @@ export async function askAI(opts: {
     }
   }
 
-  // Fallback to OpenAI
   if (process.env.OPENAI_API_KEY) {
     return await callOpenAI(opts);
   }
 
-  return null;
+  throw new Error("AI is not configured on this server (missing GEMINI_API_KEY or OPENAI_API_KEY).");
 }
 
-/** Strict JSON helper with automated fallbacks and markdown stripping */
+/** Strict JSON helper that parses AI responses and surfaces real failures. */
 export async function askAIJson<T>(opts: {
   systemPrompt?: string;
   userPrompt: string;
   temperature?: number;
-  fallback: () => T;
+  maxOutputTokens?: number;
 }): Promise<T> {
-  try {
-    const raw = await askAI({ ...opts, jsonMode: true });
-    if (!raw) return opts.fallback();
-    const cleaned = raw.replace(/^```json\s*/i, "").replace(/\s*```$/i, "").trim();
-    return JSON.parse(cleaned) as T;
-  } catch (err) {
-    console.warn("AI generation error, using fallback heuristics:", err);
-    return opts.fallback();
-  }
+  const raw = await askAI({ ...opts, jsonMode: true });
+  const jsonText = extractJsonText(raw);
+  return JSON.parse(jsonText) as T;
 }
 
 // =========================================================================
@@ -195,9 +236,9 @@ Extra Notes / requirements from employer: "${params.notes || "Create a modern, h
 Respond ONLY with a valid JSON object with the following fields:
 {
   "title": "A crisp, industry standard job title",
-  "type": "full-time" | "part-time" | "contract" | "internship",
+  "type": "full-time" | "part-time" | "contract" | "internship" | "temporary",
   "salary_range": "e.g. $3,000 – $4,500 / month or $80,000 – $110,000 / year",
-  "description": "Engaging job description with background, responsibilities, and team culture",
+  "description": "Engaging job description formatted in clean HTML (<p>, <h3>, <ul>, <li>) covering role overview, responsibilities, and team collaboration",
   "requirements": "Bulleted list starting with • of realistic qualifications, technical skills, and experience",
   "skills": ["Array", "of", "5-8", "key", "skill", "tags"]
 }`;
@@ -206,14 +247,6 @@ Respond ONLY with a valid JSON object with the following fields:
     systemPrompt: "You are a professional HR and recruitment AI assistant that outputs strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.7,
-    fallback: () => ({
-      title: roleTitle,
-      type: params.type || "full-time",
-      salary_range: "$3,000 – $5,000 / month",
-      description: `We are looking for a talented ${roleTitle} to join our remote team at ${params.companyName || "our company"}.\n\nIn this role, you will collaborate with cross-functional team members to build, test, and ship high-impact features. You will take ownership of key project deliverables and ensure excellent code quality and user experience.\n\nA typical week:\n• Building and refining core product workflows\n• Collaborating asynchronously across timezones\n• Reviewing PRs and participating in architectural planning`,
-      requirements: `• 3+ years of professional experience in related domains\n• Proven track record of delivering clean, scalable solutions\n• Strong communication and async collaboration skills\n• Self-directed with high attention to detail`,
-      skills: ["React", "TypeScript", "Node.js", "Git", "API Design", "Problem Solving"],
-    }),
   });
 }
 
@@ -271,24 +304,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are an objective, experienced tech recruiter assistant that outputs strict JSON.",
     userPrompt: prompt,
     temperature: 0.4,
-    fallback: () => {
-      const hasOverlap = candidateSkills.length > 0;
-      const score = hasOverlap ? 85 : 70;
-      return {
-        score,
-        grade: score >= 80 ? "Strong Match" : "Good Match",
-        summary: `${params.candidateName || "The candidate"} demonstrates relevant experience for the ${params.jobTitle} position with strong alignment in core fundamentals.`,
-        strengths: [
-          "Relevant background and skill profile",
-          "Clear professional communication",
-          candidateSkills.length > 0
-            ? `Key skills demonstrated: ${candidateSkills.slice(0, 3).join(", ")}`
-            : "Demonstrated eagerness to contribute",
-        ],
-        gaps: ["Verify domain-specific depth during technical discussion", "Confirm remote time-zone overlap"],
-        recommendation: score >= 80 ? "Shortlist for Interview" : "Hold for Review",
-      };
-    },
   });
 }
 
@@ -333,30 +348,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are an expert hiring manager creating high-signal interview questions. Output strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.5,
-    fallback: () => ({
-      questions: [
-        {
-          category: "Role-Specific",
-          question: `Can you walk us through a recent project where you took ownership from conception to delivery in a ${params.jobTitle} capacity?`,
-          whatToLookFor: "Clear understanding of architecture, problem solving, and ability to measure business outcomes.",
-        },
-        {
-          category: "Technical",
-          question: "How do you approach debugging complex, async or distributed issues in production?",
-          whatToLookFor: "Systematic investigation mindset, telemetry usage, and root cause analysis.",
-        },
-        {
-          category: "Culture & Remote",
-          question: "How do you organize your work, manage priorities, and communicate asynchronously in a remote team?",
-          whatToLookFor: "Proactive communication, documentation habits, and self-direction.",
-        },
-        {
-          category: "Behavioral",
-          question: "Tell us about a time you disagreed on a technical or product decision with a teammate. How did you resolve it?",
-          whatToLookFor: "Empathy, constructive dialogue, and commitment to the team's shared goals.",
-        },
-      ],
-    }),
   });
 }
 
@@ -378,7 +369,6 @@ export type EnhancedBioResult = {
 };
 
 export async function enhanceCandidateBio(params: EnhanceBioParams): Promise<EnhancedBioResult> {
-  const title = params.currentTitle?.trim() || "Full-Stack Software Engineer";
   const prompt = `You are a top career advisor and resume coach on JOMP.
 Help an applicant polish their profile so it stands out to top remote companies.
 
@@ -398,14 +388,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are a world-class career strategist. Return strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.6,
-    fallback: () => ({
-      suggestedTitle: title,
-      enhancedBio: params.currentBio?.trim()
-        ? `${params.currentBio.trim()} Passionate about building performant, user-centered web applications and collaborating effectively in fast-moving remote teams.`
-        : `Experienced ${title} with a track record of building performant, accessible web applications. Skilled in modern frontend & backend architectures, async collaboration, and continuous delivery.`,
-      suggestedSkills: Array.from(new Set([...(params.skills || []), "TypeScript", "React", "Node.js", "Git", "Problem Solving"])),
-      keyHighlights: ["Strong remote async collaboration", "Modern engineering best practices", "End-to-end feature delivery"],
-    }),
   });
 }
 
@@ -421,6 +403,8 @@ export type TailorPitchParams = {
   candidateTitle?: string;
   candidateBio?: string;
   candidateSkills?: string[];
+  strategyTips?: string[];
+  gapsToAddress?: string[];
 };
 
 export type TailoredPitchResult = {
@@ -429,6 +413,14 @@ export type TailoredPitchResult = {
 };
 
 export async function generateApplicationPitch(params: TailorPitchParams): Promise<TailoredPitchResult> {
+  const strategyBlock =
+    params.strategyTips?.length || params.gapsToAddress?.length
+      ? `
+FIT STRATEGY TO INCORPORATE:
+${params.strategyTips?.length ? `- Application Strategy: ${params.strategyTips.join(" | ")}` : ""}
+${params.gapsToAddress?.length ? `- Gaps to Address Proactively: ${params.gapsToAddress.join(" | ")}` : ""}`
+      : "";
+
   const prompt = `Write a compelling, concise, and authentic cover note (under 180 words) for a job applicant applying on JOMP.
 
 Job: ${params.jobTitle} at ${params.companyName || "Company"}
@@ -436,6 +428,7 @@ Job Description Summary: ${params.jobDescription || "Remote position"}
 Candidate: ${params.candidateName || "Applicant"} (${params.candidateTitle || "Professional"})
 Candidate Bio: ${params.candidateBio || ""}
 Candidate Skills: ${(params.candidateSkills || []).join(", ")}
+${strategyBlock}
 
 Respond ONLY with a valid JSON object:
 {
@@ -447,14 +440,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are a recruitment pitch coach. Return strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.7,
-    fallback: () => ({
-      coverLetter: `Hi ${params.companyName || "Hiring Team"},\n\nI was excited to see your opening for the ${params.jobTitle} position. With my background in ${(params.candidateSkills || ["modern software development"]).slice(0, 3).join(", ")} and experience delivering high-quality remote work, I am confident I can make an immediate impact on your team.\n\nI would love the opportunity to connect and discuss how my skills align with your goals.\n\nBest regards,\n${params.candidateName || "Candidate"}`,
-      matchingPoints: [
-        "Relevant technical and domain experience",
-        "Proven async and remote collaboration skills",
-        "Commitment to high product velocity and quality",
-      ],
-    }),
   });
 }
 
@@ -520,168 +505,88 @@ export type ArrangedCVResult = {
 };
 
 export async function arrangeAndOptimizeCV(params: ArrangeCVParams): Promise<ArrangedCVResult> {
-  const fallbackTitle = params.currentTitle?.trim() || "ICT Officer · End-User Support · Digital Records & Asset Control";
   const prompt = `You are an elite executive CV strategist, senior technical recruiter, and career architect.
-Analyze the user's background and produce an executive, fine-tuned, high-impact CV structured strictly in the following professional standard:
+Analyze the user's background and organize it into an executive, fine-tuned, ATS-ready CV.
 
-STANDARD BENCHMARK STRUCTURE:
-1. HEADLINE: A multi-pillar headline: Primary Title · Core Focus 1 · Core Focus 2 (e.g. "IT / ICT Officer · End-User Support · Digital Records & Asset Control").
-2. PROFILE (EXECUTIVE SUMMARY): A dense, authoritative 4-6 sentence narrative stating candidate background, operating contexts (ministries, NGOs, tech firms), dual technical & operational discipline (e.g. standard operating procedures, data protection, compliance), tangible systems or tools built/deployed (with metrics, e.g. "offline staff-directory tool covering 400+ officers"), and clear target value proposition.
-3. CORE COMPETENCIES: 5-8 bulleted competency pillars, formatted as: "Pillar Name — detailed scope, software/tools, scale (e.g. 60+ users), protocols, and concrete routine responsibilities".
-4. PROFESSIONAL EXPERIENCE:
-   - For each role: Role Title, Company/Ministry/Organization, Location, Date range.
-   - Optional contextual statement (e.g. "Contract staff. Followed the Principal from FMWA to FMYD.")
-   - 3-6 high-impact action bullets with active verbs, system/software names, protocols, and quantifiable outcomes.
-5. EDUCATION & CERTIFICATIONS: Degrees, professional certificates, training academies, and capstone projects.
-6. SELECTED TECHNICAL WORK / PROJECTS (if software, internal tools, or key deliverables exist): Title — stack, architecture, and live operational impact.
-7. ADDITIONAL INFORMATION: Languages, location/remote availability, work arrangement clarity, and reference notice.
+CRITICAL GROUNDING RULE:
+- Base every role, company, period, project, degree, certification, language, location, and metric strictly on the user's INPUT DATA below.
+- NEVER fabricate employers, degrees, schools, locations, languages, or numbers that were not provided.
+- If a section (such as education, selectedWork, or location/languages) has no basis in the input, return an empty array or omit unprovided fields.
+
+TARGET STRUCTURE:
+1. HEADLINE: A concise multi-pillar headline aligned to the candidate's target niche and actual background (e.g. "Primary Title · Focus Area 1 · Focus Area 2").
+2. PROFILE (EXECUTIVE SUMMARY): A sharp 3-5 sentence narrative reflecting the candidate's real background, strengths, and target niche.
+3. CORE COMPETENCIES: 4-7 competency pillars, each with a concise pillar name and concrete scope derived from their skills and experience.
+4. PROFESSIONAL EXPERIENCE: Roles from the input with clear organization, period, optional context, and 3-5 action-oriented highlight bullets.
+5. EDUCATION & CERTIFICATIONS: Only degrees/certifications present in the input.
+6. SELECTED WORK / PROJECTS: Only projects or deliverables present in the input.
+7. ADDITIONAL INFORMATION: Only location, languages, or work arrangement details present in the input (plus a standard references note).
 
 INPUT DATA:
-Target Niche / Focus hint: "${params.targetNiche || "Information Technology & Operations"}"
+Target Niche / Focus hint: "${params.targetNiche || "General"}"
 Current Title: "${params.currentTitle || ""}"
 Current Summary / Bio: "${params.currentBio || ""}"
 Current Skills: "${(params.skills || []).join(", ")}"
 Raw CV Content / Notes:
-${params.rawCVText || "Extract and arrange standard roles and skills based on the title and bio."}
+${params.rawCVText || "Organize the candidate's title, summary, and skills without inventing unprovided history."}
 
 Respond ONLY with a strictly valid JSON object matching this schema:
 {
   "targetNiche": "2-4 word primary niche name",
-  "suggestedTitle": "Multi-pillar headline (e.g. IT / ICT Officer · End-User Support · Digital Records & Asset Control)",
+  "suggestedTitle": "Multi-pillar headline grounded in the user's role and target niche",
   "headlinePillars": ["Pillar 1", "Pillar 2", "Pillar 3"],
-  "executiveSummary": "Dense, authoritative 4-6 sentence narrative profile",
+  "executiveSummary": "3-5 sentence narrative profile grounded in the input",
   "competencies": [
     {
-      "pillar": "Pillar Name (e.g. End-user support)",
-      "scope": "software installation, email and account setup, password resets, first-line troubleshooting for 60+ users"
+      "pillar": "Pillar Name",
+      "scope": "Concise scope of tools, workflows, and responsibilities from the input"
     }
   ],
   "skillsByCategory": {
     "Category Name": ["Skill 1", "Skill 2"]
   },
-  "recommendedSkills": ["Flat array of 8-15 core skills for candidate profile"],
+  "recommendedSkills": ["Flat array of 6-15 core skills relevant to the candidate and niche"],
   "structuredExperience": [
     {
       "role": "Role Title",
-      "company": "Organization / Ministry — Location",
-      "period": "e.g. June 2025 – Present",
-      "context": "Brief context or engagement type (optional)",
+      "company": "Organization — Location (if provided)",
+      "period": "Date range (if provided)",
+      "context": "Brief context (optional)",
       "highlights": [
-        "Action verb + concrete responsibility + quantifiable result",
-        "Action verb + tools/protocols deployed + organizational impact"
+        "Action verb + concrete responsibility + outcome from the input"
       ]
     }
   ],
   "education": [
     {
       "degree": "Degree or Certificate title",
-      "institution": "University / Academy, Location",
-      "year": "e.g. 2025",
-      "details": "Capstone project, honors, or key coursework (optional)"
+      "institution": "University / Academy",
+      "year": "Year (if provided)",
+      "details": "Optional details"
     }
   ],
   "selectedWork": [
     {
-      "title": "Tool or Project Name",
-      "description": "Tech stack, purpose, and production use summary"
+      "title": "Project Name",
+      "description": "Stack, purpose, and impact"
     }
   ],
   "additionalInfo": {
-    "locationAndRelocation": "e.g. Resident in Abuja, FCT, Nigeria",
-    "languages": ["English", "Hausa"],
-    "workArrangement": "e.g. Available part-time or full-time with remote support capability",
+    "locationAndRelocation": "Only if provided in input",
+    "languages": [],
+    "workArrangement": "Only if provided in input",
     "referencesNote": "References available on request"
   },
   "nicheStrengths": ["Positioning strength 1", "Positioning strength 2"],
   "atsKeywords": ["Keyword 1", "Keyword 2", "Keyword 3"],
-  "formattedMarkdown": "# Full Name\\n**Headline**... (Full formatted markdown CV matching benchmark standard)"
+  "formattedMarkdown": "# Candidate\\n**Headline**... (Full formatted markdown CV using only grounded details)"
 }`;
 
   return askAIJson<ArrangedCVResult>({
-    systemPrompt: "You are a world-class executive CV strategist and senior recruiter. Return strictly valid JSON following the benchmark structure.",
+    systemPrompt: "You are a world-class executive CV strategist. Return strictly valid JSON grounded strictly in the provided user input.",
     userPrompt: prompt,
-    temperature: 0.4,
-    fallback: () => ({
-      targetNiche: params.targetNiche?.trim() || "IT & Technical Operations",
-      suggestedTitle: fallbackTitle,
-      headlinePillars: ["IT / ICT Officer", "End-User Support", "Digital Records & Asset Control"],
-      executiveSummary: params.currentBio?.trim()
-        ? params.currentBio.trim()
-        : `Experienced ICT and technical operations officer with a strong foundation in end-user support, digital archiving, and asset control across structured public-sector and humanitarian environments. Combines day-to-day hardware/software troubleshooting, productivity suites, and account provisioning with rigorous operational discipline: data protection compliance, need-to-know access control, and systematic reporting to leadership. Builds reliable internal digital tools that eliminate paper-based bottlenecks and streamline daily organizational workflows.`,
-      competencies: [
-        {
-          pillar: "End-user support",
-          scope: "Software installation (Microsoft Office, antivirus, line-of-business tools), email and account provisioning, password resets, and first-line hardware troubleshooting.",
-        },
-        {
-          pillar: "Cloud documents & records",
-          scope: "Shared document libraries, cloud file synchronization, backup routines, digital archiving, folder-structure standards, and user guidance.",
-        },
-        {
-          pillar: "IT assets & inventory",
-          scope: "Device issuance logs, asset tagging, specification of replacements, coordination of laptop and printer maintenance, and consumable supplies.",
-        },
-        {
-          pillar: "Connectivity & networking",
-          scope: "ISP liaison and service-quality follow-up, router and network troubleshooting, keeping distributed teams reachable on official channels.",
-        },
-        {
-          pillar: "Data protection & governance",
-          scope: "Access control, license accountability, and staff cyber-hygiene briefings aligned with data protection standards and confidentiality protocols.",
-        },
-        {
-          pillar: "Reporting & handovers",
-          scope: "Incident logs, weekly and monthly activity notes for supervisors, controlled credential registers, and formal written handover documentation.",
-        },
-      ],
-      skillsByCategory: {
-        "Technical Support": ["Hardware Diagnostics", "OS Deployment", "Printer Configuration", "Network Troubleshooting"],
-        "Cloud & Administration": ["Google Workspace", "Microsoft 365", "SharePoint", "User Provisioning"],
-        "Data & Governance": ["Data Protection (NDPA)", "Access Control", "Asset Management", "Incident Reporting"],
-        "Development & Tools": ["Internal Tooling", "Git", "API Integrations", "Process Automation"],
-      },
-      recommendedSkills: Array.from(new Set([...(params.skills || []), "End-User Support", "Asset Management", "Cloud Documents", "Troubleshooting", "Data Protection", "Network Administration"])),
-      structuredExperience: [
-        {
-          role: fallbackTitle.split("·")[0].trim() || "ICT / Operations Support",
-          company: "Executive Office & Operations — Abuja",
-          period: "2024 – Present",
-          context: "Contract technical operations support.",
-          highlights: [
-            "Install, configure, and maintain productivity software and operational systems across workstations, resolving daily user tickets with high satisfaction.",
-            "Designed and deployed lightweight internal tools for staff directories and asset tracking, cutting repeated registry inquiries by over 50%.",
-            "Maintain hardware inventory records, track device issuance, coordinate vendor repairs, and enforce scheduled backup protocols.",
-            "Briefed operational personnel on secure computing practices and confidential data handling in compliance with regulatory standards.",
-          ],
-        },
-      ],
-      education: [
-        {
-          degree: "Bachelor of Science",
-          institution: "Accredited University",
-          year: "2024",
-          details: "Focused on information systems, quantitative analysis, and project planning.",
-        },
-      ],
-      selectedWork: [
-        {
-          title: "Internal Staff Directory Tool",
-          description: "Offline-capable directory and asset record application supporting quick personnel verification without physical paperwork.",
-        },
-      ],
-      additionalInfo: {
-        locationAndRelocation: "Abuja, FCT, Nigeria",
-        languages: ["English", "Hausa"],
-        workArrangement: "Available for on-site or hybrid roles with remote support capability",
-        referencesNote: "Professional references available on request",
-      },
-      nicheStrengths: [
-        "Proven ability to bridge hands-on end-user support with institutional data discipline",
-        "Experience building practical internal tools that eliminate paper-based processes",
-      ],
-      atsKeywords: ["ICT Support", "End-User Troubleshooting", "Asset Management", "Data Protection", "SharePoint", "Network Support", "Remote Operations"],
-      formattedMarkdown: `# Candidate Name\n**${fallbackTitle}**\n\n## PROFILE\nExperienced specialist combining technical support with operational discipline.\n\n## CORE COMPETENCIES\n- **End-user support** — Software install, account setup, troubleshooting.\n- **Asset management** — Device issuance, maintenance, inventory control.\n\n## PROFESSIONAL EXPERIENCE\n### ${fallbackTitle}\n*2024 – Present*\n- Supported operational systems and end users with high reliability.\n- Automated paper workflows using internal tools.`,
-    }),
+    temperature: 0.35,
+    maxOutputTokens: 4096,
   });
 }
 
@@ -761,37 +666,9 @@ Respond ONLY with a valid JSON object:
 }`;
 
   return askAIJson<{ matches: JobNicheMatch[] }>({
-    systemPrompt: "You are an expert career matchmaker and niche analyst. Return strictly valid JSON.",
+    systemPrompt: "You are an expert career matchmaker and niche analyst. Return strictly valid JSON sorted by fitScore descending.",
     userPrompt: prompt,
     temperature: 0.3,
-    fallback: () => {
-      const candidateSkillsLower = (params.candidateSkills || []).map((s) => s.toLowerCase());
-      const matches: JobNicheMatch[] = params.jobs.map((job) => {
-        const text = `${job.title} ${job.description || ""} ${job.requirements || ""}`.toLowerCase();
-        const matched = candidateSkillsLower.filter((s) => text.includes(s));
-        const ratio = candidateSkillsLower.length > 0 ? matched.length / candidateSkillsLower.length : 0.5;
-        const score = Math.min(96, Math.max(55, Math.round(60 + ratio * 36)));
-        const grade: JobNicheMatch["fitGrade"] =
-          score >= 90 ? "Exceptional Match" : score >= 80 ? "Strong Match" : score >= 70 ? "Good Match" : "Moderate Match";
-
-        return {
-          jobId: job.id,
-          fitScore: score,
-          fitGrade: grade,
-          headline:
-            matched.length > 0
-              ? `Strong niche overlap with your ${matched.slice(0, 2).join(" & ")} experience.`
-              : `Relevant remote opportunity in ${job.title}.`,
-          matchingHighlights:
-            matched.length > 0
-              ? [`Matches your skills in: ${matched.slice(0, 3).join(", ")}`]
-              : ["Transferable experience aligns with core responsibilities"],
-          recommendedAdditions: ["Highlight async remote communication and recent project achievements"],
-        };
-      });
-
-      return { matches };
-    },
   });
 }
 
@@ -822,12 +699,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are a recruitment search engine parser. Return strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.2,
-    fallback: () => ({
-      searchKeywords: userPrompt.replace(/[^\w\s-]/g, "").trim(),
-      inferredJobTypes: [],
-      detectedNiche: "General Remote Tech",
-      summary: `Searching for jobs matching "${userPrompt}"`,
-    }),
   });
 }
 
@@ -889,30 +760,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are an expert career strategist and technical recruiter. Return strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.3,
-    fallback: () => {
-      const skillsLower = candidateSkills.map((s) => s.toLowerCase());
-      const jobText = `${params.jobTitle} ${params.jobDescription || ""} ${params.jobRequirements || ""}`.toLowerCase();
-      const matched = candidateSkills.filter((s) => jobText.includes(s.toLowerCase()));
-      const ratio = candidateSkills.length > 0 ? matched.length / candidateSkills.length : 0.5;
-      const score = Math.min(95, Math.max(50, Math.round(55 + ratio * 40)));
-      const grade: JobFitAnalysis["grade"] =
-        score >= 90 ? "Exceptional Fit" : score >= 80 ? "Strong Fit" : score >= 70 ? "Good Match" : "Moderate Fit";
-
-      return {
-        score,
-        grade,
-        summary: `Your profile aligns well with the ${params.jobTitle} position, demonstrating core competencies in key technical and collaboration areas.`,
-        matchedStrengths:
-          matched.length > 0
-            ? matched.map((s) => `Demonstrated skill in ${s}`)
-            : ["Strong foundation in modern software best practices", "Remote async communication aptitude"],
-        missingGaps: ["Verify hands-on experience with team-specific toolchains and architectural scale"],
-        strategicAdvice: [
-          "In your cover note, highlight measurable outcomes from recent projects rather than just tech stacks.",
-          "Demonstrate your ability to self-manage and deliver asynchronously across timezones.",
-        ],
-      };
-    },
   });
 }
 
@@ -960,15 +807,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are a seasoned hiring manager and interview coach. Return strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.4,
-    fallback: () => ({
-      score: 8.0,
-      rating: "Solid",
-      feedback:
-        "Your answer is clear and addresses the core question. To make it stand out even more to remote hiring managers, emphasize the measurable business impact of your work.",
-      strengths: ["Clear logical flow and relevant examples", "Demonstrates problem-solving mindset"],
-      improvements: ["Quantify results (e.g. 'reduced latency by 35%' or 'shipped 2 weeks ahead of schedule')"],
-      suggestedSTARAnswer: `In my last role, we faced a scaling bottleneck during peak traffic (Situation). I was tasked with identifying the root cause and stabilizing performance (Task). I profiled our database queries, added caching at the edge, and refactored the API layer (Action). This reduced response times by 40% and prevented downtime during launch (Result).`,
-    }),
   });
 }
 
@@ -1039,27 +877,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are an executive talent screener and recruiter. Return strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.2,
-    fallback: () => {
-      const ranked: RankedApplicant[] = params.applicants.map((app, idx) => {
-        const skillsCount = app.skills?.length || 0;
-        const score = Math.min(97, Math.max(50, 75 + skillsCount * 3 - idx * 2));
-        const tier: RankedApplicant["tier"] =
-          score >= 90 ? "Top Pick" : score >= 80 ? "Strong Potential" : score >= 70 ? "Review Further" : "Low Match";
-
-        return {
-          id: app.id,
-          score,
-          tier,
-          standoutReason:
-            skillsCount > 0
-              ? `Strong background with relevant skills in ${(app.skills || []).slice(0, 2).join(" & ")}.`
-              : "Clear background and motivation in application note.",
-          potentialRiskOrGap: "Probe depth of hands-on production experience in interview.",
-        };
-      });
-
-      return { ranked: ranked.sort((a, b) => b.score - a.score) };
-    },
   });
 }
 
@@ -1124,40 +941,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are an expert compensation analyst and career negotiation coach. Return strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.3,
-    fallback: () => {
-      const seniorKeywords = ["senior", "lead", "principal", "staff", "director", "head", "manager", "vp"];
-      const titleLower = `${params.jobTitle} ${params.candidateTitle || ""}`.toLowerCase();
-      const isSenior = seniorKeywords.some((k) => titleLower.includes(k));
-      const hasStrongSkills = candidateSkills.length >= 5;
-
-      const baseMid = isSenior ? 135000 : 85000;
-      const skillBonus = hasStrongSkills ? 15000 : 0;
-      const mid = baseMid + skillBonus;
-      const low = Math.round(mid * 0.8);
-      const high = Math.round(mid * 1.25);
-
-      return {
-        estimatedRange: { low, mid, high, currency: "USD" },
-        marketPosition: hasStrongSkills
-          ? "Competitive — your skill set is in demand for this role"
-          : "Market Average — consider highlighting specialized expertise to move higher",
-        factors: [
-          "Years of experience and seniority level",
-          "Specialized technical skills and certifications",
-          "Company size, industry, and geographic market rates",
-        ],
-        negotiationTips: [
-          "Research the company's funding stage and recent growth to gauge budget flexibility.",
-          "Lead with your unique value — quantify impact from past roles before discussing numbers.",
-          "Consider negotiating total compensation (equity, bonuses, benefits) rather than base salary alone.",
-        ],
-        talkingPoints: [
-          `My background in ${candidateSkills.slice(0, 2).join(" and ") || "this domain"} directly addresses the core requirements of this role.`,
-          "I have a track record of delivering measurable results that reduce costs or accelerate timelines.",
-          "I am committed to contributing immediately and would expect compensation that reflects the value I bring from day one.",
-        ],
-      };
-    },
   });
 }
 
@@ -1215,22 +998,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are an empathetic, professional hiring manager and talent communications specialist. Return strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.5,
-    fallback: () => {
-      const company = params.companyName || "our team";
-      const name = params.candidateName || "there";
-      if (isOffer) {
-        return {
-          subject: `Offer of Employment: ${params.jobTitle} at ${company}`,
-          body: `Hi ${name},\n\nWe are thrilled to offer you the position of ${params.jobTitle} at ${company}! Throughout the interview process, our team was consistently impressed by your skills, thoughtful communication, and shared vision.\n\nWe will follow up shortly with formal onboarding documents and compensation details. In the meantime, please let us know if you have any immediate questions.\n\nWelcome to the team!\n\nWarm regards,\n${company} Hiring Team`,
-          tips: ["Send this within 24 hours of verbal alignment", "Include clear expiration date for the offer in formal documents"],
-        };
-      }
-      return {
-        subject: `Update regarding your application for ${params.jobTitle} at ${company}`,
-        body: `Hi ${name},\n\nThank you for taking the time to apply and interview for the ${params.jobTitle} role at ${company}. We truly appreciate the energy and effort you invested in getting to know us.\n\nAfter careful consideration among a remarkably strong pool of candidates, we have decided to move forward with another applicant whose background more closely matches our immediate requirements.\n\nYour profile and portfolio were impressive, and we would love to keep your details on file should a future role open up that fits your expertise.\n\nWe wish you all the best in your career search.\n\nSincerely,\n${company} Hiring Team`,
-        tips: ["Personalize the first sentence if you discussed a specific project", "Send prompt closure so candidates aren't left waiting"],
-      };
-    },
   });
 }
 
@@ -1295,30 +1062,6 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are an expert talent diversity, equity, and recruitment copy auditor. Return strictly valid JSON.",
     userPrompt: prompt,
     temperature: 0.3,
-    fallback: () => ({
-      overallScore: 84,
-      grade: "Good",
-      summary: "This job listing is generally clear and accessible. A few minor adjustments to requirements and terminology will make it even more attractive to diverse, qualified applicants.",
-      issues: [
-        {
-          severity: "medium",
-          category: "Requirements Scope",
-          text: "Lengthy checklist of nice-to-haves mixed with must-haves",
-          suggestion: "Separate core required qualifications from preferred bonus skills to encourage more candidates to apply.",
-        },
-        {
-          severity: "low",
-          category: "Jargon & Buzzwords",
-          text: "Occasional corporate jargon or vague descriptors",
-          suggestion: "Replace buzzwords with concrete day-to-day deliverables and technologies used.",
-        },
-      ],
-      positives: [
-        "Clearly communicates remote nature of the position",
-        "Clear professional tone without aggressive gender-coded phrasing",
-        "Outlines team culture and expected collaboration style",
-      ],
-    }),
   });
 }
 
@@ -1422,214 +1165,5 @@ Respond ONLY with a valid JSON object:
     systemPrompt: "You are JOMP Concierge & Career Co-Pilot, a warm, friendly customer care guide and elite remote career advisor that helps users navigate the site, answers all questions, and anchors answers to their profile.",
     userPrompt: prompt,
     temperature: 0.5,
-    fallback: () => generateFallbackCoPilotReply(params),
   });
-}
-
-/**
- * Intelligent contextual fallback for Co-Pilot.
- * Accurately answers the user's specific query (interview questions, salary benchmarks,
- * ATS optimization, niche matches, or navigation) even when the external AI API is unavailable.
- */
-function generateFallbackCoPilotReply(params: CoPilotParams): CoPilotResponse {
-  const title = params.candidateTitle?.trim() || "Fullstack Developer";
-  const skillsList = (params.candidateSkills || []).filter(Boolean);
-  const topSkills = skillsList.slice(0, 4).join(", ") || "React, TypeScript, Node.js";
-
-  const userMessages = (params.messages || []).filter((m) => m.role === "user");
-  const latestMessage = userMessages[userMessages.length - 1]?.content?.trim() || "";
-  const query = latestMessage.toLowerCase();
-
-  // 1. Interview Questions
-  if (
-    query.includes("interview") ||
-    query.includes("question") ||
-    query.includes("quiz") ||
-    query.includes("screening")
-  ) {
-    return {
-      reply: `### 🎯 3 Challenging Interview Questions for a Remote ${title}
-
-Here are 3 high-impact questions remote hiring managers frequently ask candidates with skills in **${topSkills}**:
-
----
-
-#### 1. Distributed State & Offline Resilience
-> *"How do you design a state synchronization and cache invalidation layer when users make concurrent edits with variable network latency?"*
-
-• **What they evaluate**: Deep understanding of optimistic UI updates, conflict resolution (CRDTs or timestamp-based last-write-wins), and handling reconnection states in modern apps.
-
----
-
-#### 2. Cross-Stack Performance & Bottlenecks
-> *"Walk me through how you trace a 2-second API latency issue from the frontend render cycle down to the database query execution plan."*
-
-• **What they evaluate**: Fullstack observability, profiling tools (Chrome DevTools, APM metrics, slow query logs), and pragmatic architectural trade-offs (caching, indexes, payload reduction).
-
----
-
-#### 3. Remote Autonomy & Async Trade-Offs
-> *"Describe a time a product requirement was ambiguous or contradictory across timezones. How did you unblock yourself without waiting 12 hours for an answer?"*
-
-• **What they evaluate**: Async documentation skills (RFCs, Loom summaries, clear PR descriptions), bias for action, and sound technical judgment in remote environments.
-
----
-
-💡 **Pro Tip**: Structure your answers using the **STAR** method (Situation, Task, Action, Result) with concrete metrics!`,
-      suggestedActions: [
-        `How do I best answer the distributed state question?`,
-        `What remote salary should I target for ${title}?`,
-        `What ATS keywords should I highlight for ${topSkills}?`,
-      ],
-    };
-  }
-
-  // 2. Salary / Compensation
-  if (
-    query.includes("salary") ||
-    query.includes("pay") ||
-    query.includes("rate") ||
-    query.includes("compensation") ||
-    query.includes("benchmark") ||
-    query.includes("how much")
-  ) {
-    return {
-      reply: `### 💰 Competitive Remote Salary Benchmark for ${title}
-
-Based on live market data for remote teams hiring professionals with expertise in **${topSkills}**:
-
-| Seniority Level | Global Remote Range (USD) | US / Top-Tier Anchor |
-| :--- | :--- | :--- |
-| **Junior (1-3 yrs)** | $65,000 – $90,000 / yr | $85,000 – $110,000 |
-| **Mid-Level (3-5 yrs)** | $95,000 – $135,000 / yr | $120,000 – $155,000 |
-| **Senior (5-8+ yrs)** | $135,000 – $185,000 / yr | $160,000 – $210,000 |
-| **Staff / Lead** | $180,000 – $240,000+ / yr | $210,000 – $275,000+ |
-
-#### 🔑 What unlocks the top 10% of these bands:
-• **Fullstack Versatility**: Demonstrating proficiency across frontend reactivity and resilient backend services (${topSkills}).
-• **Async Autonomy**: Track record of shipping end-to-end features with minimal supervision.
-• **System Design**: Writing clear technical design specs and documentation.
-
-Would you like tips on negotiating equity vs. base pay or how to frame your value during offers?`,
-      suggestedActions: [
-        `Give me 3 challenging interview questions for ${title}`,
-        `What high-paying remote niches match my background?`,
-        `How do I optimize my CV to target senior bands?`,
-      ],
-    };
-  }
-
-  // 3. ATS Keywords / CV Optimization
-  if (
-    query.includes("cv") ||
-    query.includes("resume") ||
-    query.includes("ats") ||
-    query.includes("keyword") ||
-    query.includes("profile")
-  ) {
-    return {
-      reply: `### 📄 High-Impact ATS Keywords for ${title}
-
-To ensure your CV breezes past modern ATS filters and hooks technical recruiters, prioritize these keywords:
-
-#### 1. Core Technical Competencies
-• **Languages & Frameworks**: ${topSkills}, TypeScript, JavaScript (ESNext), Node.js, Next.js, Python, Java.
-• **State & Architecture**: RESTful APIs, GraphQL, Microservices, Event-Driven Architecture, Serverless, State Management.
-• **Data & Performance**: PostgreSQL, Redis, Database Indexing, Caching Strategies, Query Optimization.
-
-#### 2. Modern Remote Delivery
-• **DevOps & Cloud**: Docker, CI/CD Pipelines, AWS / GCP, Vercel, Infrastructure as Code.
-• **Testing & Quality**: Unit Testing (Jest/Vitest), Integration Testing, E2E (Playwright/Cypress), Code Reviews.
-
-#### 🛠️ Ready to arrange your CV?
-You can use JOMP's built-in **[AI CV Arranger](/dashboard/settings)** to automatically format your bullet points with the metric-driven **Action + Context + Result** formula!`,
-      suggestedActions: [
-        `How do I access the AI CV Arranger?`,
-        `Give me 3 challenging interview questions for ${title}`,
-        `What is the competitive remote salary for ${title}?`,
-      ],
-    };
-  }
-
-  // 4. Job Niches / High-Paying Opportunities
-  if (
-    query.includes("niche") ||
-    query.includes("match") ||
-    query.includes("opportunity") ||
-    query.includes("job") ||
-    query.includes("remote")
-  ) {
-    return {
-      reply: `### 🎯 High-Paying Remote Niches for ${title}
-
-With your background in **${topSkills}**, here are the 3 fastest-growing, high-paying remote sectors on JOMP:
-
-1. **AI-Enabled SaaS & Developer Tooling**
-   • *Why it fits*: High demand for fullstack developers who can bridge LLM APIs / streaming interfaces with robust backend business logic.
-   • *Pay Range*: $130,000 – $190,000+ USD.
-
-2. **FinTech & Real-Time Trading Platforms**
-   • *Why it fits*: Valued for strict typing (${skillsList.includes("TypeScript") ? "TypeScript" : "strong typing"}), transactional reliability, and secure API architecture.
-   • *Pay Range*: $140,000 – $210,000+ USD.
-
-3. **High-Growth B2B Cloud Infrastructure**
-   • *Why it fits*: Demands end-to-end ownership: reactive client dashboards, background worker queues, and database scaling.
-   • *Pay Range*: $125,000 – $180,000+ USD.
-
-👉 You can explore active listings right now in **[Browse Jobs](/dashboard)**!`,
-      suggestedActions: [
-        `What remote salary benchmark should I expect?`,
-        `Give me 3 challenging interview questions for ${title}`,
-        `What ATS keywords should I highlight?`,
-      ],
-    };
-  }
-
-  // 5. Site Navigation & Platform Features
-  if (
-    query.includes("where") ||
-    query.includes("how do i") ||
-    query.includes("navigate") ||
-    query.includes("apply") ||
-    query.includes("settings") ||
-    query.includes("post")
-  ) {
-    return {
-      reply: `### 🧭 JOMP Platform Navigation & Features
-
-Here is where to find everything you need on JOMP:
-
-• **Find Jobs**: Explore verified remote openings on **[Browse Jobs](/dashboard)** with real-time AI Match scores.
-• **My Applications**: Track all submitted applications and interview stages on **[Applications](/dashboard/applications)**.
-• **CV & Profile**: Edit your skills, bio, and launch the **AI CV Arranger** in **[Settings](/dashboard/settings)**.
-• **Employer Mode**: If you are hiring, switch to the **[Employer Dashboard](/employer/dashboard)** to post jobs or review applicants.
-
-Is there a specific tool or feature on JOMP you'd like me to walk you through?`,
-      suggestedActions: [
-        `How does the AI CV Arranger work?`,
-        `What remote jobs match my background in ${topSkills}?`,
-        `Give me 3 interview questions for ${title}`,
-      ],
-    };
-  }
-
-  // 6. Generic or Welcome Greeting
-  return {
-    reply: `### Hello ${params.candidateName ? params.candidateName.split(" ")[0] : "there"}! I'm your JOMP Concierge & Career Co-Pilot 👋
-
-I'm anchored to your profile as a **${title}**${skillsList.length ? ` with skills in **${topSkills}**` : ""}.
-
-I'm here to give you an unfair advantage in your remote career. Ask me anything about:
-• **Interview Prep**: Tailored technical & behavioral questions with model answers.
-• **Salary Benchmarks**: Current global remote compensation bands for ${title}.
-• **ATS Optimization**: High-impact keywords to pass automated resume screeners.
-• **JOMP Navigation**: How to get the most out of [Browse Jobs](/dashboard) and [CV Settings](/dashboard/settings).
-
-What would you like to explore first?`,
-    suggestedActions: [
-      `Give me 3 challenging interview questions for a remote ${title}`,
-      `What is the competitive remote salary benchmark for a ${title}?`,
-      `What high-paying remote niches best match my background?`,
-    ],
-  };
 }

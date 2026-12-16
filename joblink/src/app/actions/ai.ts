@@ -53,8 +53,20 @@ import { isMissingColumnError, persistCandidateProfile, publicErrorMessage } fro
 import { revalidatePath } from "next/cache";
 
 function getErrorMessage(err: unknown, fallback: string): string {
-  if (err instanceof Error) return err.message;
-  if (typeof err === "string") return err;
+  const message = err instanceof Error ? err.message : typeof err === "string" ? err : "";
+  if (!message) return fallback;
+  if (/GEMINI_API_KEY|OPENAI_API_KEY|not configured/i.test(message)) {
+    return "AI assistant is not configured on this server yet.";
+  }
+  if (/authentication failed|401|403/i.test(message)) {
+    return "AI service credentials failed. Check the configured API key.";
+  }
+  if (/429|quota|rate limit/i.test(message)) {
+    return "AI service is busy right now. Please try again in a moment.";
+  }
+  if (/timeout|aborted/i.test(message)) {
+    return "AI request timed out. Please try again.";
+  }
   return fallback;
 }
 
@@ -154,6 +166,8 @@ export async function actionTailorPitch(params: TailorPitchParams): Promise<{ da
       candidateTitle: params.candidateTitle?.trim().slice(0, 100),
       candidateBio: params.candidateBio?.trim().slice(0, 2000),
       candidateSkills: params.candidateSkills?.slice(0, 20).map((s) => s.trim().slice(0, 50)),
+      strategyTips: params.strategyTips?.slice(0, 5).map((s) => s.trim().slice(0, 300)).filter(Boolean),
+      gapsToAddress: params.gapsToAddress?.slice(0, 5).map((s) => s.trim().slice(0, 300)).filter(Boolean),
     };
     const data = await generateApplicationPitch(cleanParams);
     return { data };
