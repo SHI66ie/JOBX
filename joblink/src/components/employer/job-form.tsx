@@ -64,11 +64,13 @@ export function JobForm({
   stateAction,
   defaults = {},
   mode,
+  companyName,
 }: {
   action?: (formData: FormData) => Promise<FormState | void>;
   stateAction?: (prevState: FormState, formData: FormData) => Promise<FormState | void>;
   defaults?: JobDefaults;
   mode: "create" | "edit";
+  companyName?: string;
 }) {
   const [values, setValues] = useState({
     title: defaults.title ?? "",
@@ -101,13 +103,26 @@ export function JobForm({
       <div className="mb-4 flex items-center justify-between">
         <p className="text-[13px] text-neutral-500">Reach top talent across all roles and work arrangements.</p>
         <AIJobAssistant
+          companyName={companyName}
+          defaultType={currentType}
           onApply={(aiJob) => {
+            const normalizedType = JOB_TYPES.some((t) => t.value === aiJob.type)
+              ? aiJob.type
+              : currentType;
+            const skillsLine = aiJob.skills?.length
+              ? `\n\nKey skills: ${aiJob.skills.join(", ")}`
+              : "";
+            const nextRequirements = aiJob.requirements?.trim()
+              ? aiJob.requirements.toLowerCase().includes(aiJob.skills?.[0]?.toLowerCase() || "___")
+                ? aiJob.requirements
+                : `${aiJob.requirements}${skillsLine}`
+              : skillsLine.trim();
             setValues({
               title: aiJob.title,
-              type: aiJob.type || "full-time",
+              type: normalizedType,
               salary_range: aiJob.salary_range || "",
               description: aiJob.description,
-              requirements: aiJob.requirements,
+              requirements: nextRequirements,
             });
             setDescriptionError("");
           }}

@@ -36,6 +36,7 @@ export function AICVArranger({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [targetNiche, setTargetNiche] = useState("");
+  const [currentTitle, setCurrentTitle] = useState(initialProfile.title || "");
   const [rawText, setRawText] = useState("");
   const [activeTab, setActiveTab] = useState<"preview" | "edit" | "overview" | "markdown">("preview");
   const [result, setResult] = useState<ArrangedCVResult | null>(null);
@@ -60,6 +61,9 @@ export function AICVArranger({
     if (!rawText && initialProfile.bio) {
       setRawText(`Current Title: ${initialProfile.title}\n\nSummary:\n${initialProfile.bio}\n\nSkills:\n${initialProfile.skills.join(", ")}`);
     }
+    if (!currentTitle && initialProfile.title) {
+      setCurrentTitle(initialProfile.title);
+    }
     if (!targetNiche && initialProfile.title) {
       setTargetNiche(initialProfile.title);
     }
@@ -73,10 +77,10 @@ export function AICVArranger({
     startArranging(async () => {
       const res = await actionArrangeCV({
         rawCVText: rawText,
-        currentTitle: initialProfile.title,
+        currentTitle: currentTitle.trim() || initialProfile.title,
         currentBio: initialProfile.bio,
         skills: initialProfile.skills,
-        targetNiche: targetNiche || initialProfile.title,
+        targetNiche: targetNiche || currentTitle || initialProfile.title,
       });
 
       if (res.error || !res.data) {
@@ -275,8 +279,9 @@ export function AICVArranger({
                     <label className="text-[13px] font-medium text-neutral-800">Current Role Title</label>
                     <input
                       type="text"
-                      defaultValue={initialProfile.title}
-                      placeholder="e.g. ICT Officer · End-User Support"
+                      value={currentTitle}
+                      onChange={(e) => setCurrentTitle(e.target.value)}
+                      placeholder="e.g. Senior Frontend Engineer"
                       className="mt-1 h-9.5 w-full rounded-lg border border-neutral-200/80 bg-surface px-3 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                     />
                   </div>

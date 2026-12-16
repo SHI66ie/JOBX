@@ -29,7 +29,7 @@ export function AIJobFitAdvisor({
   candidateTitle?: string;
   candidateBio?: string;
   candidateSkills?: string[];
-  onOpenPitch?: () => void;
+  onOpenPitch?: (analysis: JobFitAnalysis) => void;
 }) {
   const [analysis, setAnalysis] = useState<JobFitAnalysis | null>(null);
   const [error, setError] = useState("");
@@ -174,7 +174,7 @@ export function AIJobFitAdvisor({
               <div className="mt-3 border-t border-brand/10 pt-2.5">
                 <button
                   type="button"
-                  onClick={onOpenPitch}
+                  onClick={() => onOpenPitch(analysis)}
                   className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-brand hover:underline"
                 >
                   Apply this strategy in your AI Pitch

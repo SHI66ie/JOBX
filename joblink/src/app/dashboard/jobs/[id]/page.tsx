@@ -4,14 +4,9 @@ import { redirect } from "next/navigation";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { createClient as createAnonClient } from "@supabase/supabase-js";
 import { createClient } from "@/utils/supabase/server";
-import { ApplyButton } from "@/components/dashboard/job-card";
 import { EmptyJobsArt } from "@/components/dashboard/empty-jobs-art";
-import { JobListingView } from "@/components/jobs/job-listing-view";
-import { AIApplicationPitch } from "@/components/ai/ai-application-pitch";
-import { AIJobFitAdvisor } from "@/components/ai/ai-job-fit-advisor";
-import { AIMockInterview } from "@/components/ai/ai-mock-interview";
-import { AISalaryAdvisor } from "@/components/ai/ai-salary-advisor";
 import { Icon } from "@/components/ui/icon";
+import { JobCandidateWorkspace } from "@/components/ai/job-candidate-tools";
 import { applyJob, getJobListing, matchSkills } from "@/lib/jobs";
 import { loadCandidateProfile } from "@/lib/public-user";
 import { signResume } from "@/lib/resumes";
@@ -108,57 +103,17 @@ export default async function CandidateJobPage({ params }: { params: Promise<{ i
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pt-8">
       <JobPostingSchema job={job} />
       {back}
-      <div className="mt-6 space-y-6">
-        <AIJobFitAdvisor
-          jobTitle={job.title}
-          companyName={job.company?.name || undefined}
-          jobDescription={job.description || undefined}
-          jobRequirements={job.requirements || undefined}
-          candidateTitle={profile.title}
-          candidateBio={profile.bio}
-          candidateSkills={profile.skills}
-        />
-
-        <AISalaryAdvisor
-          jobTitle={job.title}
-          companyName={job.company?.name || undefined}
-          jobDescription={job.description || undefined}
-          candidateTitle={profile.title}
-          candidateBio={profile.bio}
-          candidateSkills={profile.skills}
-        />
-
-        <JobListingView
-          job={job}
-          company={job.company}
-          matchedSkills={matched}
-          action={
-            <div className="flex flex-wrap items-center gap-2.5">
-              <ApplyButton job={applyJob(job)} applicant={{ ...profile, email: user.email ?? "", resumeViewUrl }} hasApplied={Boolean(application)} />
-              <AIApplicationPitch
-                jobTitle={job.title}
-                companyName={job.company?.name || undefined}
-                jobDescription={job.description || undefined}
-                candidateName={`${profile.firstName} ${profile.lastName}`.trim() || undefined}
-                candidateTitle={profile.title}
-                candidateBio={profile.bio}
-                candidateSkills={profile.skills}
-              />
-              <AIMockInterview
-                jobTitle={job.title}
-                jobRequirements={job.requirements || undefined}
-                candidateName={`${profile.firstName} ${profile.lastName}`.trim() || undefined}
-                candidateSkills={profile.skills}
-              />
-              {application ? (
-                <Link href="/dashboard/applications" className="text-[13px] font-medium text-neutral-500 hover:text-neutral-900">
-                  Track application
-                </Link>
-              ) : null}
-            </div>
-          }
-        />
-      </div>
+      <JobCandidateWorkspace
+        job={job}
+        applyJobData={applyJob(job)}
+        applicant={{ ...profile, email: user.email ?? "", resumeViewUrl }}
+        hasApplied={Boolean(application)}
+        matchedSkills={matched}
+        candidateName={`${profile.firstName} ${profile.lastName}`.trim() || undefined}
+        candidateTitle={profile.title}
+        candidateBio={profile.bio}
+        candidateSkills={profile.skills}
+      />
     </div>
   );
 }

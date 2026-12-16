@@ -88,9 +88,23 @@ export function JobRow({
   );
 }
 
-export function ApplyButton({ job, applicant, hasApplied }: { job: ApplyJob; applicant: Applicant; hasApplied: boolean }) {
+export function ApplyButton({
+  job,
+  applicant,
+  hasApplied,
+  prefillNote,
+  openToken,
+}: {
+  job: ApplyJob;
+  applicant: Applicant;
+  hasApplied: boolean;
+  prefillNote?: string;
+  openToken?: number;
+}) {
   const [applied, setApplied] = useState(hasApplied);
   const [open, setOpen] = useState(false);
+  const [dismissedToken, setDismissedToken] = useState(0);
+  const isOpen = open || (Boolean(openToken) && openToken !== dismissedToken && !applied);
 
   return (
     <>
@@ -108,7 +122,18 @@ export function ApplyButton({ job, applicant, hasApplied }: { job: ApplyJob; app
           Apply now
         </button>
       )}
-      <ApplySheet open={open} onClose={() => setOpen(false)} job={job} applicant={applicant} onApplied={() => setApplied(true)} />
+      <ApplySheet
+        key={prefillNote || "default"}
+        open={isOpen}
+        onClose={() => {
+          setOpen(false);
+          if (openToken) setDismissedToken(openToken);
+        }}
+        job={job}
+        applicant={applicant}
+        onApplied={() => setApplied(true)}
+        initialNote={prefillNote}
+      />
     </>
   );
 }

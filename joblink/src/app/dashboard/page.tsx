@@ -48,7 +48,17 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
     .order("created_at", { ascending: false })
     .limit(100);
 
-  if (q) query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%,requirements.ilike.%${q}%`);
+  const terms = q
+    ? Array.from(new Set(q.split(/\s+/).map((term) => term.trim()).filter((term) => term.length >= 2))).slice(0, 5)
+    : [];
+
+  if (terms.length > 0) {
+    query = query.or(
+      terms.flatMap((term) => [`title.ilike.%${term}%`, `description.ilike.%${term}%`, `requirements.ilike.%${term}%`]).join(","),
+    );
+  } else if (q) {
+    query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%,requirements.ilike.%${q}%`);
+  }
   if (types.length) query = query.or(`type.in.(${types.join(",")}),job_type.in.(${types.join(",")})`);
 
   const [{ data: jobRows }, { data: typeRows }, { data: applications }] = await Promise.all([
@@ -64,12 +74,23 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
     if (type) counts[type] = (counts[type] ?? 0) + 1;
   }
 
+  const lowerTerms = terms.map((term) => term.toLowerCase());
+  const termScore = (job: JobListing) => {
+    if (!lowerTerms.length) return 0;
+    const haystack = `${job.title} ${job.description ?? ""} ${job.requirements ?? ""}`.toLowerCase();
+    return lowerTerms.reduce((acc, term) => acc + (haystack.includes(term) ? 1 : 0), 0);
+  };
+
   const feed = ((jobRows ?? []) as unknown as JobListing[])
     .filter((job) => !hideApplied || !appliedJobIds.has(job.id))
-    .map((job) => ({ job, matched: matchSkills(job, skills) }));
+    .map((job) => ({ job, matched: matchSkills(job, skills), queryHits: termScore(job) }));
 
-  // Best matches: most overlapping skills first, newest breaks ties (the query is already newest-first).
-  if (tab === "best") feed.sort((a, b) => b.matched.length - a.matched.length);
+  // Best matches: most query-term hits first (when searching), then overlapping skills, then recency.
+  if (lowerTerms.length > 0) {
+    feed.sort((a, b) => b.queryHits - a.queryHits || b.matched.length - a.matched.length);
+  } else if (tab === "best") {
+    feed.sort((a, b) => b.matched.length - a.matched.length);
+  }
 
   const { firstName, lastName, title } = profile;
   const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Your profile";
@@ -110,7 +131,20 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
         </div>
 
         <div className="mt-5">
-          <AINicheSearch candidateSkills={skills} />
+          <AINicheSearch
+            candidateTitle={profile.title}
+            candidateBio={profile.bio}
+            candidateSkills={skills}
+            jobs={feed.slice(0, 15).map(({ job }) => ({
+              id: job.id,
+              title: job.title,
+              company: job.company?.name ?? undefined,
+              salary_range: job.salary_range ?? undefined,
+              type: jobTypeOf(job) ?? undefined,
+              description: job.description ?? undefined,
+              requirements: job.requirements ?? undefined,
+            }))}
+          />
         </div>
 
         <div className="mt-4">

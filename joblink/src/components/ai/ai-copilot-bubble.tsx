@@ -355,7 +355,8 @@ export function AICoPilotBubble({
           {
             role: "assistant",
             content:
-              "I apologize, but I had a slight hiccup retrieving that answer. Please give it another try, or let me know what page or topic you'd like help with! 😊",
+              res.error ||
+              "I apologize, but I had a slight hiccup retrieving that answer. Please give it another try, or let me know what page or topic you'd like help with!",
           },
         ]);
       }

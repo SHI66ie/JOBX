@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { SparklesIcon, MagicWand01Icon, Cancel01Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { actionGenerateJob } from "@/app/actions/ai";
+import { RichDescription } from "@/components/jobs/rich-description";
+import { JOB_TYPES } from "@/lib/jobs";
 
 type GeneratedData = {
   title: string;
@@ -24,15 +26,17 @@ const PROMPT_PRESETS = [
 
 export function AIJobAssistant({
   companyName,
+  defaultType = "full-time",
   onApply,
 }: {
   companyName?: string;
+  defaultType?: string;
   onApply: (data: GeneratedData) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [promptTitle, setPromptTitle] = useState("");
   const [promptNotes, setPromptNotes] = useState("");
-  const selectedType = "full-time";
+  const [selectedType, setSelectedType] = useState(defaultType || "full-time");
   const [result, setResult] = useState<GeneratedData | null>(null);
   const [error, setError] = useState("");
   const [isGenerating, startGenerating] = useTransition();
@@ -76,7 +80,11 @@ export function AIJobAssistant({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setSelectedType(defaultType || "full-time");
+          setError("");
+          setOpen(true);
+        }}
         className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/[0.06] px-3.5 py-1.5 text-[13px] font-medium text-brand transition-colors hover:bg-brand/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <Icon icon={SparklesIcon} size={15} className="text-brand" />
@@ -139,6 +147,24 @@ export function AIJobAssistant({
                   </div>
 
                   <div>
+                    <label htmlFor="ai-job-type" className="block text-[13px] font-medium text-neutral-800">
+                      Job Type
+                    </label>
+                    <select
+                      id="ai-job-type"
+                      value={selectedType}
+                      onChange={(e) => setSelectedType(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50/70 focus:bg-surface px-3.5 py-2.5 text-[14px] text-neutral-900 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    >
+                      {JOB_TYPES.map((t) => (
+                        <option key={t.value} value={t.value}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
                     <label htmlFor="ai-job-notes" className="block text-[13px] font-medium text-neutral-800">
                       Key requirements or notes (optional)
                     </label>
@@ -196,7 +222,9 @@ export function AIJobAssistant({
                   </div>
                   <div>
                     <p className="font-semibold text-neutral-900">Description:</p>
-                    <p className="mt-1 whitespace-pre-line text-neutral-700">{result.description}</p>
+                    <div className="mt-1 text-neutral-700 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h3]:text-[14px] [&_h3]:font-semibold [&_p]:mt-1.5 [&_ul]:mt-1.5 [&_ul]:list-disc [&_ul]:pl-5">
+                      <RichDescription value={result.description} />
+                    </div>
                   </div>
                   <div>
                     <p className="font-semibold text-neutral-900">Requirements:</p>

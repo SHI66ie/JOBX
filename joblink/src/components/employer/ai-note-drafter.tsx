@@ -151,7 +151,10 @@ export function AINoteDrafter({
                     <button
                       key={t}
                       type="button"
-                      onClick={() => setTone(t)}
+                      onClick={() => {
+                        setTone(t);
+                        setResult(null);
+                      }}
                       className={`rounded px-2 py-0.5 capitalize transition ${
                         tone === t
                           ? "bg-neutral-800 text-white font-medium"
@@ -211,7 +214,7 @@ export function AINoteDrafter({
                 </div>
               ) : (
                 <div className="flex h-36 flex-col items-center justify-center text-center text-neutral-400">
-                  <p className="text-[13px]">Click &ldquo;Generate Note&rdquo; below to create the email draft.</p>
+                  <p className="text-[13px]">Click &ldquo;Generate Draft&rdquo; below to create the email draft.</p>
                 </div>
               )}
             </div>

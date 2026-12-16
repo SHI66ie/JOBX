@@ -53,16 +53,18 @@ export function ApplySheet({
   job,
   applicant,
   onApplied,
+  initialNote = "",
 }: {
   open: boolean;
   onClose: () => void;
   job: ApplyJob;
   applicant: Applicant;
   onApplied: () => void;
+  initialNote?: string;
 }) {
   const [step, setStep] = useState(0);
   const [sent, setSent] = useState(false);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(initialNote);
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();

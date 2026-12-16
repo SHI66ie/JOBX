@@ -31,6 +31,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
         <JobForm
           action={updateJob.bind(null, job.id)}
           mode="edit"
+          companyName={company.name}
           defaults={{
             title: job.title,
             type: job.type || job.job_type,

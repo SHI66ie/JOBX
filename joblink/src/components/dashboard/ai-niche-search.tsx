@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { SparklesIcon, Search01Icon, Target02Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { SparklesIcon, Search01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
-import { actionParseNicheSearch } from "@/app/actions/ai";
+import { actionMatchJobsToNiche, actionParseNicheSearch } from "@/app/actions/ai";
+import type { JobNicheMatch, NicheMatchJobInput, NicheSearchAnalysis } from "@/lib/ai";
 
 const NICHE_PRESETS = [
   { label: "🎯 My CV Match", query: "match-my-cv" },
@@ -14,11 +16,27 @@ const NICHE_PRESETS = [
   { label: "📈 Growth & Marketing", query: "Growth Marketing SEO" },
 ];
 
-export function AINicheSearch({ candidateSkills = [] }: { candidateSkills?: string[] }) {
+export function AINicheSearch({
+  candidateTitle = "",
+  candidateBio = "",
+  candidateSkills = [],
+  jobs = [],
+}: {
+  candidateTitle?: string;
+  candidateBio?: string;
+  candidateSkills?: string[];
+  jobs?: NicheMatchJobInput[];
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [prompt, setPrompt] = useState("");
+  const [analysis, setAnalysis] = useState<NicheSearchAnalysis | null>(null);
+  const [cvMatches, setCvMatches] = useState<JobNicheMatch[] | null>(null);
+  const [matchError, setMatchError] = useState<string | null>(null);
   const [isSearching, startSearching] = useTransition();
+  const [isMatchingCv, startMatchingCv] = useTransition();
+
+  const jobMap = new Map(jobs.map((j) => [j.id, j]));
 
   function executeSearch(query: string, types?: string[]) {
     const params = new URLSearchParams(searchParams.toString());
@@ -33,7 +51,6 @@ export function AINicheSearch({ candidateSkills = [] }: { candidateSkills?: stri
       types.forEach((t) => params.append("type", t));
     }
 
-    // Best matches tab
     params.set("tab", "best");
 
     const qs = params.toString();
@@ -43,26 +60,65 @@ export function AINicheSearch({ candidateSkills = [] }: { candidateSkills?: stri
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!prompt.trim()) return;
+    setMatchError(null);
+    setCvMatches(null);
 
     startSearching(async () => {
       const res = await actionParseNicheSearch(prompt);
       if (res.data?.searchKeywords) {
+        setAnalysis(res.data);
         executeSearch(res.data.searchKeywords, res.data.inferredJobTypes);
       } else {
+        setAnalysis(null);
+        if (res.error) setMatchError(res.error);
         executeSearch(prompt);
       }
     });
   }
 
-  function handlePresetClick(query: string) {
-    if (query === "match-my-cv") {
-      const topSkills = candidateSkills.slice(0, 3).join(" ");
-      executeSearch(topSkills || "remote");
+  function handleMatchMyCv() {
+    setMatchError(null);
+    setAnalysis(null);
+    if (!candidateTitle.trim() && !candidateBio.trim() && candidateSkills.length === 0) {
+      setMatchError("Add a title, bio, or skills in Settings so AI can match jobs to your CV.");
       return;
     }
+    if (!jobs.length) {
+      setMatchError("No open jobs available to match right now.");
+      return;
+    }
+
+    startMatchingCv(async () => {
+      const res = await actionMatchJobsToNiche({
+        candidateTitle: candidateTitle || undefined,
+        candidateBio: candidateBio || undefined,
+        candidateSkills,
+        targetNiche: candidateTitle || undefined,
+        jobs,
+      });
+
+      if (res.error || !res.data) {
+        setMatchError(res.error || "Failed to match jobs to your CV.");
+        return;
+      }
+
+      setCvMatches([...res.data.matches].sort((a, b) => b.fitScore - a.fitScore).slice(0, 5));
+    });
+  }
+
+  function handlePresetClick(query: string) {
+    if (query === "match-my-cv") {
+      handleMatchMyCv();
+      return;
+    }
+    setCvMatches(null);
+    setMatchError(null);
+    setAnalysis(null);
     setPrompt(query);
     executeSearch(query);
   }
+
+  const busy = isSearching || isMatchingCv;
 
   return (
     <div className="rounded-2xl border border-brand/20 bg-gradient-to-r from-brand/[0.04] via-brand/[0.02] to-transparent p-4 sm:p-5">
@@ -98,7 +154,7 @@ export function AINicheSearch({ candidateSkills = [] }: { candidateSkills?: stri
         </div>
         <button
           type="submit"
-          disabled={isSearching}
+          disabled={busy}
           className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 text-[13px] font-medium text-brand-fg transition-colors hover:bg-brand-hover disabled:opacity-60"
         >
           {isSearching ? (
@@ -119,13 +175,69 @@ export function AINicheSearch({ candidateSkills = [] }: { candidateSkills?: stri
           <button
             key={preset.label}
             type="button"
+            disabled={busy}
             onClick={() => handlePresetClick(preset.query)}
-            className="rounded-full border border-neutral-200/80 bg-white px-2.5 py-1 text-[12px] font-medium text-neutral-700 transition-colors hover:border-brand/40 hover:bg-brand/[0.04] hover:text-brand"
+            className="rounded-full border border-neutral-200/80 bg-white px-2.5 py-1 text-[12px] font-medium text-neutral-700 transition-colors hover:border-brand/40 hover:bg-brand/[0.04] hover:text-brand disabled:opacity-60"
           >
-            {preset.label}
+            {preset.query === "match-my-cv" && isMatchingCv ? "Matching CV…" : preset.label}
           </button>
         ))}
       </div>
+
+      {analysis ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-brand/15 bg-surface px-3.5 py-2.5 text-[12.5px] text-neutral-700">
+          <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+            {analysis.detectedNiche}
+          </span>
+          <span>{analysis.summary}</span>
+        </div>
+      ) : null}
+
+      {matchError ? (
+        <p className="mt-3 text-[12.5px] text-amber-700">{matchError}</p>
+      ) : null}
+
+      {cvMatches && cvMatches.length > 0 ? (
+        <div className="mt-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[12.5px] font-semibold text-neutral-900">Top AI CV Matches</p>
+            <button
+              type="button"
+              onClick={() => setCvMatches(null)}
+              className="text-[12px] text-neutral-500 hover:text-neutral-800"
+            >
+              Dismiss
+            </button>
+          </div>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {cvMatches.map((match) => {
+              const job = jobMap.get(match.jobId);
+              if (!job) return null;
+              return (
+                <Link
+                  key={match.jobId}
+                  href={`/dashboard/jobs/${match.jobId}`}
+                  className="block rounded-xl border border-neutral-200/80 bg-surface p-3.5 transition-colors hover:border-brand/40"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-[13.5px] font-semibold text-neutral-900">{job.title}</p>
+                      <p className="truncate text-[12px] text-neutral-500">{job.company || "Company"}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand">
+                      {match.fitScore}%
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[12px] text-neutral-600">{match.headline}</p>
+                  {match.matchingHighlights?.[0] ? (
+                    <p className="mt-1 text-[11.5px] text-emerald-700">✓ {match.matchingHighlights[0]}</p>
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

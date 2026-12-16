@@ -109,6 +109,16 @@ export function DescriptionEditor({ value, error, onChange }: { value: string; e
 
   useEffect(() => {
     if (!editor) return;
+    const currentHtml = editor.isEmpty ? "" : editor.getHTML();
+    if (value === currentHtml) return;
+    const nextHtml = editorContent(value);
+    if (nextHtml !== currentHtml) {
+      editor.commands.setContent(nextHtml, { emitUpdate: false });
+    }
+  }, [editor, value]);
+
+  useEffect(() => {
+    if (!editor) return;
     editor.view.dom.setAttribute("aria-invalid", error ? "true" : "false");
     if (error) editor.view.dom.setAttribute("aria-describedby", "description-error");
     else editor.view.dom.removeAttribute("aria-describedby");

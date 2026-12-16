@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { SparklesIcon, Cancel01Icon, Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { actionTailorPitch } from "@/app/actions/ai";
@@ -14,6 +14,10 @@ export function AIApplicationPitch({
   candidateTitle,
   candidateBio,
   candidateSkills,
+  strategyTips,
+  gapsToAddress,
+  openToken,
+  onUseInApplication,
 }: {
   jobTitle: string;
   companyName?: string;
@@ -22,6 +26,10 @@ export function AIApplicationPitch({
   candidateTitle?: string;
   candidateBio?: string;
   candidateSkills?: string[];
+  strategyTips?: string[];
+  gapsToAddress?: string[];
+  openToken?: number;
+  onUseInApplication?: (coverLetter: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [pitch, setPitch] = useState<TailoredPitchResult | null>(null);
@@ -29,7 +37,7 @@ export function AIApplicationPitch({
   const [error, setError] = useState("");
   const [isGenerating, startGenerating] = useTransition();
 
-  function handleGenerate() {
+  function generatePitch() {
     setError("");
     setOpen(true);
     startGenerating(async () => {
@@ -41,6 +49,8 @@ export function AIApplicationPitch({
         candidateTitle,
         candidateBio,
         candidateSkills,
+        strategyTips,
+        gapsToAddress,
       });
 
       if (res.error || !res.data) {
@@ -50,6 +60,17 @@ export function AIApplicationPitch({
 
       setPitch(res.data);
     });
+  }
+
+  useEffect(() => {
+    if (!openToken) return;
+    const id = requestAnimationFrame(() => generatePitch());
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openToken]);
+
+  function handleGenerate() {
+    generatePitch();
   }
 
   function copyToClipboard() {
@@ -134,9 +155,9 @@ export function AIApplicationPitch({
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-2">
-                  <span className="text-[12px] text-neutral-400">Ready to paste into your application</span>
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                  <span className="text-[12px] text-neutral-400">Ready to use in your application</span>
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
@@ -147,11 +168,23 @@ export function AIApplicationPitch({
                     <button
                       type="button"
                       onClick={copyToClipboard}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-medium text-brand-fg hover:bg-brand-hover"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-neutral-200 bg-surface px-4 text-[13px] font-medium text-neutral-800 hover:bg-neutral-100"
                     >
                       <Icon icon={copied ? Tick02Icon : Copy01Icon} size={15} />
-                      {copied ? "Copied to Clipboard!" : "Copy Note"}
+                      {copied ? "Copied!" : "Copy Note"}
                     </button>
+                    {onUseInApplication ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onUseInApplication(pitch.coverLetter);
+                          setOpen(false);
+                        }}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-medium text-brand-fg hover:bg-brand-hover"
+                      >
+                        Use in Application
+                      </button>
+                    ) : null}
                   </div>
                 </div>
               </div>
