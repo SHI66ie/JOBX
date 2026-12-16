@@ -4,11 +4,8 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { joinWaitlist } from "./actions";
 
-type Role = "applicant" | "employer";
-
 export default function WaitlistForm() {
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>("applicant");
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -24,7 +21,7 @@ export default function WaitlistForm() {
     setError(null);
 
     startTransition(async () => {
-      const result = await joinWaitlist({ email: value, role });
+      const result = await joinWaitlist({ email: value });
       if (result.error) {
         setError(result.error);
         return;
@@ -44,19 +41,13 @@ export default function WaitlistForm() {
         </h2>
         <p className="mt-3 text-[14.5px] leading-relaxed text-[#111111]/70">
           Thanks — we&apos;ll email <strong className="text-[#111111]">{email.trim()}</strong> as soon as early
-          access opens for {role === "employer" ? "employers" : "applicants"}.
+          access opens for job seekers.
         </p>
         <p className="mt-6 text-[13px] leading-relaxed text-[#111111]/55">
           In the meantime you can already{" "}
-          {role === "employer" ? (
-            <Link href="/signup?role=employer" className="font-semibold text-[#01224F] underline">
-              register as an employer
-            </Link>
-          ) : (
-            <Link href="/signup" className="font-semibold text-[#01224F] underline">
-              create an applicant account
-            </Link>
-          )}
+          <Link href="/signup" className="font-semibold text-[#01224F] underline">
+            create an applicant account
+          </Link>
           .
         </p>
       </div>
@@ -66,37 +57,11 @@ export default function WaitlistForm() {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <h2 className="text-[24px] font-bold text-[#01224F]" style={{ fontFamily: "var(--font-heading)" }}>
-        Join the waitlist
+        Join the job seeker waitlist
       </h2>
       <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#111111]/70">
-        Tell us who you are and where to reach you. It takes ten seconds.
+        Looking for work? Leave your email and we&apos;ll reach out as soon as spots open.
       </p>
-
-      <fieldset className="mt-7">
-        <legend className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111111]/55">
-          I&apos;m joining as
-        </legend>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          {(["applicant", "employer"] as const).map((option) => {
-            const active = role === option;
-            return (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setRole(option)}
-                className={`rounded-xl border px-4 py-3 text-[14px] font-semibold capitalize transition ${
-                  active
-                    ? "border-[#01224F] bg-[#01224F] text-white"
-                    : "border-[#01224F]/20 bg-white text-[#01224F] hover:border-[#01224F]/50"
-                }`}
-              >
-                {option === "applicant" ? "An applicant" : "An employer"}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
 
       <div className="mt-6">
         <label htmlFor="waitlist-email" className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111111]/55">

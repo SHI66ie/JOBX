@@ -2,17 +2,15 @@
 
 import { createClient } from "@/utils/supabase/server";
 
-type Role = "applicant" | "employer";
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Persists a waitlist signup in Supabase. The waitlist is public, so this runs
- * with the anon key against the insert-only RLS policy on waitlist_signups.
+ * Persists a waitlist signup in Supabase. The waitlist is public and only for
+ * job seekers, so this runs with the anon key against the insert-only RLS
+ * policy on waitlist_signups and always records role as "applicant".
  */
-export async function joinWaitlist(input: { email: string; role: Role }): Promise<{ error?: string }> {
+export async function joinWaitlist(input: { email: string }): Promise<{ error?: string }> {
   const email = String(input.email || "").trim().toLowerCase();
-  const role: Role = input.role === "employer" ? "employer" : "applicant";
 
   if (!EMAIL_PATTERN.test(email) || email.length > 254) {
     return { error: "Enter a valid email address." };
@@ -24,7 +22,9 @@ export async function joinWaitlist(input: { email: string; role: Role }): Promis
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("waitlist_signups").insert({ email, role, source: "waitlist" });
+  const { error } = await supabase
+    .from("waitlist_signups")
+    .insert({ email, role: "applicant", source: "waitlist" });
 
   // Unique violation means this address is already on the list - that is success.
   if (error && error.code !== "23505") {

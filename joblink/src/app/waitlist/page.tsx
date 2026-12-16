@@ -7,7 +7,7 @@ import WaitlistForm from "./WaitlistForm";
 
 export const metadata: Metadata = {
   title: "Join the waitlist",
-  description: `Join the ${APP_NAME} waitlist and be the first to know when early access opens for applicants and employers.`,
+  description: `Join the ${APP_NAME} waitlist and be the first to know when early access opens for people looking for jobs.`,
 };
 
 export default function WaitlistPage() {
@@ -42,13 +42,13 @@ export default function WaitlistPage() {
               for {APP_NAME}.
             </h1>
             <p className="mt-6 max-w-[480px] text-[16.5px] leading-relaxed text-white/70">
-              {APP_TAGLINE} Join the waitlist and we&apos;ll email you the moment early access opens —
-              for applicants looking for real work and employers ready to hire.
+              {APP_TAGLINE} This waitlist is for people looking for jobs. Join now and we&apos;ll email you the
+              moment early access opens for applicants.
             </p>
             <ul className="mt-8 space-y-3 text-[14.5px] text-[#cfd7ea]">
               {[
-                "Priority access when verification opens",
-                "A first look at new roles and hiring tools",
+                "Priority access when applicant spots open",
+                "A first look at verified open roles",
                 "No spam — just one launch email",
               ].map((item) => (
                 <li key={item} className="flex items-center gap-3">
