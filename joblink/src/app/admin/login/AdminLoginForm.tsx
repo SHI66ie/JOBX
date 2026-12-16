@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { adminLogin } from "./actions";
 import { AuthHeading, AuthShell } from "@/components/auth/auth-shell";
@@ -54,6 +55,14 @@ function AdminLoginFormInner() {
           placeholder="Your password"
           autoComplete="current-password"
           required
+          labelAction={
+            <Link
+              href="/admin/forgot-password"
+              className="text-xs font-medium text-neutral-500 hover:text-neutral-900"
+            >
+              Forgot password?
+            </Link>
+          }
         />
 
         <FormMessage message={message} />
