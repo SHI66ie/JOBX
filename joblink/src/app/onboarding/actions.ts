@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { isEnterpriseTeam } from "@/lib/employer-options";
 import { getUserRoles } from "@/utils/auth";
 import { ownsResume, resumePath } from "@/lib/resumes";
-import { ensurePublicUser, publicErrorMessage } from "@/lib/public-user";
+import { ensurePublicUser, loadCandidateProfile, persistCandidateProfile, publicErrorMessage } from "@/lib/public-user";
 
 export async function startOnboardingRole(role: "employer" | "candidate") {
   const supabase = await createClient();
@@ -77,32 +77,33 @@ export async function completeCandidateOnboarding(formData: FormData) {
   }
 
   const roles = Array.from(new Set(["candidate", ...getUserRoles(user)]));
-  const { error: authError } = await supabase.auth.updateUser({
-    data: {
+  const existingProfile = resume_url ? null : await loadCandidateProfile(supabase, user);
+  const finalResumeUrl = resume_url || existingProfile?.resumeUrl || "";
+
+  const { error: saveError } = await persistCandidateProfile(
+    supabase,
+    user,
+    {
       first_name,
       last_name,
-      title,
+      role: "candidate",
       bio,
+      title,
       skills,
-      resume_url: resume_url || user.user_metadata?.resume_url || "",
+      resume_url: finalResumeUrl,
+    },
+    {
+      first_name,
+      last_name,
       role: "candidate",
       roles,
       onboarded: true,
       candidate_onboarded: true,
     },
-  });
+  );
 
-  if (authError) {
-    return { error: authError.message };
-  }
-
-  try {
-    await supabase
-      .from("users")
-      .update({ first_name, last_name, role: "candidate", bio, title, skills, resume_url })
-      .eq("id", user.id);
-  } catch (err) {
-    console.warn("Could not update public.users:", err);
+  if (saveError) {
+    return { error: saveError };
   }
 
   // No revalidatePath here: it re-renders /onboarding, which sees the finished

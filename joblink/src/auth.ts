@@ -1,6 +1,26 @@
 import NextAuth from "next-auth"
 import Google from "next-auth/providers/google"
 import { createClient } from "@supabase/supabase-js"
+import "next-auth/jwt"
+
+declare module "next-auth" {
+  interface User {
+    supabaseAccessToken?: string
+    supabaseRefreshToken?: string
+  }
+
+  interface Session {
+    supabaseAccessToken?: string
+    supabaseRefreshToken?: string
+  }
+}
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    supabaseAccessToken?: string
+    supabaseRefreshToken?: string
+  }
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -43,21 +63,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       // Store the Supabase session tokens so we can set cookies later
       // We'll pass them via the JWT temporarily
-      ; (user as any).supabaseAccessToken = data.session.access_token
-        ; (user as any).supabaseRefreshToken = data.session.refresh_token
+      user.supabaseAccessToken = data.session.access_token
+      user.supabaseRefreshToken = data.session.refresh_token
 
       return true
     },
     async jwt({ token, user }) {
       if (user) {
-        token.supabaseAccessToken = (user as any).supabaseAccessToken
-        token.supabaseRefreshToken = (user as any).supabaseRefreshToken
+        token.supabaseAccessToken = user.supabaseAccessToken
+        token.supabaseRefreshToken = user.supabaseRefreshToken
       }
       return token
     },
     async session({ session, token }) {
-      ; (session as any).supabaseAccessToken = token.supabaseAccessToken
-        ; (session as any).supabaseRefreshToken = token.supabaseRefreshToken
+      session.supabaseAccessToken = token.supabaseAccessToken
+      session.supabaseRefreshToken = token.supabaseRefreshToken
       return session
     },
   },

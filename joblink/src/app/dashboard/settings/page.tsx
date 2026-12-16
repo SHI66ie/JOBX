@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { addRole } from "@/app/login/actions";
 import { getUserRoles } from "@/utils/auth";
-import { candidateProfileFromMeta } from "@/lib/profile";
+import { loadCandidateProfile } from "@/lib/public-user";
 import { signResume } from "@/lib/resumes";
 import { ProfileForm, SettingsRow } from "@/components/dashboard/profile-form";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -22,7 +22,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const { tab: tabParam } = await searchParams;
   const tab = tabParam === "account" ? "account" : "profile";
   const meta = user.user_metadata ?? {};
-  const profile = candidateProfileFromMeta(meta);
+  const profile = await loadCandidateProfile(supabase, user);
   const cvLink = { path: profile.resumeUrl, url: await signResume(supabase, profile.resumeUrl) };
   const roles = getUserRoles(user);
   const hasEmployer = roles.includes("employer");

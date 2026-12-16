@@ -11,7 +11,10 @@ export default function LandingPage() {
   useEffect(() => {
     const els = Array.from(document.querySelectorAll(".jomp-landing .reveal"));
     if (!els.length) return;
-    const show = (el: Element) => el.classList.add("in");
+    const show = (el: Element) => {
+      el.classList.remove("reveal-pending");
+      el.classList.add("in");
+    };
     if (typeof IntersectionObserver === "undefined") {
       els.forEach(show);
       return;
@@ -23,13 +26,17 @@ export default function LandingPage() {
           io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+    }, { threshold: 0.05, rootMargin: "0px 0px -4% 0px" });
     els.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) show(el);
-      else io.observe(el);
+      if (rect.top <= window.innerHeight && rect.bottom > 0) {
+        show(el);
+      } else {
+        el.classList.add("reveal-pending");
+        io.observe(el);
+      }
     });
-    const fallback = window.setTimeout(() => els.forEach(show), 1200);
+    const fallback = window.setTimeout(() => els.forEach(show), 800);
     return () => {
       io.disconnect();
       window.clearTimeout(fallback);

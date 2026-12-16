@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/utils/supabase/middleware";
+import { clearAuthJsCookies } from "@/utils/auth-cookies";
 
 // Auth.js' own routes need their cookies mid-flow (pkce verifier, state, callback).
 const AUTH_FLOW = /^\/(api\/auth|auth)(\/|$)/;
@@ -14,16 +15,7 @@ export async function proxy(request: NextRequest) {
   // Leftover Auth.js cookies inflate the Cookie header past Netlify's limit and
   // the request 400s. The Supabase session is the real one, so drop them.
   if (!AUTH_FLOW.test(request.nextUrl.pathname)) {
-    for (const { name } of request.cookies.getAll()) {
-      if (name.includes("authjs")) {
-        // `secure` must match on __Secure- cookies or browsers ignore the delete.
-        response.cookies.delete({
-          name,
-          path: "/",
-          secure: name.startsWith("__Secure-"),
-        });
-      }
-    }
+    clearAuthJsCookies(request.cookies.getAll(), response.cookies);
   }
 
   return response;
