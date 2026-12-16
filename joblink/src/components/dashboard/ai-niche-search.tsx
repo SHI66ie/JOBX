@@ -9,11 +9,11 @@ import { actionMatchJobsToNiche, actionParseNicheSearch } from "@/app/actions/ai
 import type { JobNicheMatch, NicheMatchJobInput, NicheSearchAnalysis } from "@/lib/ai";
 
 const NICHE_PRESETS = [
-  { label: "🎯 My CV Match", query: "match-my-cv" },
-  { label: "⚛️ React & Next.js", query: "React Next.js" },
-  { label: "💻 Full-Stack Engineer", query: "Full-Stack Engineer" },
-  { label: "🎨 Product Design", query: "Product Design Figma" },
-  { label: "📈 Growth & Marketing", query: "Growth Marketing SEO" },
+  { label: "Match my CV", query: "match-my-cv" },
+  { label: "React & Next.js", query: "React Next.js" },
+  { label: "Full-Stack Engineer", query: "Full-Stack Engineer" },
+  { label: "Product Design", query: "Product Design Figma" },
+  { label: "Growth & Marketing", query: "Growth Marketing SEO" },
 ];
 
 export function AINicheSearch({
@@ -33,6 +33,7 @@ export function AINicheSearch({
   const [analysis, setAnalysis] = useState<NicheSearchAnalysis | null>(null);
   const [cvMatches, setCvMatches] = useState<JobNicheMatch[] | null>(null);
   const [matchError, setMatchError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState("");
   const [isSearching, startSearching] = useTransition();
   const [isMatchingCv, startMatchingCv] = useTransition();
 
@@ -62,15 +63,18 @@ export function AINicheSearch({
     if (!prompt.trim()) return;
     setMatchError(null);
     setCvMatches(null);
+    setStatusMessage("Analyzing your search query with AI.");
 
     startSearching(async () => {
       const res = await actionParseNicheSearch(prompt);
       if (res.data?.searchKeywords) {
         setAnalysis(res.data);
+        setStatusMessage(`Detected niche ${res.data.detectedNiche}. Showing matching jobs.`);
         executeSearch(res.data.searchKeywords, res.data.inferredJobTypes);
       } else {
         setAnalysis(null);
         if (res.error) setMatchError(res.error);
+        setStatusMessage(`Searching for ${prompt.trim()}.`);
         executeSearch(prompt);
       }
     });
@@ -80,14 +84,19 @@ export function AINicheSearch({
     setMatchError(null);
     setAnalysis(null);
     if (!candidateTitle.trim() && !candidateBio.trim() && candidateSkills.length === 0) {
-      setMatchError("Add a title, bio, or skills in Settings so AI can match jobs to your CV.");
+      const msg = "Add a title, bio, or skills in Settings so AI can match jobs to your CV.";
+      setMatchError(msg);
+      setStatusMessage(msg);
       return;
     }
     if (!jobs.length) {
-      setMatchError("No open jobs available to match right now.");
+      const msg = "No open jobs available to match right now.";
+      setMatchError(msg);
+      setStatusMessage(msg);
       return;
     }
 
+    setStatusMessage("Matching open jobs to your CV.");
     startMatchingCv(async () => {
       const res = await actionMatchJobsToNiche({
         candidateTitle: candidateTitle || undefined,
@@ -98,11 +107,15 @@ export function AINicheSearch({
       });
 
       if (res.error || !res.data) {
-        setMatchError(res.error || "Failed to match jobs to your CV.");
+        const msg = res.error || "Failed to match jobs to your CV.";
+        setMatchError(msg);
+        setStatusMessage(msg);
         return;
       }
 
-      setCvMatches([...res.data.matches].sort((a, b) => b.fitScore - a.fitScore).slice(0, 5));
+      const sorted = [...res.data.matches].sort((a, b) => b.fitScore - a.fitScore).slice(0, 5);
+      setCvMatches(sorted);
+      setStatusMessage(`Found ${sorted.length} CV job matches.`);
     });
   }
 
@@ -115,13 +128,14 @@ export function AINicheSearch({
     setMatchError(null);
     setAnalysis(null);
     setPrompt(query);
+    setStatusMessage(`Searching for ${query}.`);
     executeSearch(query);
   }
 
   const busy = isSearching || isMatchingCv;
 
   return (
-    <div className="rounded-2xl border border-brand/20 bg-gradient-to-r from-brand/[0.04] via-brand/[0.02] to-transparent p-4 sm:p-5">
+    <div className="rounded-2xl border border-brand/20 bg-brand/[0.04] p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/10 text-brand">
@@ -130,16 +144,17 @@ export function AINicheSearch({
           <span className="text-[13.5px] font-semibold text-neutral-900">
             AI Niche Job Matcher
           </span>
-          <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
-            Powered by Gemini
-          </span>
         </div>
         <span className="text-[12px] text-neutral-500">
-          Search in plain language or match to your CV skills
+          Describe what you want in plain language or match to your CV
         </span>
       </div>
 
-      <form onSubmit={handleSearchSubmit} className="mt-3 flex items-center gap-2">
+      <p role="status" aria-live="polite" className="sr-only">
+        {statusMessage}
+      </p>
+
+      <form onSubmit={handleSearchSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
             <Icon icon={Search01Icon} size={17} />
@@ -148,14 +163,14 @@ export function AINicheSearch({
             type="text"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="e.g. 'Senior remote React & TypeScript jobs' or 'High paying SaaS frontend'..."
-            className="h-11 w-full rounded-xl border border-neutral-200 bg-white pl-10 pr-4 text-[13.5px] text-neutral-900 placeholder:text-neutral-400 shadow-2xs focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+            placeholder="e.g. 'Senior remote React & TypeScript' or 'Entry-level product design'"
+            className="h-11 w-full rounded-xl border border-neutral-200 bg-surface pl-10 pr-4 text-[13.5px] text-neutral-900 placeholder:text-neutral-400 shadow-2xs focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
           />
         </div>
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand px-4 text-[13px] font-medium text-brand-fg transition-colors hover:bg-brand-hover disabled:opacity-60"
+          className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand px-4 text-[13px] font-medium text-brand-fg transition-colors hover:bg-brand-hover disabled:opacity-60 sm:w-auto"
         >
           {isSearching ? (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-fg border-t-transparent" />
@@ -170,14 +185,14 @@ export function AINicheSearch({
 
       {/* Preset pills */}
       <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <span className="text-[12px] font-medium text-neutral-400 mr-1">Quick Niche:</span>
+        <span className="mr-1 text-[12px] font-medium text-neutral-500">Quick picks:</span>
         {NICHE_PRESETS.map((preset) => (
           <button
             key={preset.label}
             type="button"
             disabled={busy}
             onClick={() => handlePresetClick(preset.query)}
-            className="rounded-full border border-neutral-200/80 bg-white px-2.5 py-1 text-[12px] font-medium text-neutral-700 transition-colors hover:border-brand/40 hover:bg-brand/[0.04] hover:text-brand disabled:opacity-60"
+            className="rounded-full border border-neutral-200 bg-surface px-2.5 py-1 text-[12px] font-medium text-neutral-700 transition-colors hover:border-brand/40 hover:bg-brand/[0.06] hover:text-brand disabled:opacity-60"
           >
             {preset.query === "match-my-cv" && isMatchingCv ? "Matching CV…" : preset.label}
           </button>
@@ -194,7 +209,9 @@ export function AINicheSearch({
       ) : null}
 
       {matchError ? (
-        <p className="mt-3 text-[12.5px] text-amber-700">{matchError}</p>
+        <p role="alert" className="mt-3 text-[12.5px] text-amber-700">
+          {matchError}
+        </p>
       ) : null}
 
       {cvMatches && cvMatches.length > 0 ? (

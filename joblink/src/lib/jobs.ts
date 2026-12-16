@@ -26,12 +26,16 @@ export type JobListing = {
 /** The job summary shown at the top of the apply sheet. Plain data, so server pages can build it. */
 export type ApplyJob = { id: string; title: string; company: string; meta: string };
 
-export function applyJob(job: Pick<JobListing, "id" | "title" | "type" | "job_type" | "salary_range"> & { company: { name: string | null } | null }): ApplyJob {
+export function applyJob(
+  job: Pick<JobListing, "id" | "title" | "location" | "type" | "job_type" | "salary_range"> & {
+    company: { name: string | null } | null;
+  },
+): ApplyJob {
   return {
     id: job.id,
     title: job.title,
     company: job.company?.name ?? "",
-    meta: [jobTypeLabel(jobTypeOf(job)), "Remote", job.salary_range].filter(Boolean).join(" · "),
+    meta: [jobTypeLabel(jobTypeOf(job)), job.location?.trim() || "Remote", job.salary_range].filter(Boolean).join(" · "),
   };
 }
 

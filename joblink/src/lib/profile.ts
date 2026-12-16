@@ -19,14 +19,29 @@ export type CandidateProfileRow = {
   resume_url?: string | null;
 };
 
+/** Deduplicates skills case-insensitively while preserving first-seen casing. */
+export function mergeSkills(...lists: ReadonlyArray<ReadonlyArray<string> | undefined | null>): string[] {
+  const seen = new Set<string>();
+  const merged: string[] = [];
+  for (const list of lists) {
+    if (!list) continue;
+    for (const raw of list) {
+      const clean = String(raw ?? "").trim();
+      if (!clean) continue;
+      const key = clean.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(clean);
+    }
+  }
+  return merged;
+}
+
 function parseSkills(raw: unknown): string[] {
   if (Array.isArray(raw)) {
-    return raw.map(String).map((item) => item.trim()).filter(Boolean);
+    return mergeSkills(raw.map(String));
   }
-  return String(raw || "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  return mergeSkills(String(raw || "").split(","));
 }
 
 function pickText(rowValue: unknown, metaValue: unknown): string {

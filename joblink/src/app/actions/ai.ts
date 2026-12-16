@@ -50,6 +50,7 @@ import { createClient } from "@/utils/supabase/server";
 import { generateAICVPdf, type CVPdfData } from "@/lib/cv-pdf";
 import { RESUME_BUCKET } from "@/lib/resumes";
 import { isMissingColumnError, persistCandidateProfile, publicErrorMessage } from "@/lib/public-user";
+import { mergeSkills } from "@/lib/profile";
 import { revalidatePath } from "next/cache";
 
 function getErrorMessage(err: unknown, fallback: string): string {
@@ -432,9 +433,7 @@ export async function actionSaveAICV(params: {
     const last_name = params.profileUpdate.lastName.trim().slice(0, 60);
     const title = params.profileUpdate.title.trim().slice(0, 100);
     const bio = params.profileUpdate.bio.trim().slice(0, 600);
-    const skills = Array.from(
-      new Set(params.profileUpdate.skills.map((s) => s.trim()).filter(Boolean))
-    ).slice(0, 30);
+    const skills = mergeSkills(params.profileUpdate.skills).slice(0, 30);
     const resume_url = objectPath;
 
     const { error: profileError } = await persistCandidateProfile(

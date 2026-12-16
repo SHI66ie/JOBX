@@ -3,7 +3,7 @@
 import { richTextExcerpt } from "@/lib/rich-text";
 import Link from "next/link";
 import { useState } from "react";
-import { Building03Icon, Tick02Icon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { SparklesIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { ApplySheet, type Applicant } from "@/components/dashboard/apply-sheet";
 import { applyJob, isNew, jobTypeLabel, jobTypeOf, postedAgo, type ApplyJob, type JobListing } from "@/lib/jobs";
@@ -45,7 +45,9 @@ export function JobRow({
       </div>
 
       <p className="mt-1.5 text-[13px] text-neutral-500">
-        {[type, "Remote", job.salary_range || "Pay not listed"].filter(Boolean).join("  ·  ")}
+        {[job.company?.name || "Company", type, job.location?.trim() || "Remote", job.salary_range || "Pay not listed"]
+          .filter(Boolean)
+          .join("  ·  ")}
       </p>
 
       {description ? (
@@ -79,11 +81,6 @@ export function JobRow({
           </span>
         </div>
       ) : null}
-
-      <p className="mt-4 flex items-center gap-1.5 text-[13px] text-neutral-500">
-        <Icon icon={Building03Icon} size={15} className="text-neutral-400" />
-        {job.company?.name || "Company"}
-      </p>
     </article>
   );
 }

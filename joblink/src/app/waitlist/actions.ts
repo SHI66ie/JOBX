@@ -2,28 +2,22 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
-import { createClient } from "@/utils/supabase/server";
+import { createClient } from "@supabase/supabase-js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Returns the client IP address from proxy headers, or null if it is not available. */
-async function getClientIp(): Promise<string | null> {
+/** Returns the client IP from Netlify's trusted header, or null if absent. */
+async function getTrustedNetlifyIp(): Promise<string | null> {
   const store = await headers();
-  const forwarded = store.get("x-forwarded-for");
-  const raw =
-    store.get("x-nf-client-connection-ip") ||
-    (forwarded ? forwarded.split(",")[0] : null) ||
-    store.get("x-real-ip");
-
+  const raw = store.get("x-nf-client-connection-ip");
   if (!raw) return null;
+
   let ip = raw.trim();
-  // Strip a port from IPv4 addresses like 1.2.3.4:5678, and brackets from IPv6.
   if (ip.startsWith("[")) {
     ip = ip.slice(1, ip.indexOf("]") > 0 ? ip.indexOf("]") : undefined);
   } else if (ip.includes(".") && ip.includes(":")) {
     ip = ip.split(":")[0];
   }
-  // Treat IPv4-mapped IPv6 addresses as plain IPv4.
   if (ip.toLowerCase().startsWith("::ffff:")) ip = ip.slice(7);
   return ip || null;
 }
@@ -33,9 +27,8 @@ function hashIp(ip: string): string {
 }
 
 /**
- * Persists a jobseeker waitlist signup in Supabase. The waitlist is public, so
- * this runs with the anon key against the insert-only RLS policy on waitlist_signups.
- * One spot is allowed per email address and per IP address.
+ * Persists a jobseeker waitlist signup from the server using the service role key.
+ * Direct client/anon inserts are disabled; one spot is allowed per email and per IP.
  */
 export async function joinWaitlist(input: { email: string }): Promise<{ error?: string }> {
   const email = String(input.email || "").trim().toLowerCase();
@@ -44,15 +37,24 @@ export async function joinWaitlist(input: { email: string }): Promise<{ error?: 
     return { error: "Enter a valid email address." };
   }
 
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)) {
-    console.error("Waitlist: Supabase is not configured (NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY).");
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceRoleKey) {
+    console.error("Waitlist: Supabase server credentials are not configured (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY).");
     return { error: "We couldn't save your spot right now. Please try again in a moment." };
   }
 
-  const ip = await getClientIp();
-  const ip_hash = ip ? hashIp(ip) : null;
+  const ip = await getTrustedNetlifyIp();
+  if (!ip) {
+    console.error("Waitlist: missing x-nf-client-connection-ip header.");
+    return { error: "We couldn't verify your connection. Please try again." };
+  }
 
-  const supabase = await createClient();
+  const ip_hash = hashIp(ip);
+  const supabase = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+
   const { error } = await supabase
     .from("waitlist_signups")
     .insert({ email, role: "applicant", source: "waitlist", ip_hash });

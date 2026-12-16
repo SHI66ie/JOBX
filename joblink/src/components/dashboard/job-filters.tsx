@@ -41,7 +41,7 @@ function Checkbox({ checked }: { checked: boolean }) {
   );
 }
 
-export function JobFilters({ counts }: { counts: Record<string, number> }) {
+export function JobFilters({ counts, mode = "both" }: { counts: Record<string, number>; mode?: "desktop" | "mobile" | "both" }) {
   const { searchParams, update, isPending } = useUpdateParams();
   const selected = searchParams.getAll("type");
   const hideApplied = searchParams.get("hide") === "applied";
@@ -111,23 +111,25 @@ export function JobFilters({ counts }: { counts: Record<string, number> }) {
 
   return (
     <>
-      <aside className="hidden lg:block">{body}</aside>
-      <details className="group rounded-2xl bg-surface p-4 ring-1 ring-neutral-200/70 lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-[14px] font-medium text-neutral-900">
-          <span className="flex items-center gap-2">
-            <Icon icon={FilterHorizontalIcon} size={18} className="text-neutral-500" />
-            Filters
-            {hasFilters ? (
-              <span className="rounded-full bg-brand px-1.5 text-[11px] leading-5 text-brand-fg">
-                {selected.length + (hideApplied ? 1 : 0)}
-              </span>
-            ) : null}
-          </span>
-          <span className="text-xs text-neutral-400 group-open:hidden">Show</span>
-          <span className="hidden text-xs text-neutral-400 group-open:inline">Hide</span>
-        </summary>
-        <div className="mt-4">{body}</div>
-      </details>
+      {mode !== "mobile" ? <aside className={mode === "both" ? "hidden lg:block" : "block"}>{body}</aside> : null}
+      {mode !== "desktop" ? (
+        <details className={cn("group rounded-2xl bg-surface p-4 ring-1 ring-neutral-200/70", mode === "both" && "lg:hidden")}>
+          <summary className="flex cursor-pointer list-none items-center justify-between text-[14px] font-medium text-neutral-900">
+            <span className="flex items-center gap-2">
+              <Icon icon={FilterHorizontalIcon} size={18} className="text-neutral-500" />
+              Filters
+              {hasFilters ? (
+                <span className="rounded-full bg-brand px-1.5 text-[11px] leading-5 text-brand-fg">
+                  {selected.length + (hideApplied ? 1 : 0)}
+                </span>
+              ) : null}
+            </span>
+            <span className="text-xs text-neutral-400 group-open:hidden">Show</span>
+            <span className="hidden text-xs text-neutral-400 group-open:inline">Hide</span>
+          </summary>
+          <div className="mt-4">{body}</div>
+        </details>
+      ) : null}
     </>
   );
 }

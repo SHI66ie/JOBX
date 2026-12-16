@@ -116,6 +116,33 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
 
   const isFiltered = Boolean(q || types.length || hideApplied);
 
+  const fallbackRecentRows =
+    isFiltered && feed.length === 0
+      ? (
+          await supabase
+            .from("jobs")
+            .select("id, title, description, requirements, location, type, job_type, salary_range, created_at, company:companies (name)")
+            .eq("status", "published")
+            .order("created_at", { ascending: false })
+            .limit(5)
+        ).data ?? []
+      : [];
+
+  const fallbackFeed = (fallbackRecentRows as unknown as JobListing[]).map((job) => ({
+    job,
+    matched: matchSkills(job, skills),
+  }));
+
+  const aiJobs = (feed.length ? feed : fallbackFeed).slice(0, 15).map(({ job }) => ({
+    id: job.id,
+    title: job.title,
+    company: job.company?.name ?? undefined,
+    salary_range: job.salary_range ?? undefined,
+    type: jobTypeOf(job) ?? undefined,
+    description: job.description ?? undefined,
+    requirements: job.requirements ?? undefined,
+  }));
+
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:px-8 lg:py-10">
       <section aria-labelledby="feed-heading" className="min-w-0">
@@ -123,32 +150,32 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
           <PromoCarousel strength={strength} />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 id="feed-heading" className="text-[26px] font-semibold tracking-[-0.03em] text-neutral-900">
-            {firstName ? `Jobs for you, ${firstName}` : "Jobs for you"}
-          </h1>
-          <AICVArranger initialProfile={profile} label="Arrange CV with AI" />
-        </div>
+        <h1 id="feed-heading" className="text-[26px] font-semibold tracking-[-0.03em] text-neutral-900">
+          {firstName ? `Jobs for you, ${firstName}` : "Jobs for you"}
+        </h1>
 
         <div className="mt-5">
-          <AINicheSearch
-            candidateTitle={profile.title}
-            candidateBio={profile.bio}
-            candidateSkills={skills}
-            jobs={feed.slice(0, 15).map(({ job }) => ({
-              id: job.id,
-              title: job.title,
-              company: job.company?.name ?? undefined,
-              salary_range: job.salary_range ?? undefined,
-              type: jobTypeOf(job) ?? undefined,
-              description: job.description ?? undefined,
-              requirements: job.requirements ?? undefined,
-            }))}
-          />
+          <JobSearch q={q} hidden={hidden} />
         </div>
 
-        <div className="mt-4">
-          <JobSearch q={q} hidden={hidden} />
+        <details className="group mt-3">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-brand hover:underline">
+            <span>Not sure what to search?</span>
+            <span className="text-neutral-400 group-open:hidden">Try AI search</span>
+            <span className="hidden text-neutral-400 group-open:inline">Hide AI search</span>
+          </summary>
+          <div className="mt-3">
+            <AINicheSearch
+              candidateTitle={profile.title}
+              candidateBio={profile.bio}
+              candidateSkills={skills}
+              jobs={aiJobs}
+            />
+          </div>
+        </details>
+
+        <div className="mt-4 lg:hidden">
+          <JobFilters counts={counts} mode="mobile" />
         </div>
 
         <div className="mt-6 flex items-end justify-between gap-4 border-b border-neutral-200">
@@ -183,21 +210,36 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
             ))}
           </div>
         ) : (
-          <div className="mt-6 flex flex-col items-center rounded-2xl bg-neutral-50/70 px-6 pb-14 pt-12 text-center">
-            <EmptyJobsArt variant={isFiltered ? "search" : "empty"} />
-            <p className="mt-6 text-[17px] font-semibold tracking-[-0.015em] text-neutral-900">
-              {isFiltered ? "No jobs match your search" : "No open jobs yet"}
-            </p>
-            <p className="mt-1.5 max-w-sm text-[14px] leading-6 text-neutral-500">
-              {isFiltered ? "Try a broader keyword or fewer filters." : "New roles are posted often. Check back soon."}
-            </p>
-            {isFiltered ? (
-              <Link
-                href="/dashboard"
-                className="mt-5 rounded-full bg-surface px-4 py-2 text-[13px] font-medium text-neutral-800 ring-1 ring-inset ring-neutral-200 hover:bg-neutral-50"
-              >
-                Clear search
-              </Link>
+          <div className="mt-6 space-y-6">
+            <div className="flex flex-col items-center rounded-2xl bg-neutral-50/70 px-6 pb-14 pt-12 text-center">
+              <EmptyJobsArt variant={isFiltered ? "search" : "empty"} />
+              <p className="mt-6 text-[17px] font-semibold tracking-[-0.015em] text-neutral-900">
+                {isFiltered ? "No jobs match your search" : "No open jobs yet"}
+              </p>
+              <p className="mt-1.5 max-w-sm text-[14px] leading-6 text-neutral-500">
+                {isFiltered ? "Try a broader keyword or fewer filters." : "New roles are posted often. Check back soon."}
+              </p>
+              {isFiltered ? (
+                <Link
+                  href="/dashboard"
+                  className="mt-5 rounded-full bg-surface px-4 py-2 text-[13px] font-medium text-neutral-800 ring-1 ring-inset ring-neutral-200 hover:bg-neutral-50"
+                >
+                  Clear search
+                </Link>
+              ) : null}
+            </div>
+
+            {fallbackFeed.length ? (
+              <div>
+                <h2 className="text-[15px] font-semibold text-neutral-900">Recent open jobs</h2>
+                <div className="mt-2 divide-y divide-neutral-200/80">
+                  {fallbackFeed.map(({ job, matched }) => (
+                    <div key={job.id}>
+                      <JobRow job={job} applicant={applicant} hasApplied={appliedJobIds.has(job.id)} matchedSkills={matched} />
+                    </div>
+                  ))}
+                </div>
+              </div>
             ) : null}
           </div>
         )}
@@ -247,13 +289,14 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
           <div className="mt-3 flex justify-center">
             <AICVArranger
               initialProfile={profile}
+              label="Tidy up my CV"
               triggerClassName="inline-flex w-full justify-center items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-medium text-brand-fg hover:bg-brand-hover shadow-xs transition-colors"
             />
           </div>
         </div>
 
-        <div className="lg:rounded-2xl lg:p-5 lg:ring-1 lg:ring-neutral-200/80">
-          <JobFilters counts={counts} />
+        <div className="hidden rounded-2xl p-5 ring-1 ring-neutral-200/80 lg:block">
+          <JobFilters counts={counts} mode="desktop" />
         </div>
       </aside>
     </div>

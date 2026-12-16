@@ -5,6 +5,7 @@ import { SparklesIcon, Cancel01Icon, CheckmarkCircle02Icon } from "@hugeicons/co
 import { Icon } from "@/components/ui/icon";
 import { actionEnhanceBio } from "@/app/actions/ai";
 import type { EnhancedBioResult } from "@/lib/ai";
+import { mergeSkills } from "@/lib/profile";
 
 export function AIBioEnhancer({
   currentBio,
@@ -46,7 +47,7 @@ export function AIBioEnhancer({
     onApply({
       bio: result.enhancedBio,
       title: result.suggestedTitle,
-      skills: Array.from(new Set([...skills, ...result.suggestedSkills])),
+      skills: mergeSkills(skills, result.suggestedSkills),
     });
     setOpen(false);
     setResult(null);

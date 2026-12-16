@@ -13,6 +13,9 @@ CREATE TABLE IF NOT EXISTS public.waitlist_signups (
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
+ALTER TABLE public.waitlist_signups
+  ADD COLUMN IF NOT EXISTS ip_hash TEXT;
+
 -- One row per address, regardless of casing.
 CREATE UNIQUE INDEX IF NOT EXISTS waitlist_signups_email_key
   ON public.waitlist_signups (lower(email));
@@ -27,15 +30,9 @@ CREATE INDEX IF NOT EXISTS idx_waitlist_signups_created_at
 
 ALTER TABLE public.waitlist_signups ENABLE ROW LEVEL SECURITY;
 
--- The waitlist form is public, so anonymous visitors may add themselves.
--- There is deliberately no SELECT/UPDATE/DELETE policy: signups are only
--- readable with the service role key (dashboard, exports).
+-- Waitlist signups are inserted exclusively from the server with the service
+-- role key. Keep anon and authenticated roles locked out completely.
 DROP POLICY IF EXISTS "Anyone can join the waitlist" ON public.waitlist_signups;
-CREATE POLICY "Anyone can join the waitlist"
-  ON public.waitlist_signups FOR INSERT
-  TO anon, authenticated
-  WITH CHECK (true);
-
-GRANT INSERT ON public.waitlist_signups TO anon, authenticated;
+REVOKE ALL ON TABLE public.waitlist_signups FROM anon, authenticated;
 
 NOTIFY pgrst, 'reload schema';

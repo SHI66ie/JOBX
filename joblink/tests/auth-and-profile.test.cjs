@@ -22,7 +22,7 @@ function load(relPath) {
 }
 
 const { clearAuthJsCookies } = load("src/utils/auth-cookies.ts");
-const { candidateProfileFromRowAndMeta } = load("src/lib/profile.ts");
+const { candidateProfileFromRowAndMeta, mergeSkills } = load("src/lib/profile.ts");
 const {
   isMissingColumnError,
   publicErrorMessage,
@@ -234,4 +234,16 @@ test("persistCandidateProfile returns DB errors instead of re-bloating JWT, but 
   );
   assert.deepEqual(fallbackResult, {});
   assert.deepEqual(updatedMeta, { title: "Engineer", bio: "Hello" });
+});
+
+test("mergeSkills deduplicates skill names across different capitalization", () => {
+  assert.deepEqual(
+    mergeSkills(["React", "TypeScript"], ["react", "Next.js", "TYPESCRIPT", "  next.js  "]),
+    ["React", "TypeScript", "Next.js"],
+  );
+  const profile = candidateProfileFromRowAndMeta(
+    { skills: ["React", "react", "Node.js", "node.js"] },
+    {},
+  );
+  assert.deepEqual(profile.skills, ["React", "Node.js"]);
 });
