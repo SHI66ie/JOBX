@@ -114,8 +114,8 @@ export default async function AdminUsersPage({
 
       {/* Table */}
       {users && users.length > 0 ? (
-        <div className="rounded-xl border overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-muted/50 text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 text-left font-medium">Name</th>
@@ -129,9 +129,14 @@ export default async function AdminUsersPage({
               {(users as UserRow[]).map((u) => (
                 <tr key={u.id} className="hover:bg-muted/30 transition-colors">
                   <td className="px-4 py-3 font-medium">
-                    {u.first_name || u.last_name
-                      ? `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim()
-                      : <span className="text-muted-foreground italic">No name</span>}
+                    <Link
+                      href={`/admin/users/${u.id}`}
+                      className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {u.first_name || u.last_name
+                        ? `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim()
+                        : <span className="text-muted-foreground italic">No name</span>}
+                    </Link>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{u.email ?? "—"}</td>
                   <td className="px-4 py-3">
@@ -147,7 +152,13 @@ export default async function AdminUsersPage({
                     {new Date(u.created_at).toLocaleDateString()}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <div className="flex items-center justify-end gap-2">
+                    <div className="flex items-center justify-end gap-3">
+                      <Link
+                        href={`/admin/users/${u.id}`}
+                        className="text-xs font-medium text-primary hover:underline"
+                      >
+                        View
+                      </Link>
                       {u.role !== "suspended" ? (
                         <form
                           action={async () => {
