@@ -11,12 +11,24 @@ function load(relPath) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true },
   }).outputText;
   const result = { exports: {} };
-  new Function("require", "module", "exports", code)(require, result, result.exports);
+  const customRequire = (id) => {
+    if (id.startsWith("@/")) {
+      return load(path.join("src", `${id.slice(2)}.ts`));
+    }
+    return require(id);
+  };
+  new Function("require", "module", "exports", code)(customRequire, result, result.exports);
   return result.exports;
 }
 
 const { clearAuthJsCookies } = load("src/utils/auth-cookies.ts");
 const { candidateProfileFromRowAndMeta } = load("src/lib/profile.ts");
+const {
+  isMissingColumnError,
+  publicErrorMessage,
+  loadCandidateProfile,
+  persistCandidateProfile,
+} = load("src/lib/public-user.ts");
 
 test("clearAuthJsCookies deletes all authjs cookies with matching secure flag and leaves Supabase cookies", () => {
   const deleted = [];
@@ -96,4 +108,130 @@ test("candidateProfileFromRowAndMeta prefers users row and falls back to legacy 
     skills: [],
     resumeUrl: "",
   });
+});
+
+test("isMissingColumnError and publicErrorMessage classify Supabase errors accurately", () => {
+  assert.equal(isMissingColumnError({ code: "42703", message: "column users.cv_data does not exist" }), true);
+  assert.equal(isMissingColumnError({ code: "PGRST204", message: "Could not find column" }), true);
+  assert.equal(isMissingColumnError({ code: "42501", message: "permission denied" }), false);
+
+  assert.match(
+    publicErrorMessage({ code: "42501", message: "new row violates row-level security" }, "fallback", "profile"),
+    /RLS policies on users/,
+  );
+  assert.match(
+    publicErrorMessage({ code: "42501", message: "new row violates row-level security" }, "fallback", "company"),
+    /RLS policies on companies/,
+  );
+});
+
+test("loadCandidateProfile retries basic columns when optional columns are missing", async () => {
+  const selects = [];
+  const supabase = {
+    from() {
+      return {
+        select(cols) {
+          selects.push(cols);
+          return {
+            eq() {
+              return {
+                async maybeSingle() {
+                  if (cols.includes("cv_data") || cols.includes("title")) {
+                    return { data: null, error: { code: "42703", message: "column users.title does not exist" } };
+                  }
+                  return { data: { first_name: "Ada", last_name: "Obi", bio: "DB bio" }, error: null };
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+  };
+
+  const profile = await loadCandidateProfile(supabase, {
+    id: "user-1",
+    user_metadata: { title: "Designer" },
+  });
+
+  assert.equal(selects.length, 2);
+  assert.equal(profile.firstName, "Ada");
+  assert.equal(profile.bio, "DB bio");
+  assert.equal(profile.title, "Designer");
+});
+
+test("persistCandidateProfile returns DB errors instead of re-bloating JWT, but falls back on missing columns", async () => {
+  let authUpdateCalls = 0;
+  const rlsSupabase = {
+    from() {
+      return {
+        update() {
+          return {
+            eq() {
+              return {
+                select() {
+                  return {
+                    async maybeSingle() {
+                      return { data: null, error: { code: "42501", message: "row-level security policy violation" } };
+                    },
+                  };
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+    auth: {
+      async updateUser() {
+        authUpdateCalls += 1;
+        return { error: null };
+      },
+    },
+  };
+
+  const rlsResult = await persistCandidateProfile(
+    rlsSupabase,
+    { id: "user-1", user_metadata: {} },
+    { bio: "Hello" },
+  );
+  assert.match(rlsResult.error || "", /RLS policies on users/);
+  assert.equal(authUpdateCalls, 0);
+
+  let updatedMeta = null;
+  const unmigratedSupabase = {
+    from() {
+      return {
+        update() {
+          return {
+            eq() {
+              return {
+                select() {
+                  return {
+                    async maybeSingle() {
+                      return { data: null, error: { code: "42703", message: "column users.title does not exist" } };
+                    },
+                  };
+                },
+              };
+            },
+          };
+        },
+      };
+    },
+    auth: {
+      async updateUser({ data }) {
+        updatedMeta = data;
+        return { error: null };
+      },
+    },
+  };
+
+  const fallbackResult = await persistCandidateProfile(
+    unmigratedSupabase,
+    { id: "user-1", user_metadata: {} },
+    { title: "Engineer", bio: "Hello" },
+  );
+  assert.deepEqual(fallbackResult, {});
+  assert.deepEqual(updatedMeta, { title: "Engineer", bio: "Hello" });
 });

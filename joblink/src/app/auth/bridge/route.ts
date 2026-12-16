@@ -13,15 +13,20 @@ export async function GET(request: Request) {
   const session = await auth()
 
   const cookieStore = await cookies()
+  const redirectWithClearedAuthJs = (url: string | URL, status?: number) => {
+    const response = NextResponse.redirect(url, status)
+    clearAuthJsCookies(cookieStore.getAll(), response.cookies)
+    return response
+  }
 
-  if (!session || !(session as any).supabaseAccessToken) {
+  if (!session?.supabaseAccessToken || !session.supabaseRefreshToken) {
     clearAuthJsCookies(cookieStore.getAll(), cookieStore)
-    return NextResponse.redirect(new URL("/login?message=Google+sign-in+failed", baseUrl))
+    return redirectWithClearedAuthJs(new URL("/login?message=Google+sign-in+failed", baseUrl))
   }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
         getAll() {
@@ -38,8 +43,8 @@ export async function GET(request: Request) {
 
   // Set the real Supabase session from the tokens we got earlier
   const { data, error } = await supabase.auth.setSession({
-    access_token: (session as any).supabaseAccessToken,
-    refresh_token: (session as any).supabaseRefreshToken,
+    access_token: session.supabaseAccessToken,
+    refresh_token: session.supabaseRefreshToken,
   })
 
   // Clear temporary Auth.js cookies now that auth() has handed off the tokens.
@@ -48,7 +53,7 @@ export async function GET(request: Request) {
 
   if (error || !data.user) {
     console.error("Bridge setSession error:", error)
-    return NextResponse.redirect(new URL("/login?message=Could+not+create+session", baseUrl))
+    return redirectWithClearedAuthJs(new URL("/login?message=Could+not+create+session", baseUrl))
   }
 
   let user = data.user
@@ -68,7 +73,7 @@ export async function GET(request: Request) {
       },
     })
     if (updated.data.user) user = updated.data.user
-    return NextResponse.redirect(new URL(onboardingPath("employer"), baseUrl), 303)
+    return redirectWithClearedAuthJs(new URL(onboardingPath("employer"), baseUrl), 303)
   }
 
   if (intent === "candidate" && !hasCompletedOnboarding(user, "candidate")) {
@@ -85,7 +90,7 @@ export async function GET(request: Request) {
       },
     })
     if (updated.data.user) user = updated.data.user
-    return NextResponse.redirect(new URL(onboardingPath("candidate"), baseUrl), 303)
+    return redirectWithClearedAuthJs(new URL(onboardingPath("candidate"), baseUrl), 303)
   }
 
   const roles = getUserRoles(user)
@@ -104,5 +109,5 @@ export async function GET(request: Request) {
 
   const targetUrl = new URL(redirectPath, baseUrl)
   targetUrl.search = ""
-  return NextResponse.redirect(targetUrl, 303)
+  return redirectWithClearedAuthJs(targetUrl, 303)
 }

@@ -45,12 +45,11 @@ import {
   type InclusivityAuditResult,
   type CoPilotParams,
   type CoPilotResponse,
-  type CoPilotMessage,
 } from "@/lib/ai";
 import { createClient } from "@/utils/supabase/server";
 import { generateAICVPdf, type CVPdfData } from "@/lib/cv-pdf";
 import { RESUME_BUCKET } from "@/lib/resumes";
-import { persistCandidateProfile } from "@/lib/public-user";
+import { isMissingColumnError, persistCandidateProfile, publicErrorMessage } from "@/lib/public-user";
 import { revalidatePath } from "next/cache";
 
 function getErrorMessage(err: unknown, fallback: string): string {
@@ -441,9 +440,17 @@ export async function actionSaveAICV(params: {
       .update({ cv_data: params.cvData })
       .eq("id", user.id);
     if (cvError) {
+      if (!isMissingColumnError(cvError)) {
+        return { error: publicErrorMessage(cvError, "Could not save CV data. Please try again.", "profile") };
+      }
       // cv_data column not migrated yet — keep the old behaviour so the CV isn't lost.
       console.warn("Could not persist cv_data on users row:", cvError.message);
-      await supabase.auth.updateUser({ data: { saved_cv_data: params.cvData } });
+      const { error: fallbackAuthError } = await supabase.auth.updateUser({
+        data: { saved_cv_data: params.cvData },
+      });
+      if (fallbackAuthError) {
+        return { error: fallbackAuthError.message };
+      }
     } else if (user.user_metadata?.saved_cv_data != null) {
       await supabase.auth.updateUser({ data: { saved_cv_data: null } });
     }
@@ -479,11 +486,14 @@ export async function actionLoadSavedCV(): Promise<{ data?: CVPdfData | null; er
 
     // Prefer the users row; fall back to the legacy metadata copy so CVs saved
     // before the migration still load.
-    const { data: row } = await supabase
+    const { data: row, error: cvLoadError } = await supabase
       .from("users")
       .select("cv_data")
       .eq("id", user.id)
       .maybeSingle();
+    if (cvLoadError && !isMissingColumnError(cvLoadError)) {
+      console.warn("Could not load cv_data from users row:", cvLoadError.message);
+    }
     const saved =
       (row?.cv_data as CVPdfData) || (user.user_metadata?.saved_cv_data as CVPdfData) || null;
     return { data: saved };
