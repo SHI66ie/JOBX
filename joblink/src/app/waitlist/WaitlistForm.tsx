@@ -41,7 +41,7 @@ export default function WaitlistForm() {
         </h2>
         <p className="mt-3 text-[14.5px] leading-relaxed text-[#111111]/70">
           Thanks — we&apos;ll email <strong className="text-[#111111]">{email.trim()}</strong> as soon as early
-          access opens for job seekers.
+          access opens for jobseekers.
         </p>
         <p className="mt-6 text-[13px] leading-relaxed text-[#111111]/55">
           In the meantime you can already{" "}
@@ -57,13 +57,13 @@ export default function WaitlistForm() {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <h2 className="text-[24px] font-bold text-[#01224F]" style={{ fontFamily: "var(--font-heading)" }}>
-        Join the job seeker waitlist
+        Join the waitlist
       </h2>
       <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#111111]/70">
-        Looking for work? Leave your email and we&apos;ll reach out as soon as spots open.
+        Early access for jobseekers. Enter your email and we&apos;ll tell you when doors open.
       </p>
 
-      <div className="mt-6">
+      <div className="mt-7">
         <label htmlFor="waitlist-email" className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111111]/55">
           Email address
         </label>
@@ -81,7 +81,7 @@ export default function WaitlistForm() {
           disabled={pending}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "waitlist-error" : undefined}
-          className="mt-3 w-full rounded-xl border border-[#01224F]/20 bg-white px-4 py-3.5 text-[15px] text-[#111111] outline-none transition placeholder:text-[#111111]/35 focus:border-[#01224F] focus:ring-2 focus:ring-[#01224F]/15"
+          className="mt-3 w-full rounded-lg border border-[#01224F]/20 bg-white px-4 py-3.5 text-[15px] text-[#111111] outline-none transition placeholder:text-[#111111]/35 focus:border-[#01224F] focus:ring-2 focus:ring-[#01224F]/15"
         />
         {error && (
           <p id="waitlist-error" role="alert" className="mt-2 text-[13px] font-medium text-[#c8134d]">
@@ -93,7 +93,7 @@ export default function WaitlistForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-7 flex w-full items-center justify-center rounded-xl bg-[#01224F] py-3.5 text-[14.5px] font-semibold text-white transition hover:bg-[#01224F]/90 disabled:cursor-not-allowed disabled:opacity-70"
+        className="mt-7 flex w-full items-center justify-center rounded-lg bg-[#01224F] py-3.5 text-[14.5px] font-semibold text-white transition hover:bg-[#01224F]/90 disabled:cursor-not-allowed disabled:opacity-70"
       >
         {pending ? "Adding you to the list…" : "Join the waitlist"}
       </button>
