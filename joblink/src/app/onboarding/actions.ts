@@ -6,6 +6,7 @@ import { isEnterpriseTeam } from "@/lib/employer-options";
 import { getUserRoles } from "@/utils/auth";
 import { ownsResume, resumePath } from "@/lib/resumes";
 import { ensurePublicUser, loadCandidateProfile, persistCandidateProfile, publicErrorMessage } from "@/lib/public-user";
+import { mergeSkills } from "@/lib/profile";
 import { logActivity } from "@/lib/admin-events";
 
 export async function startOnboardingRole(role: "employer" | "candidate") {
@@ -60,10 +61,7 @@ export async function completeCandidateOnboarding(formData: FormData) {
   const last_name = String(formData.get("last_name") || "").trim();
   const title = String(formData.get("title") || "").trim();
   const bio = String(formData.get("bio") || "").trim();
-  const skills = String(formData.get("skills") || "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  const skills = mergeSkills(String(formData.get("skills") || "").split(","));
   const rawResume = String(formData.get("resume_url") || "").trim();
   const resume_url = rawResume && ownsResume(rawResume, user.id) ? resumePath(rawResume) : "";
 

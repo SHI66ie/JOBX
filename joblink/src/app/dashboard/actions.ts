@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { COVER_NOTE_LIMIT } from "@/lib/applications";
 import { loadCandidateProfile, persistCandidateProfile } from "@/lib/public-user";
+import { mergeSkills } from "@/lib/profile";
 import { ownsResume, resumePath, signResume } from "@/lib/resumes";
 import { logActivity } from "@/lib/admin-events";
 
@@ -231,7 +232,7 @@ export async function updateCandidateProfile(input: {
   const last_name = input.lastName.trim().slice(0, 60);
   const title = input.title.trim().slice(0, 100);
   const bio = input.bio.trim().slice(0, 600);
-  const skills = Array.from(new Set(input.skills.map((skill) => skill.trim()).filter(Boolean))).slice(0, 30);
+  const skills = mergeSkills(input.skills).slice(0, 30);
   const resume_url = resumePath(input.resumeUrl) ?? "";
 
   if (!first_name || !last_name) {

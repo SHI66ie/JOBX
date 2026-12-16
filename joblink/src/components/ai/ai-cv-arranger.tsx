@@ -20,7 +20,7 @@ import { actionArrangeCV, actionSaveAICV } from "@/app/actions/ai";
 import { generateAICVPdf, type CVPdfData } from "@/lib/cv-pdf";
 import { CVFormEditor } from "./cv-form-editor";
 import type { ArrangedCVResult } from "@/lib/ai";
-import type { CandidateProfile } from "@/lib/profile";
+import { mergeSkills, type CandidateProfile } from "@/lib/profile";
 
 export function AICVArranger({
   initialProfile,
@@ -146,9 +146,7 @@ export function AICVArranger({
     if (!payload) return;
     setError("");
     startApplying(async () => {
-      const mergedSkills = Array.from(
-        new Set([...initialProfile.skills, ...(payload.recommendedSkills || [])]),
-      );
+      const mergedSkills = mergeSkills(initialProfile.skills, payload.recommendedSkills);
 
       const nextProfile: CandidateProfile = {
         ...initialProfile,

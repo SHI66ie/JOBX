@@ -14,7 +14,7 @@ import { Icon } from "@/components/ui/icon";
 import { actionSaveAICV, actionLoadSavedCV } from "@/app/actions/ai";
 import { generateAICVPdf, type CVPdfData } from "@/lib/cv-pdf";
 import { CVFormEditor } from "./cv-form-editor";
-import type { CandidateProfile } from "@/lib/profile";
+import { mergeSkills, type CandidateProfile } from "@/lib/profile";
 
 export function CVEditorModal({
   profile,
@@ -133,13 +133,11 @@ export function CVEditorModal({
     setSuccess(false);
 
     startSaving(async () => {
-      const mergedSkills = Array.from(
-        new Set([
-          ...profile.skills,
-          ...(cvData.recommendedSkills || []),
-          ...(cvData.competencies?.flatMap((c) => c.scope.split(",").map((s) => s.trim())) || []),
-        ]),
-      ).filter(Boolean);
+      const mergedSkills = mergeSkills(
+        profile.skills,
+        cvData.recommendedSkills,
+        cvData.competencies?.flatMap((c) => c.scope.split(",")),
+      );
 
       const res = await actionSaveAICV({
         cvData,

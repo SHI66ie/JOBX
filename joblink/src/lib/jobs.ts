@@ -35,9 +35,7 @@ export function applyJob(
     id: job.id,
     title: job.title,
     company: job.company?.name ?? "",
-    meta: [jobTypeLabel(jobTypeOf(job)), isRemote(job.location) ? "Remote" : job.location, job.salary_range]
-      .filter(Boolean)
-      .join(" · "),
+    meta: [jobTypeLabel(jobTypeOf(job)), job.location?.trim() || "Remote", job.salary_range].filter(Boolean).join(" · "),
   };
 }
 

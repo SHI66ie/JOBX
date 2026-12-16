@@ -3,10 +3,10 @@
 import { richTextExcerpt } from "@/lib/rich-text";
 import Link from "next/link";
 import { useState } from "react";
-import { Building03Icon, Tick02Icon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { SparklesIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { ApplySheet, type Applicant } from "@/components/dashboard/apply-sheet";
-import { applyJob, isNew, isRemote, jobTypeLabel, jobTypeOf, postedAgo, type ApplyJob, type JobListing } from "@/lib/jobs";
+import { applyJob, isNew, jobTypeLabel, jobTypeOf, postedAgo, type ApplyJob, type JobListing } from "@/lib/jobs";
 import { cn } from "@/lib/utils";
 
 /** One job in the feed: Upwork-style full-width row. */
@@ -23,8 +23,6 @@ export function JobRow({
 }) {
   const [expanded, setExpanded] = useState(false);
   const type = jobTypeLabel(jobTypeOf(job));
-  const location = isRemote(job.location) ? "Remote" : job.location;
-  const meta = [type, location, job.salary_range || "Pay not listed"].filter(Boolean);
   const description = richTextExcerpt(job.description ?? "");
   const isLong = description.length > 280;
 
@@ -38,7 +36,7 @@ export function JobRow({
       </p>
 
       <div className="mt-1.5 flex items-start justify-between gap-4">
-        <h3 className="min-w-0 text-[18px] font-semibold leading-snug tracking-[-0.015em] text-neutral-900">
+        <h3 className="text-[18px] font-semibold leading-snug tracking-[-0.015em] text-neutral-900">
           <Link href={`/dashboard/jobs/${job.id}`} className="hover:text-brand hover:underline hover:decoration-brand/30 hover:underline-offset-4">
             {job.title}
           </Link>
@@ -46,17 +44,10 @@ export function JobRow({
         <ApplyButton job={applyJob(job)} applicant={applicant} hasApplied={hasApplied} />
       </div>
 
-      <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-neutral-500">
-        <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700">
-          <Icon icon={Building03Icon} size={15} className="text-neutral-400" />
-          {job.company?.name || "Company"}
-        </span>
-        {meta.map((item, index) => (
-          <span key={index} className="inline-flex items-center gap-2">
-            <span aria-hidden className="text-neutral-300">·</span>
-            {item}
-          </span>
-        ))}
+      <p className="mt-1.5 text-[13px] text-neutral-500">
+        {[job.company?.name || "Company", type, job.location?.trim() || "Remote", job.salary_range || "Pay not listed"]
+          .filter(Boolean)
+          .join("  ·  ")}
       </p>
 
       {description ? (

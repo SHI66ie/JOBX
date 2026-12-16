@@ -41,14 +41,7 @@ function Checkbox({ checked }: { checked: boolean }) {
   );
 }
 
-export function JobFilters({
-  counts,
-  placement = "responsive",
-}: {
-  counts: Record<string, number>;
-  /** "mobile" or "desktop" renders only that copy, so a page can place each one separately. */
-  placement?: "responsive" | "mobile" | "desktop";
-}) {
+export function JobFilters({ counts, mode = "both" }: { counts: Record<string, number>; mode?: "desktop" | "mobile" | "both" }) {
   const { searchParams, update, isPending } = useUpdateParams();
   const selected = searchParams.getAll("type");
   const hideApplied = searchParams.get("hide") === "applied";
@@ -118,9 +111,9 @@ export function JobFilters({
 
   return (
     <>
-      {placement !== "mobile" ? <div className="hidden lg:block">{body}</div> : null}
-      {placement !== "desktop" ? (
-        <details className="group rounded-2xl bg-surface p-4 ring-1 ring-neutral-200/70 lg:hidden">
+      {mode !== "mobile" ? <aside className={mode === "both" ? "hidden lg:block" : "block"}>{body}</aside> : null}
+      {mode !== "desktop" ? (
+        <details className={cn("group rounded-2xl bg-surface p-4 ring-1 ring-neutral-200/70", mode === "both" && "lg:hidden")}>
           <summary className="flex cursor-pointer list-none items-center justify-between text-[14px] font-medium text-neutral-900">
             <span className="flex items-center gap-2">
               <Icon icon={FilterHorizontalIcon} size={18} className="text-neutral-500" />
