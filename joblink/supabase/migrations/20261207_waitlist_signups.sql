@@ -7,14 +7,20 @@
 CREATE TABLE IF NOT EXISTS public.waitlist_signups (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'applicant' CHECK (role IN ('applicant', 'employer')),
+  role TEXT NOT NULL DEFAULT 'applicant' CHECK (role = 'applicant'),
   source TEXT NOT NULL DEFAULT 'waitlist',
+  ip_hash TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );
 
 -- One row per address, regardless of casing.
 CREATE UNIQUE INDEX IF NOT EXISTS waitlist_signups_email_key
   ON public.waitlist_signups (lower(email));
+
+-- One row per hashed IP address.
+CREATE UNIQUE INDEX IF NOT EXISTS waitlist_signups_ip_hash_key
+  ON public.waitlist_signups (ip_hash)
+  WHERE ip_hash IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS idx_waitlist_signups_created_at
   ON public.waitlist_signups (created_at DESC);
