@@ -6,8 +6,11 @@ import { APP_NAME, APP_TAGLINE } from "@/lib/config";
 import { Logo } from "@/components/brand/logo";
 import { SocialLinks } from "@/components/brand/social-links";
 import WelcomeOnboarding from "./WelcomeOnboarding";
+import type { LandingStats } from "@/lib/landing-stats";
 
-export default function LandingPage() {
+const numberFormat = new Intl.NumberFormat("en-US");
+
+export default function LandingPage({ stats }: { stats: LandingStats | null }) {
   useEffect(() => {
     const els = Array.from(document.querySelectorAll(".jomp-landing .reveal"));
     if (!els.length) return;
@@ -147,6 +150,33 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+      {stats ? (
+        <section id="stats" className="bg-white py-24">
+          <div className="mx-auto max-w-[1120px] px-7">
+            <div className="reveal max-w-[620px]">
+              <span className="inline-flex rounded-md bg-[#01224F]/10 px-3 py-1 text-[12.5px] font-semibold uppercase tracking-wider text-[#01224F]">Platform stats</span>
+              <h2 className="mt-5 text-[clamp(28px,4vw,42px)] font-bold leading-tight text-[#01224F]" style={{ fontFamily: "var(--font-heading)" }}>Live numbers from {APP_NAME}.</h2>
+              <p className="mt-5 text-[16.5px] leading-relaxed text-[#111111]/70">These totals come directly from the platform database. They update as people join, post roles and apply.</p>
+            </div>
+            <div className="reveal mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-5">
+              {[
+                ["Job seekers", stats.candidates],
+                ["Employers", stats.employers],
+                ["Open roles", stats.openJobs],
+                ["Applications sent", stats.applications],
+                ["Hires made", stats.hires],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-xl border border-[#01224F]/10 bg-[#f5f6fa] p-5 sm:p-6">
+                  <div className="text-[clamp(28px,3vw,38px)] font-bold leading-none tracking-[-0.02em] text-[#01224F] tabular-nums" style={{ fontFamily: "var(--font-heading)" }}>
+                    {numberFormat.format(Number(value))}
+                  </div>
+                  <div className="mt-2.5 text-[13.5px] font-medium text-[#111111]/70">{String(label)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
       <section id="register" className="bg-[#f5f6fa] py-28">
         <div className="mx-auto max-w-[1120px] px-7">
           <div className="reveal mx-auto max-w-[600px] text-center">
@@ -202,7 +232,7 @@ export default function LandingPage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-12 max-w-xl">
               <div className="space-y-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
                   Terms &amp; Conditions
                 </p>
                 <div className="flex flex-col gap-2">
@@ -217,7 +247,7 @@ export default function LandingPage() {
                 </div>
               </div>
               <div className="space-y-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
                   Privacy &amp; Data
                 </p>
                 <div className="flex flex-col gap-2">

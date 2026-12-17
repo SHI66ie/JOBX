@@ -46,7 +46,7 @@ export function TextField({
       >
         <input
           id={id}
-          className="h-full min-w-0 flex-1 bg-transparent px-3.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent px-3.5 text-sm text-neutral-900 placeholder:text-neutral-600 focus:outline-none"
           {...inputProps}
         />
         {trailing ? (
@@ -79,7 +79,7 @@ export function PasswordField(
           aria-label={isVisible ? "Hide password" : "Show password"}
           onClick={() => setIsVisible((visible) => !visible)}
           className={cn(
-            "flex size-8 items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-neutral-200/70 hover:text-neutral-700",
+            "flex size-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-200/70 hover:text-neutral-700",
             FOCUS_RING,
           )}
         >
@@ -161,7 +161,7 @@ export function GoogleButton({
 
 export function OrDivider({ label = "or continue with email" }: { label?: string }) {
   return (
-    <div className="my-6 flex items-center gap-3 text-xs text-neutral-400">
+    <div className="my-6 flex items-center gap-3 text-xs text-neutral-500">
       <span className="auth-line h-px flex-1 origin-right bg-neutral-200" />
       {label}
       <span className="auth-line h-px flex-1 origin-left bg-neutral-200" />
