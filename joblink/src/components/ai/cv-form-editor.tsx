@@ -4,9 +4,7 @@ import { useState } from "react";
 import {
   Add01Icon,
   Delete02Icon,
-  SparklesIcon,
   Tick02Icon,
-  ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { CVRichTextField } from "./cv-rich-toolbar";

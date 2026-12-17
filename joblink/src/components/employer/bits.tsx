@@ -17,7 +17,7 @@ export function PageHeader({
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {eyebrow ? <p className="text-[13px] font-medium text-neutral-500">{eyebrow}</p> : null}
-        <h1 className="mt-0.5 text-[26px] font-semibold tracking-[-0.03em] text-neutral-900">{title}</h1>
+        <h1 className="mt-0.5 font-heading text-[26px] font-semibold text-neutral-900">{title}</h1>
         {description ? <p className="mt-1 text-[14px] text-neutral-500">{description}</p> : null}
       </div>
       {action}
@@ -41,7 +41,7 @@ export function LinkTabs({ tabs }: { tabs: { href: string; label: string; count?
         >
           {tab.label}
           {tab.count !== undefined ? (
-            <span className={cn("text-[12px] tabular-nums", tab.active ? "text-neutral-500" : "text-neutral-400")}>{tab.count}</span>
+            <span className={cn("text-[12px] tabular-nums", "text-neutral-500")}>{tab.count}</span>
           ) : null}
         </Link>
       ))}
@@ -53,7 +53,7 @@ export function PrimaryLink({ href, children }: { href: string; children: ReactN
   return (
     <Link
       href={href}
-      className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-[13px] font-medium text-brand-fg transition-colors hover:bg-brand-hover"
+      className="inline-flex h-9 items-center rounded-lg bg-brand px-4 text-[13px] font-medium text-brand-fg transition-colors hover:bg-brand-hover"
     >
       {children}
     </Link>
@@ -72,9 +72,9 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl bg-neutral-50/70 px-6 pb-14 pt-12 text-center">
+    <div className="flex flex-col items-center rounded-xl bg-neutral-50/70 px-6 pb-14 pt-12 text-center">
       {art}
-      <p className="mt-6 text-[17px] font-semibold tracking-[-0.015em] text-neutral-900">{title}</p>
+      <p className="mt-6 font-heading text-[17px] font-semibold text-neutral-900">{title}</p>
       <p className="mt-1.5 max-w-sm text-[14px] leading-6 text-neutral-500">{body}</p>
       {action ? <div className="mt-6">{action}</div> : null}
     </div>

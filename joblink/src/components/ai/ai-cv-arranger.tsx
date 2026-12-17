@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  SparklesIcon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
   Copy01Icon,
@@ -223,7 +222,7 @@ export function AICVArranger({
           "inline-flex items-center gap-2 rounded-xl border border-brand/30 bg-brand/[0.08] px-4 py-2 text-[13px] font-semibold text-brand transition-all hover:bg-brand/[0.15] hover:shadow-sm"
         }
       >
-        <Icon icon={SparklesIcon} size={16} className="text-brand" />
+        <Icon icon={Edit02Icon} size={16} className="text-brand" />
         {label}
       </button>
 
@@ -234,7 +233,7 @@ export function AICVArranger({
             <div className="flex shrink-0 items-center justify-between border-b border-neutral-200/80 px-6 py-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                  <Icon icon={SparklesIcon} size={22} />
+                  <Icon icon={Edit02Icon} size={22} />
                 </div>
                 <div>
                   <h3 className="text-[17px] font-semibold text-neutral-900">AI CV Arranger &amp; Niche Optimizer</h3>
@@ -315,7 +314,7 @@ export function AICVArranger({
                       </>
                     ) : (
                       <>
-                        <Icon icon={SparklesIcon} size={15} />
+                        <Icon icon={Edit02Icon} size={15} />
                         Fine-Tune &amp; Arrange
                       </>
                     )}
@@ -402,11 +401,11 @@ export function AICVArranger({
                   </div>
 
                   {/* Watermark notice callout */}
-                  <div className="flex items-start gap-2.5 rounded-xl border border-amber-300/70 bg-amber-50/80 p-3 text-[12px] text-amber-900">
+                  <div className="flex items-start gap-2.5 rounded-xl border border-neutral-200/70 bg-neutral-100 p-3 text-[12px] text-neutral-700">
                     <span className="mt-0.5 inline-block text-[14px]">🏷️</span>
                     <div>
                       <span className="font-semibold">JOMP Watermark Applied (Free Tier)</span>
-                      <p className="mt-0.5 text-amber-800">
+                      <p className="mt-0.5 text-neutral-700">
                         A JOMP watermark is embedded in AI-generated CVs. Subscriptions to export clean, watermark-free CVs will be available in an upcoming update.
                       </p>
                     </div>
@@ -428,7 +427,7 @@ export function AICVArranger({
                       {/* Header Watermark Banner */}
                       <div className="mb-4 flex items-center justify-between border-b border-neutral-100 pb-2 text-[10.5px] uppercase tracking-wider text-neutral-400">
                         <span>JOMP AI RESUME BUILDER</span>
-                        <span className="rounded-full bg-amber-100/70 px-2 py-0.5 font-medium text-amber-800">Free Tier Watermark</span>
+                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700">Free Tier Watermark</span>
                       </div>
 
                       {/* 1. Header: Name, Multi-pillar Headline, Contact, Meta */}
@@ -695,7 +694,7 @@ export function AICVArranger({
                           <h5 className="text-[12.5px] font-semibold text-neutral-800">Recommended ATS Keywords</h5>
                           <div className="mt-2 flex flex-wrap gap-1">
                             {result.atsKeywords?.map((kw) => (
-                              <span key={kw} className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+                              <span key={kw} className="rounded-full bg-brand/[0.08] px-2.5 py-0.5 text-[11px] font-medium text-brand">
                                 {kw}
                               </span>
                             ))}
@@ -731,7 +730,7 @@ export function AICVArranger({
               <div className="text-[12.5px] text-neutral-500">
                 {appliedSuccess ? (
                   <div className="flex flex-col gap-1.5">
-                    <span className="inline-flex items-center gap-1 font-medium text-emerald-600">
+                    <span className="inline-flex items-center gap-1 font-medium text-brand">
                       <Icon icon={Tick02Icon} size={15} />
                       Profile updated — title, bio, skills &amp; CV saved!
                     </span>

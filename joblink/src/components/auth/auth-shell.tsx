@@ -45,7 +45,7 @@ export function AuthShell({
           <div className="w-full max-w-[380px]">{children}</div>
         </main>
 
-        <footer className="flex flex-col gap-2 pt-6 text-xs text-neutral-400">
+        <footer className="flex flex-col gap-2 pt-6 text-xs text-neutral-500">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span>© {new Date().getFullYear()} {APP_NAME}</span>
             <a
@@ -57,7 +57,7 @@ export function AuthShell({
               @jomponline
             </a>
           </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-neutral-400">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-neutral-500">
             <Link href="/terms" className="hover:text-neutral-700 underline-offset-2 hover:underline">Terms</Link>
             <span>•</span>
             <Link href="/privacy" className="hover:text-neutral-700 underline-offset-2 hover:underline">Privacy</Link>
@@ -77,7 +77,7 @@ export function AuthShell({
 export function AuthHeading({ title, description }: { title: string; description?: ReactNode }) {
   return (
     <div className="auth-rise">
-      <h1 className="text-balance text-[28px] font-semibold leading-[1.15] tracking-[-0.035em] text-neutral-950 sm:text-[30px]">
+      <h1 className="text-balance font-heading text-[28px] font-semibold leading-[1.15] text-neutral-950 sm:text-[30px]">
         {title}
       </h1>
       {description ? <p className="mt-3 text-[15px] leading-6 text-neutral-500">{description}</p> : null}
@@ -88,12 +88,12 @@ export function AuthHeading({ title, description }: { title: string; description
 function AuthShowcase({ title, body }: Showcase) {
   return (
     <aside className="sticky top-0 hidden h-screen p-3 lg:block">
-      <div className="auth-showcase relative flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-[#01224F] p-10 xl:p-12">
+      <div className="auth-showcase relative flex h-full flex-col justify-between overflow-hidden rounded-xl bg-[#01224F] p-10 xl:p-12">
 
         <Logo variant="mark" tone="white" className="relative h-10 w-10 opacity-90" />
 
         <div className="relative">
-          <h2 className="auth-rise max-w-lg text-5xl font-semibold leading-[1.04] tracking-[-0.045em] text-white [animation-delay:120ms] xl:text-6xl">
+          <h2 className="auth-rise max-w-lg font-heading text-4xl font-semibold leading-[1.12] text-white [animation-delay:120ms] xl:text-5xl">
             {title}
           </h2>
           <p className="auth-rise mt-5 max-w-md text-base leading-7 text-white/65 [animation-delay:220ms]">

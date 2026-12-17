@@ -7,7 +7,7 @@ import {
   Notification03Icon,
   CheckmarkCircle02Icon,
   Cancel01Icon,
-  SparklesIcon,
+  Note01Icon,
   Briefcase01Icon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
@@ -118,16 +118,16 @@ export function NotificationBell({ userId }: { userId?: string }) {
   function getNotificationIcon(type: string, title: string) {
     const lower = `${type} ${title}`.toLowerCase();
     if (lower.includes("accept") || lower.includes("hire")) {
-      return <Icon icon={CheckmarkCircle02Icon} size={18} className="text-emerald-600" />;
+      return <Icon icon={CheckmarkCircle02Icon} size={18} className="text-brand" />;
     }
     if (lower.includes("reject") || lower.includes("decline")) {
       return <Icon icon={Cancel01Icon} size={18} className="text-neutral-400" />;
     }
     if (lower.includes("interview")) {
-      return <Icon icon={SparklesIcon} size={18} className="text-violet-600" />;
+      return <Icon icon={Note01Icon} size={18} className="text-brand" />;
     }
     if (lower.includes("review") || lower.includes("application")) {
-      return <Icon icon={Briefcase01Icon} size={18} className="text-sky-600" />;
+      return <Icon icon={Briefcase01Icon} size={18} className="text-brand" />;
     }
     return <Icon icon={Notification03Icon} size={18} className="text-brand" />;
   }

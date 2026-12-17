@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import {
-  SparklesIcon,
+  UserCheck01Icon,
   HelpCircleIcon,
   CheckmarkCircle02Icon,
   AlertCircleIcon,
@@ -86,9 +86,9 @@ export function AICandidateScreening({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/10 text-brand">
-            <Icon icon={SparklesIcon} size={16} />
+            <Icon icon={UserCheck01Icon} size={16} />
           </div>
-          <h4 className="text-[14px] font-semibold text-neutral-900">AI Screening & Interview Copilot</h4>
+          <h4 className="text-[14px] font-semibold text-neutral-900">Screening & interview prep</h4>
         </div>
 
         {!screening ? (
@@ -105,7 +105,7 @@ export function AICandidateScreening({
               </>
             ) : (
               <>
-                <Icon icon={SparklesIcon} size={14} />
+                <Icon icon={UserCheck01Icon} size={14} />
                 Analyze Candidate Fit
               </>
             )}
@@ -124,7 +124,7 @@ export function AICandidateScreening({
               <span
                 className={cn(
                   "text-[15px] font-bold tabular-nums",
-                  screening.score >= 80 ? "text-emerald-600" : screening.score >= 60 ? "text-amber-600" : "text-neutral-600"
+                  screening.score >= 80 ? "text-brand" : screening.score >= 60 ? "text-neutral-700" : "text-neutral-600"
                 )}
               >
                 {screening.score}%
@@ -136,7 +136,7 @@ export function AICandidateScreening({
 
             <div className="flex items-center gap-1.5 rounded-xl bg-brand/10 px-3 py-1.5 text-[12px] font-medium text-brand">
               <Icon icon={ThumbsUpIcon} size={14} />
-              AI Recommendation: {screening.recommendation}
+              Suggested next step: {screening.recommendation}
             </div>
           </div>
 
@@ -145,30 +145,30 @@ export function AICandidateScreening({
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl bg-emerald-50/70 p-3 ring-1 ring-emerald-100">
-              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-emerald-900">
-                <Icon icon={CheckmarkCircle02Icon} size={14} className="text-emerald-600" />
+            <div className="rounded-xl bg-brand/[0.08] p-3 ring-1 ring-brand/20">
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-brand">
+                <Icon icon={CheckmarkCircle02Icon} size={14} className="text-brand" />
                 Key Strengths
               </p>
-              <ul className="mt-2 space-y-1 text-[12.5px] text-emerald-800">
+              <ul className="mt-2 space-y-1 text-[12.5px] text-brand">
                 {screening.strengths.map((str, i) => (
                   <li key={i} className="flex items-start gap-1.5">
-                    <span className="text-emerald-500">•</span>
+                    <span className="text-brand">•</span>
                     <span>{str}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-xl bg-amber-50/70 p-3 ring-1 ring-amber-100">
-              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-amber-900">
-                <Icon icon={AlertCircleIcon} size={14} className="text-amber-600" />
+            <div className="rounded-xl bg-neutral-100 p-3 ring-1 ring-neutral-200">
+              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-neutral-700">
+                <Icon icon={AlertCircleIcon} size={14} className="text-neutral-700" />
                 Areas to Probe
               </p>
-              <ul className="mt-2 space-y-1 text-[12.5px] text-amber-800">
+              <ul className="mt-2 space-y-1 text-[12.5px] text-neutral-700">
                 {screening.gaps.map((gap, i) => (
                   <li key={i} className="flex items-start gap-1.5">
-                    <span className="text-amber-500">•</span>
+                    <span className="text-neutral-700">•</span>
                     <span>{gap}</span>
                   </li>
                 ))}

@@ -29,7 +29,7 @@ export function StageActions({ applicationId, jobId, status }: { applicationId: 
             }
             className={cn(
               "h-8 rounded-full px-3 text-[12.5px] font-medium transition-colors",
-              move.tone === "positive" && "bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
+              move.tone === "positive" && "bg-brand/[0.08] text-brand hover:bg-brand/[0.08]",
               move.tone === "negative" && "text-neutral-500 hover:bg-red-50 hover:text-red-700",
               move.tone === "default" && "bg-neutral-100 text-neutral-800 hover:bg-neutral-200/70",
             )}

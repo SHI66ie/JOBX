@@ -35,7 +35,7 @@ export function applyJob(
     id: job.id,
     title: job.title,
     company: job.company?.name ?? "",
-    meta: [jobTypeLabel(jobTypeOf(job)), job.location?.trim() || "Remote", job.salary_range].filter(Boolean).join(" · "),
+    meta: [jobTypeLabel(jobTypeOf(job)), job.location?.trim(), job.salary_range].filter(Boolean).join(" · "),
   };
 }
 
@@ -67,13 +67,11 @@ export function isNew(iso: string) {
   return Date.now() - new Date(iso).getTime() < 3 * 86_400_000;
 }
 
+// Brand kit: one navy, used at different strengths (no secondary accent colours).
 const MONOGRAM_TONES = [
-  "bg-sky-50 text-sky-700",
-  "bg-violet-50 text-violet-700",
-  "bg-emerald-50 text-emerald-700",
-  "bg-amber-50 text-amber-700",
-  "bg-rose-50 text-rose-700",
-  "bg-indigo-50 text-indigo-700",
+  "bg-brand/[0.06] text-brand",
+  "bg-brand/[0.10] text-brand",
+  "bg-brand/[0.14] text-brand",
 ];
 
 /** Stable soft colour + initials for a company without a logo. */
@@ -119,7 +117,7 @@ export function jobStatusMeta(status: string | null | undefined) {
   switch (status) {
     case "published":
     case "active":
-      return { value: "open" as const, label: "Open", className: "bg-emerald-50 text-emerald-700" };
+      return { value: "open" as const, label: "Open", className: "bg-brand/[0.08] text-brand" };
     case "draft":
       return { value: "draft" as const, label: "Draft", className: "bg-neutral-100 text-neutral-600" };
     default:

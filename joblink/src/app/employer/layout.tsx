@@ -59,14 +59,14 @@ export default async function EmployerLayout({ children }: { children: React.Rea
             {hasCandidate ? (
               <Link
                 href="/dashboard"
-                className="hidden rounded-full px-3 py-1.5 text-[13px] font-medium text-neutral-700 ring-1 ring-inset ring-neutral-200 transition-colors hover:bg-neutral-50 hover:text-neutral-900 lg:block"
+                className="hidden rounded-lg px-3 py-1.5 text-[13px] font-medium text-neutral-700 ring-1 ring-inset ring-neutral-200 transition-colors hover:bg-neutral-50 hover:text-neutral-900 lg:block"
               >
                 Job seeker mode
               </Link>
             ) : null}
             <Link
               href="/employer/jobs/create"
-              className="hidden h-9 items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-medium text-brand-fg transition-colors hover:bg-brand-hover sm:inline-flex"
+              className="hidden h-9 items-center gap-1.5 rounded-lg bg-brand px-4 text-[13px] font-medium text-brand-fg transition-colors hover:bg-brand-hover sm:inline-flex"
             >
               <Icon icon={Add01Icon} size={16} strokeWidth={2} />
               Post a job

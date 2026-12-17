@@ -4,7 +4,7 @@ import { useState } from "react";
 import {
   ShieldCheckIcon,
   CheckIcon,
-  SparklesIcon,
+  BalanceScaleIcon,
   AlertCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
@@ -51,18 +51,18 @@ export function AIInclusivityAudit({
   }
 
   function scoreColor(score: number) {
-    if (score >= 90) return "text-emerald-700 bg-emerald-100/70 border-emerald-200";
-    if (score >= 80) return "text-blue-700 bg-blue-100/70 border-blue-200";
-    if (score >= 70) return "text-amber-700 bg-amber-100/70 border-amber-200";
-    return "text-rose-700 bg-rose-100/70 border-rose-200";
+    if (score >= 90) return "text-brand bg-brand/[0.08] border-brand/20";
+    if (score >= 80) return "text-neutral-700 bg-neutral-100 border-neutral-200";
+    if (score >= 70) return "text-neutral-700 bg-neutral-100 border-neutral-200";
+    return "text-neutral-700 bg-neutral-100 border-neutral-200";
   }
 
   function severityBadge(severity: "high" | "medium" | "low") {
     if (severity === "high") {
-      return "bg-rose-50 text-rose-700 border-rose-200";
+      return "bg-neutral-100 text-neutral-700 border-neutral-200";
     }
     if (severity === "medium") {
-      return "bg-amber-50 text-amber-700 border-amber-200";
+      return "bg-neutral-100 text-neutral-700 border-neutral-200";
     }
     return "bg-neutral-100 text-neutral-600 border-neutral-200";
   }
@@ -71,7 +71,7 @@ export function AIInclusivityAudit({
     return (
       <div className="flex items-center justify-between rounded-xl border border-neutral-200/70 bg-neutral-50/60 p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
             <Icon icon={ShieldCheckIcon} size={18} />
           </div>
           <div>
@@ -96,7 +96,7 @@ export function AIInclusivityAudit({
             </>
           ) : (
             <>
-              <Icon icon={SparklesIcon} size={13} className="text-indigo-600" />
+              <Icon icon={BalanceScaleIcon} size={13} className="text-brand" />
               <span>Run Audit</span>
             </>
           )}
@@ -109,7 +109,7 @@ export function AIInclusivityAudit({
     <div className="overflow-hidden rounded-xl border border-neutral-200/80 bg-surface text-neutral-900 shadow-sm">
       <div className="flex items-center justify-between border-b border-neutral-200/80 bg-neutral-100/50 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-600">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-brand/10 text-brand">
             <Icon icon={ShieldCheckIcon} size={16} />
           </div>
           <h4 className="text-[14px] font-semibold text-neutral-900">
@@ -163,14 +163,14 @@ export function AIInclusivityAudit({
               {/* Positives */}
               {data.positives.length > 0 && (
                 <div>
-                  <h5 className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-800">
+                  <h5 className="flex items-center gap-1.5 text-[13px] font-semibold text-brand">
                     <Icon icon={CheckIcon} size={15} />
                     Inclusive Strengths
                   </h5>
                   <ul className="mt-2 space-y-1.5">
                     {data.positives.map((p, i) => (
                       <li key={i} className="flex items-start gap-2 text-[13px] text-neutral-700">
-                        <span className="text-emerald-600">✓</span>
+                        <span className="text-brand">✓</span>
                         <span>{p}</span>
                       </li>
                     ))}
@@ -181,7 +181,7 @@ export function AIInclusivityAudit({
               {/* Issues / Recommendations */}
               <div>
                 <h5 className="flex items-center gap-1.5 text-[13px] font-semibold text-neutral-900">
-                  <Icon icon={AlertCircleIcon} size={15} className="text-amber-600" />
+                  <Icon icon={AlertCircleIcon} size={15} className="text-neutral-700" />
                   Areas to Optimize ({data.issues.length})
                 </h5>
                 <div className="mt-2.5 space-y-2.5">
@@ -206,8 +206,8 @@ export function AIInclusivityAudit({
                         <span className="font-semibold text-neutral-700">Flagged: </span>
                         &ldquo;{iss.text}&rdquo;
                       </div>
-                      <div className="mt-1 text-[12.5px] text-emerald-700 bg-emerald-50/60 p-2 rounded border border-emerald-100">
-                        <span className="font-semibold text-emerald-900">Suggestion: </span>
+                      <div className="mt-1 text-[12.5px] text-brand bg-brand/[0.08] p-2 rounded border border-brand/20">
+                        <span className="font-semibold text-brand">Suggestion: </span>
                         {iss.suggestion}
                       </div>
                     </div>
@@ -222,7 +222,7 @@ export function AIInclusivityAudit({
               type="button"
               onClick={handleAudit}
               disabled={loading}
-              className="text-[12px] text-neutral-500 hover:text-indigo-600 transition"
+              className="text-[12px] text-neutral-500 hover:text-brand transition"
             >
               {loading ? "Scanning..." : "↻ Re-run audit"}
             </button>

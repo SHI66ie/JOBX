@@ -174,10 +174,7 @@ function StepRail({
 function SidebarGlow() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
-      <div className="absolute -left-40 -top-32 h-[520px] w-[520px] rounded-full bg-sky-200/45 blur-[110px]" />
-      <div className="absolute -left-24 top-[38%] h-[420px] w-[380px] rounded-full bg-amber-100/60 blur-[110px]" />
-      <div className="absolute -bottom-40 -left-32 h-[520px] w-[460px] rounded-full bg-rose-200/40 blur-[120px]" />
-      <div className="absolute inset-y-0 left-[260px] right-0 hidden bg-gradient-to-r from-transparent to-[#fafafa] to-[18%] lg:block" />
+      <div className="absolute inset-0 bg-neutral-50" />
     </div>
   );
 }

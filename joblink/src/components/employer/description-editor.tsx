@@ -326,7 +326,7 @@ function CharCount({ count, nearLimit }: { count: number; nearLimit: boolean }) 
   return (
     <span
       key={over ? "over" : nearLimit ? "near" : "ok"}
-      className={cn("shrink-0 tabular-nums", (nearLimit || over) && "auth-swap", over ? "font-medium text-red-700" : nearLimit ? "text-amber-700" : "text-neutral-400")}
+      className={cn("shrink-0 tabular-nums", (nearLimit || over) && "auth-swap", over ? "font-medium text-red-700" : nearLimit ? "font-medium text-neutral-900" : "text-neutral-400")}
     >
       {count.toLocaleString()} / {LIMIT.toLocaleString()}
     </span>

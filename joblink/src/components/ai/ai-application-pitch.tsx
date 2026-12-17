@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { SparklesIcon, Cancel01Icon, Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Edit02Icon, Cancel01Icon, Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { actionTailorPitch } from "@/app/actions/ai";
 import type { TailoredPitchResult } from "@/lib/ai";
@@ -87,7 +87,7 @@ export function AIApplicationPitch({
         onClick={handleGenerate}
         className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brand/25 bg-brand/[0.05] px-3.5 text-[12.5px] font-medium text-brand transition-colors hover:bg-brand/[0.12]"
       >
-        <Icon icon={SparklesIcon} size={15} />
+        <Icon icon={Edit02Icon} size={15} />
         Generate AI Pitch
       </button>
 
@@ -97,7 +97,7 @@ export function AIApplicationPitch({
             <div className="flex items-start justify-between gap-4 border-b border-neutral-200/80 pb-3">
               <div className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                  <Icon icon={SparklesIcon} size={18} />
+                  <Icon icon={Edit02Icon} size={18} />
                 </div>
                 <div>
                   <h3 className="text-[16px] font-semibold text-neutral-900">AI Tailored Pitch</h3>

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import {
-  SparklesIcon,
+  Briefcase01Icon,
   CheckmarkCircle02Icon,
   AlertCircleIcon,
   LightbulbIcon,
@@ -62,17 +62,17 @@ export function AIJobFitAdvisor({
   const scoreColor = !analysis
     ? "text-brand"
     : analysis.score >= 85
-      ? "text-emerald-600 bg-emerald-50 border-emerald-200"
+      ? "text-brand bg-brand/[0.08] border-brand/20"
       : analysis.score >= 70
-        ? "text-blue-600 bg-blue-50 border-blue-200"
-        : "text-amber-600 bg-amber-50 border-amber-200";
+        ? "text-neutral-700 bg-neutral-100 border-neutral-200"
+        : "text-neutral-700 bg-neutral-100 border-neutral-200";
 
   return (
     <div className="rounded-2xl border border-brand/20 bg-gradient-to-br from-brand/[0.04] via-transparent to-transparent p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand/10 text-brand">
-            <Icon icon={SparklesIcon} size={18} />
+            <Icon icon={Briefcase01Icon} size={18} />
           </div>
           <div>
             <h3 className="text-[14.5px] font-semibold text-neutral-900">Job Fit & Readiness Advisor</h3>
@@ -88,7 +88,7 @@ export function AIJobFitAdvisor({
             onClick={handleAnalyze}
             className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-1.5 text-[12.5px] font-medium text-brand-fg transition-colors hover:bg-brand-hover shadow-2xs"
           >
-            <Icon icon={SparklesIcon} size={14} />
+            <Icon icon={Briefcase01Icon} size={14} />
             Analyze My Fit
           </button>
         ) : null}
@@ -124,14 +124,14 @@ export function AIJobFitAdvisor({
           <div className="grid gap-3 sm:grid-cols-2">
             {/* Matched Strengths */}
             <div className="rounded-xl border border-neutral-200/80 bg-surface p-4 shadow-2xs">
-              <div className="flex items-center gap-2 text-emerald-700">
+              <div className="flex items-center gap-2 text-brand">
                 <Icon icon={CheckmarkCircle02Icon} size={17} />
                 <h4 className="text-[13px] font-semibold">Your Matching Strengths</h4>
               </div>
               <ul className="mt-2.5 space-y-1.5 text-[12.5px] text-neutral-600">
                 {analysis.matchedStrengths.map((str, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                     <span>{str}</span>
                   </li>
                 ))}
@@ -140,14 +140,14 @@ export function AIJobFitAdvisor({
 
             {/* Identified Gaps */}
             <div className="rounded-xl border border-neutral-200/80 bg-surface p-4 shadow-2xs">
-              <div className="flex items-center gap-2 text-amber-700">
+              <div className="flex items-center gap-2 text-neutral-700">
                 <Icon icon={AlertCircleIcon} size={17} />
                 <h4 className="text-[13px] font-semibold">Areas to Address</h4>
               </div>
               <ul className="mt-2.5 space-y-1.5 text-[12.5px] text-neutral-600">
                 {analysis.missingGaps.map((gap, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-400" />
                     <span>{gap}</span>
                   </li>
                 ))}

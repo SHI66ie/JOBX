@@ -48,7 +48,7 @@ export function DashboardNavMobile({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             className={cn(
-              "shrink-0 rounded-full px-3 py-1.5 text-[13px] transition-colors",
+              "shrink-0 rounded-md px-3 py-1.5 text-[13px] transition-colors",
               active ? "bg-neutral-100 font-medium text-neutral-900" : "text-neutral-500 hover:text-neutral-900",
             )}
           >

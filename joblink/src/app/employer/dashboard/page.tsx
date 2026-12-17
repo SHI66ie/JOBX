@@ -35,7 +35,7 @@ export default async function EmployerOverview() {
       <PageHeader
         eyebrow={company.name}
         title={firstName ? `Welcome back, ${firstName}` : "Welcome back"}
-        description="Here's how your hiring is going."
+        description="Here’s how your hiring is going."
         action={<PrimaryLink href="/employer/jobs/create">Post a job</PrimaryLink>}
       />
 
@@ -44,7 +44,7 @@ export default async function EmployerOverview() {
         {stats.map((stat) => (
           <Link key={stat.label} href={stat.href} className="group rounded-lg pr-4">
             <dt className="text-[13px] text-neutral-500 group-hover:text-neutral-700">{stat.label}</dt>
-            <dd className="mt-1 text-[28px] font-semibold tabular-nums tracking-[-0.03em] text-neutral-900">{stat.value}</dd>
+            <dd className="mt-1 font-heading text-[28px] font-semibold tabular-nums text-neutral-900">{stat.value}</dd>
           </Link>
         ))}
       </dl>
@@ -66,7 +66,7 @@ export default async function EmployerOverview() {
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section aria-labelledby="jobs-heading" className="min-w-0">
           <div className="flex items-center justify-between">
-            <h2 id="jobs-heading" className="text-[17px] font-semibold tracking-[-0.015em] text-neutral-900">
+            <h2 id="jobs-heading" className="font-heading text-[17px] font-semibold text-neutral-900">
               Your jobs
             </h2>
             {jobs.length ? (
@@ -83,9 +83,9 @@ export default async function EmployerOverview() {
                 const apps = job.applications ?? [];
                 const stages = [
                   { key: "pending", color: "bg-neutral-300", count: apps.filter((a) => a.status === "pending").length },
-                  { key: "reviewed", color: "bg-sky-400", count: apps.filter((a) => a.status === "reviewed").length },
-                  { key: "interviewing", color: "bg-violet-400", count: apps.filter((a) => a.status === "interviewing").length },
-                  { key: "accepted", color: "bg-emerald-500", count: apps.filter((a) => a.status === "accepted").length },
+                  { key: "reviewed", color: "bg-brand/30", count: apps.filter((a) => a.status === "reviewed").length },
+                  { key: "interviewing", color: "bg-brand/60", count: apps.filter((a) => a.status === "interviewing").length },
+                  { key: "accepted", color: "bg-brand", count: apps.filter((a) => a.status === "accepted").length },
                 ];
                 return (
                   <li key={job.id}>
@@ -101,7 +101,7 @@ export default async function EmployerOverview() {
                           <Pill className={status.className}>{status.label}</Pill>
                         </div>
                         <p className="mt-1 text-[13px] text-neutral-500">
-                          {[jobTypeLabel(job.type), "Remote", `Posted ${postedAgo(job.created_at).toLowerCase()}`].filter(Boolean).join("  ·  ")}
+                          {[jobTypeLabel(job.type), job.location?.trim(), `Posted ${postedAgo(job.created_at).toLowerCase()}`].filter(Boolean).join("  ·  ")}
                         </p>
                       </div>
                       <div>
@@ -127,7 +127,7 @@ export default async function EmployerOverview() {
               <EmptyState
                 art={<EmptyJobsArt variant="empty" />}
                 title="No jobs posted yet"
-                body="Post your first remote role and start meeting candidates."
+                body="Post your first role and start meeting candidates."
                 action={<PrimaryLink href="/employer/jobs/create">Post a job</PrimaryLink>}
               />
             </div>
@@ -136,7 +136,7 @@ export default async function EmployerOverview() {
 
         <section aria-labelledby="latest-heading" className="min-w-0">
           <div className="flex items-center justify-between">
-            <h2 id="latest-heading" className="text-[17px] font-semibold tracking-[-0.015em] text-neutral-900">
+            <h2 id="latest-heading" className="font-heading text-[17px] font-semibold text-neutral-900">
               Latest applicants
             </h2>
             {recent.length ? (
@@ -168,9 +168,9 @@ export default async function EmployerOverview() {
               })}
             </ul>
           ) : (
-            <div className="mt-4 flex flex-col items-center rounded-2xl bg-neutral-50/70 px-6 py-10 text-center">
+            <div className="mt-4 flex flex-col items-center rounded-xl bg-neutral-50/70 px-6 py-10 text-center">
               <EmptyApplicationsArt />
-              <p className="mt-5 text-[15px] font-semibold text-neutral-900">No applicants yet</p>
+              <p className="mt-5 font-heading text-[15px] font-semibold text-neutral-900">No applicants yet</p>
               <p className="mt-1 max-w-[260px] text-[13px] leading-5 text-neutral-500">New applications will show up here as they come in.</p>
             </div>
           )}

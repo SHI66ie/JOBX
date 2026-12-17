@@ -8,7 +8,6 @@ import {
   EyeIcon,
   Edit02Icon,
   Tick02Icon,
-  DocumentCodeIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { actionSaveAICV, actionLoadSavedCV } from "@/app/actions/ai";
@@ -209,8 +208,8 @@ export function CVEditorModal({
           )}
 
           {success && (
-            <div className="mb-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-[13px] text-emerald-800">
-              <Icon icon={Tick02Icon} size={17} className="text-emerald-600" />
+            <div className="mb-4 flex items-center gap-2 rounded-xl border border-brand/20 bg-brand/[0.08] p-3.5 text-[13px] text-brand">
+              <Icon icon={Tick02Icon} size={17} className="text-brand" />
               <span>Your CV and profile have been successfully updated!</span>
             </div>
           )}

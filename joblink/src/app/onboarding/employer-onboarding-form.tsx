@@ -40,11 +40,11 @@ const STEPS = [
 ] as const;
 
 const ACCOUNT_META: Record<AccountType, { icon: IconSvgElement; color: string; description: string }> = {
-  "business-owner": { icon: Store01Icon, color: "text-orange-500", description: "You run the business and hire for it." },
-  "hiring-manager": { icon: UserSettings01Icon, color: "text-sky-500", description: "You hire for a team inside a company." },
-  recruiter: { icon: UserSearch01Icon, color: "text-emerald-500", description: "You source and screen candidates." },
-  agency: { icon: Agreement02Icon, color: "text-rose-500", description: "You hire on behalf of clients." },
-  solo: { icon: Rocket01Icon, color: "text-violet-500", description: "Freelance or hiring for a side project." },
+  "business-owner": { icon: Store01Icon, color: "text-neutral-700", description: "You run the business and hire for it." },
+  "hiring-manager": { icon: UserSettings01Icon, color: "text-brand", description: "You hire for a team inside a company." },
+  recruiter: { icon: UserSearch01Icon, color: "text-brand", description: "You source and screen candidates." },
+  agency: { icon: Agreement02Icon, color: "text-neutral-700", description: "You hire on behalf of clients." },
+  solo: { icon: Rocket01Icon, color: "text-brand", description: "Freelance or hiring for a side project." },
 };
 
 const TEAM_META: Record<TeamSize, { icon: React.ReactNode; description: string }> = {

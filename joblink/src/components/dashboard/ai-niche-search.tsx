@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { SparklesIcon, Search01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { Search01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { actionMatchJobsToNiche, actionParseNicheSearch } from "@/app/actions/ai";
 import type { JobNicheMatch, NicheMatchJobInput, NicheSearchAnalysis } from "@/lib/ai";
@@ -84,7 +84,7 @@ export function AINicheSearch({
     setMatchError(null);
     setAnalysis(null);
     if (!candidateTitle.trim() && !candidateBio.trim() && candidateSkills.length === 0) {
-      const msg = "Add a title, bio, or skills in Settings so AI can match jobs to your CV.";
+      const msg = "Add a title, bio, or skills in Settings so we can match jobs to your CV.";
       setMatchError(msg);
       setStatusMessage(msg);
       return;
@@ -135,18 +135,18 @@ export function AINicheSearch({
   const busy = isSearching || isMatchingCv;
 
   return (
-    <div className="rounded-2xl border border-brand/20 bg-brand/[0.04] p-4 sm:p-5">
+    <div className="rounded-xl border border-neutral-200 bg-neutral-50/60 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/10 text-brand">
-            <Icon icon={SparklesIcon} size={16} />
+            <Icon icon={Search01Icon} size={16} />
           </div>
           <span className="text-[13.5px] font-semibold text-neutral-900">
-            AI Niche Job Matcher
+            Find the right fit
           </span>
         </div>
         <span className="text-[12px] text-neutral-500">
-          Describe what you want in plain language or match to your CV
+          Tell us what you’re looking for in your own words, or match jobs to your CV
         </span>
       </div>
 
@@ -209,7 +209,7 @@ export function AINicheSearch({
       ) : null}
 
       {matchError ? (
-        <p role="alert" className="mt-3 text-[12.5px] text-amber-700">
+        <p role="alert" className="mt-3 text-[12.5px] text-neutral-700">
           {matchError}
         </p>
       ) : null}
@@ -217,7 +217,7 @@ export function AINicheSearch({
       {cvMatches && cvMatches.length > 0 ? (
         <div className="mt-4 space-y-2.5">
           <div className="flex items-center justify-between">
-            <p className="text-[12.5px] font-semibold text-neutral-900">Top AI CV Matches</p>
+            <p className="text-[12.5px] font-semibold text-neutral-900">Best matches for your CV</p>
             <button
               type="button"
               onClick={() => setCvMatches(null)}
@@ -247,7 +247,7 @@ export function AINicheSearch({
                   </div>
                   <p className="mt-1.5 text-[12px] text-neutral-600">{match.headline}</p>
                   {match.matchingHighlights?.[0] ? (
-                    <p className="mt-1 text-[11.5px] text-emerald-700">✓ {match.matchingHighlights[0]}</p>
+                    <p className="mt-1 text-[11.5px] text-brand">✓ {match.matchingHighlights[0]}</p>
                   ) : null}
                 </Link>
               );

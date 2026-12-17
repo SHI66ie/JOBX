@@ -24,7 +24,7 @@ function Stars({ value, size = 13 }: { value: number; size?: number }) {
           icon={StarIcon}
           size={size}
           strokeWidth={1.5}
-          className={cn(star <= Math.round(value) ? "fill-amber-400 text-amber-400" : "text-neutral-300")}
+          className={cn(star <= Math.round(value) ? "fill-brand text-neutral-700" : "text-neutral-300")}
         />
       ))}
     </span>

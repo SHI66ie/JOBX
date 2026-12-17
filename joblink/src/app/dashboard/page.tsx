@@ -4,7 +4,6 @@ import { createClient } from "@/utils/supabase/server";
 import { JobRow } from "@/components/dashboard/job-card";
 import { JobFilters } from "@/components/dashboard/job-filters";
 import { JobSearch } from "@/components/dashboard/job-search";
-import { PromoCarousel } from "@/components/dashboard/promo-carousel";
 import { EmptyJobsArt } from "@/components/dashboard/empty-jobs-art";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { AINicheSearch } from "@/components/dashboard/ai-niche-search";
@@ -146,13 +145,10 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:px-8 lg:py-10">
       <section aria-labelledby="feed-heading" className="min-w-0">
-        <div className="mb-8">
-          <PromoCarousel strength={strength} />
-        </div>
-
-        <h1 id="feed-heading" className="text-[26px] font-semibold tracking-[-0.03em] text-neutral-900">
-          {firstName ? `Jobs for you, ${firstName}` : "Jobs for you"}
+        <h1 id="feed-heading" className="font-heading text-[26px] font-semibold text-neutral-900">
+          {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
         </h1>
+        <p className="mt-1 text-[15px] text-neutral-600">Here are the latest roles that suit you.</p>
 
         <div className="mt-5">
           <JobSearch q={q} hidden={hidden} />
@@ -160,9 +156,8 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
 
         <details className="group mt-3">
           <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-brand hover:underline">
-            <span>Not sure what to search?</span>
-            <span className="text-neutral-400 group-open:hidden">Try AI search</span>
-            <span className="hidden text-neutral-400 group-open:inline">Hide AI search</span>
+            <span className="group-open:hidden">Not sure what to look for? Tell us what you’re after</span>
+            <span className="hidden group-open:inline">Hide</span>
           </summary>
           <div className="mt-3">
             <AINicheSearch
@@ -182,7 +177,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
           <nav aria-label="Job feed" className="-mb-px flex gap-6">
             {skills.length ? (
               <FeedTab href={tabHref("best")} active={tab === "best"}>
-                Best matches
+                Best for you
               </FeedTab>
             ) : null}
             <FeedTab href={tabHref("recent")} active={tab === "recent"}>
@@ -197,7 +192,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
 
         {tab === "best" ? (
           <p className="mt-4 text-[13px] text-neutral-500">
-            Ranked by how well each job matches the skills on your profile.
+            Sorted by how closely each job fits the skills on your profile.
           </p>
         ) : null}
 
@@ -211,18 +206,18 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
           </div>
         ) : (
           <div className="mt-6 space-y-6">
-            <div className="flex flex-col items-center rounded-2xl bg-neutral-50/70 px-6 pb-14 pt-12 text-center">
+            <div className="flex flex-col items-center rounded-xl bg-neutral-50/70 px-6 pb-14 pt-12 text-center">
               <EmptyJobsArt variant={isFiltered ? "search" : "empty"} />
               <p className="mt-6 text-[17px] font-semibold tracking-[-0.015em] text-neutral-900">
-                {isFiltered ? "No jobs match your search" : "No open jobs yet"}
+                {isFiltered ? "Nothing matches that search yet" : "No open jobs right now"}
               </p>
               <p className="mt-1.5 max-w-sm text-[14px] leading-6 text-neutral-500">
-                {isFiltered ? "Try a broader keyword or fewer filters." : "New roles are posted often. Check back soon."}
+                {isFiltered ? "Try fewer words, or clear a filter." : "New roles are added regularly, so check back soon."}
               </p>
               {isFiltered ? (
                 <Link
                   href="/dashboard"
-                  className="mt-5 rounded-full bg-surface px-4 py-2 text-[13px] font-medium text-neutral-800 ring-1 ring-inset ring-neutral-200 hover:bg-neutral-50"
+                  className="mt-5 rounded-lg bg-surface px-4 py-2 text-[13px] font-medium text-neutral-800 ring-1 ring-inset ring-neutral-200 hover:bg-neutral-50"
                 >
                   Clear search
                 </Link>
@@ -231,7 +226,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
 
             {fallbackFeed.length ? (
               <div>
-                <h2 className="text-[15px] font-semibold text-neutral-900">Recent open jobs</h2>
+                <h2 className="font-heading text-[15px] font-semibold text-neutral-900">Recently posted</h2>
                 <div className="mt-2 divide-y divide-neutral-200/80">
                   {fallbackFeed.map(({ job, matched }) => (
                     <div key={job.id}>
@@ -246,7 +241,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
       </section>
 
       <aside className="space-y-6 lg:pt-1">
-        <div className="rounded-2xl p-5 ring-1 ring-neutral-200/80">
+        <div className="rounded-xl p-5 ring-1 ring-neutral-200/80">
           <div className="flex items-center gap-3">
             <UserAvatar seed={user.email || fullName} imageUrl={avatarUrl} size={48} />
             <div className="min-w-0">
@@ -258,44 +253,65 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
           {skills.length ? (
             <div className="mt-4 flex flex-wrap gap-1.5">
               {skills.slice(0, 8).map((skill) => (
-                <span key={skill} className="rounded-full bg-neutral-100 px-2.5 py-1 text-[12px] font-medium text-neutral-700">
+                <span key={skill} className="rounded-md bg-neutral-100 px-2.5 py-1 text-[12px] font-medium text-neutral-700">
                   {skill}
                 </span>
               ))}
               {skills.length > 8 ? (
-                <span className="px-1 py-1 text-[12px] text-neutral-400">+{skills.length - 8} more</span>
+                <span className="px-1 py-1 text-[12px] text-neutral-500">+{skills.length - 8} more</span>
               ) : null}
             </div>
           ) : (
             <p className="mt-4 text-[13px] leading-5 text-neutral-500">Add skills to your profile to get matched with the right jobs.</p>
           )}
 
-          <div className="mt-5 grid grid-cols-2 gap-2 border-t border-neutral-100 pt-4 text-center">
-            <Link href="/dashboard/applications" className="rounded-xl px-2 py-2 transition-colors hover:bg-neutral-50">
+          <div className="mt-5 border-t border-neutral-100 pt-4">
+            <div className="flex items-center justify-between text-[13px]">
+              <span className="font-medium text-neutral-800">Your profile is {strength.percent}% complete</span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-100" role="progressbar" aria-valuenow={strength.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completeness">
+              <div className="h-full rounded-full bg-brand" style={{ width: `${strength.percent}%` }} />
+            </div>
+            <p className="mt-2 text-[13px] leading-5 text-neutral-600">
+              {strength.missing.length ? (
+                <>
+                  Next step:{" "}
+                  <Link href="/dashboard/settings" className="font-medium text-brand hover:underline">
+                    {strength.missing[0]}
+                  </Link>
+                </>
+              ) : (
+                "All set. Employers can find you easily."
+              )}
+            </p>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-neutral-100 pt-4 text-center">
+            <Link href="/dashboard/applications" className="rounded-lg px-2 py-2 transition-colors hover:bg-neutral-50">
               <span className="block text-[18px] font-semibold tabular-nums text-neutral-900">{appliedJobIds.size}</span>
               <span className="text-[12px] text-neutral-500">Applications</span>
             </Link>
-            <Link href="/dashboard/settings" className="flex flex-col items-center justify-center rounded-xl px-2 py-2 text-[13px] font-medium text-brand transition-colors hover:bg-neutral-50">
+            <Link href="/dashboard/settings" className="flex flex-col items-center justify-center rounded-lg px-2 py-2 text-[13px] font-medium text-brand transition-colors hover:bg-neutral-50">
               Edit profile
             </Link>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-brand/20 bg-brand/[0.04] p-4 text-center">
-          <p className="text-[13px] font-semibold text-neutral-900">AI CV Arranger</p>
-          <p className="mt-1 text-[12px] text-neutral-600">
-            Structure your CV into STAR achievements and lock in your niche.
+        <div className="rounded-xl p-5 ring-1 ring-neutral-200/80">
+          <p className="font-heading text-[14px] font-semibold text-neutral-900">Need a hand with your CV?</p>
+          <p className="mt-1 text-[13px] leading-5 text-neutral-600">
+            We can help you organise it around your best achievements.
           </p>
-          <div className="mt-3 flex justify-center">
+          <div className="mt-3 flex">
             <AICVArranger
               initialProfile={profile}
               label="Tidy up my CV"
-              triggerClassName="inline-flex w-full justify-center items-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-[12.5px] font-medium text-brand-fg hover:bg-brand-hover shadow-xs transition-colors"
+              triggerClassName="inline-flex w-full justify-center items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-medium text-brand-fg hover:bg-brand-hover transition-colors"
             />
           </div>
         </div>
 
-        <div className="hidden rounded-2xl p-5 ring-1 ring-neutral-200/80 lg:block">
+        <div className="hidden rounded-xl p-5 ring-1 ring-neutral-200/80 lg:block">
           <JobFilters counts={counts} mode="desktop" />
         </div>
       </aside>

@@ -46,11 +46,11 @@ function LoginFormInner() {
     <AuthShell
       alternate={{ prompt: "New to JOMP?", label: "Create an account", href: "/signup" }}
       showcase={{
-        title: "Where careers find their next move.",
-        body: "Real roles from real employers, a profile that works for you, and free tools to help you land the job.",
+        title: "Your next role is waiting.",
+        body: "Browse open roles from employers and keep track of your applications in one place.",
       }}
     >
-      <AuthHeading title="Welcome back" description="Sign in to pick up where you left off." />
+      <AuthHeading title="Welcome back" description="Sign in to see your applications and the latest roles." />
 
       <div className="auth-rise mt-9 [animation-delay:80ms]">
         <GoogleButton

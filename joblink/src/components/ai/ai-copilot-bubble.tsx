@@ -7,7 +7,7 @@ import {
   AiChat02Icon,
   Cancel01Icon,
   SendIcon,
-  SparklesIcon,
+  HelpCircleIcon,
   Copy01Icon,
   CheckIcon,
   Target02Icon,
@@ -238,8 +238,8 @@ export function AICoPilotBubble({
     if (userRole === "employer") {
       return [
         `✍️ How do I write an attractive remote job posting?`,
-        `🔍 How do I screen and shortlist applicants with AI on JOMP?`,
-        `🧭 Guide me around the employer portal and applicant tracking tools.`,
+        `How do I screen and shortlist applicants with AI on JOMP?`,
+        `Guide me around the employer portal and applicant tracking tools.`,
         `💬 Draft an interview invitation message for a strong candidate.`,
       ];
     }
@@ -249,7 +249,7 @@ export function AICoPilotBubble({
       skills
         ? `📄 What ATS resume keywords should I highlight for ${skills}?`
         : `📄 How do I optimize my CV to pass modern ATS filters?`,
-      `🧭 How do I navigate JOMP and use the AI CV Arranger?`,
+      `How do I navigate JOMP and use the AI CV Arranger?`,
       `💰 What is the competitive remote salary benchmark for a ${title}?`,
       `🎤 Give me 3 challenging interview questions for a remote ${title}.`,
     ];
@@ -412,8 +412,8 @@ export function AICoPilotBubble({
           <div className="relative flex items-center justify-center pointer-events-none">
             <Icon icon={AiChat02Icon} size={26} className="text-brand-fg transition-transform group-hover:scale-110" />
             <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-surface"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-brand border-2 border-surface"></span>
             </span>
           </div>
         </button>
@@ -448,16 +448,13 @@ export function AICoPilotBubble({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5 pointer-events-none">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand/15 text-brand">
-                  <Icon icon={SparklesIcon} size={16} />
+                  <Icon icon={HelpCircleIcon} size={16} />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="text-[13.5px] font-semibold text-neutral-900 leading-tight">
-                      JOMP Concierge &amp; Co-Pilot
+                      JOMP Help
                     </h3>
-                    <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                      Live Guide
-                    </span>
                   </div>
                   <p className="text-[11px] text-neutral-500">
                     {candidateTitle ? `Tuned for ${candidateTitle} · Site Concierge` : "Friendly Site & Career Concierge"}
@@ -488,7 +485,7 @@ export function AICoPilotBubble({
             {/* Profile Context Bar */}
             <div className="mt-2.5 flex items-center justify-between border-t border-neutral-200/80 pt-2 text-[11px]">
               <div className="flex items-center gap-1.5 text-neutral-500">
-                <Icon icon={Target02Icon} size={12} className={useProfileContext ? "text-emerald-500" : "text-neutral-400"} />
+                <Icon icon={Target02Icon} size={12} className={useProfileContext ? "text-brand" : "text-neutral-400"} />
                 <span className="truncate max-w-[210px]">
                   {useProfileContext
                     ? `${candidateTitle || "Profile"} · ${candidateSkills?.length || 0} skills`
@@ -499,7 +496,7 @@ export function AICoPilotBubble({
                 type="button"
                 onClick={() => setUseProfileContext(!useProfileContext)}
                 className={`font-medium transition ${
-                  useProfileContext ? "text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300" : "text-neutral-500 hover:text-neutral-700"
+                  useProfileContext ? "text-brand hover:text-brand dark:text-brand dark:hover:text-brand" : "text-neutral-500 hover:text-neutral-700"
                 }`}
               >
                 {useProfileContext ? "Profile active ✓" : "Enable profile"}

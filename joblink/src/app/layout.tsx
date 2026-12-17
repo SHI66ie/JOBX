@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Google_Sans } from "next/font/google";
+import { Geist_Mono, Inter, Poppins } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { APP_NAME, APP_TAGLINE } from "@/lib/config";
 
-const googleSans = Google_Sans({
+// Brand kit: Poppins for headings and the wordmark, Inter for body copy.
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-poppins",
 });
 
 const geistMono = Geist_Mono({
@@ -69,7 +76,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${googleSans.variable} ${geistMono.variable}`}
+      className={`h-full antialiased ${inter.variable} ${poppins.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-sans">

@@ -5,7 +5,7 @@ import {
   AiMail01Icon,
   Copy01Icon,
   CheckIcon,
-  SparklesIcon,
+  Edit02Icon,
   Cancel01Icon,
   ThumbsUpIcon,
   ThumbsDownIcon,
@@ -79,7 +79,7 @@ export function AINoteDrafter({
         className="inline-flex h-8 items-center gap-1.5 rounded-full border border-neutral-200/80 bg-surface px-3 text-[12.5px] font-medium text-neutral-700 shadow-sm transition hover:bg-neutral-100 hover:text-neutral-900"
       >
         <Icon icon={AiMail01Icon} size={14} className="text-brand" />
-        <span>AI Draft Note</span>
+        <span>Draft a note</span>
       </button>
 
       {isOpen && (
@@ -93,7 +93,7 @@ export function AINoteDrafter({
                 </div>
                 <div>
                   <h3 className="text-[16px] font-semibold text-neutral-900">
-                    AI Note Drafter
+                    Note drafter
                   </h3>
                   <p className="text-[12.5px] text-neutral-500">
                     Candidate: <span className="font-medium text-neutral-700">{candidateName || "Candidate"}</span> · {jobTitle}
@@ -121,7 +121,7 @@ export function AINoteDrafter({
                     }}
                     className={`flex items-center gap-1.5 rounded-md px-3 py-1 transition ${
                       noteType === "offer"
-                        ? "bg-surface text-emerald-700 shadow-sm"
+                        ? "bg-surface text-brand shadow-sm"
                         : "text-neutral-600 hover:text-neutral-900"
                     }`}
                   >
@@ -136,7 +136,7 @@ export function AINoteDrafter({
                     }}
                     className={`flex items-center gap-1.5 rounded-md px-3 py-1 transition ${
                       noteType === "rejection"
-                        ? "bg-surface text-amber-700 shadow-sm"
+                        ? "bg-surface text-neutral-700 shadow-sm"
                         : "text-neutral-600 hover:text-neutral-900"
                     }`}
                   >
@@ -202,9 +202,9 @@ export function AINoteDrafter({
                   </div>
 
                   {result.tips && result.tips.length > 0 && (
-                    <div className="rounded-lg bg-blue-50/50 p-2.5 border border-blue-100">
-                      <span className="text-[11.5px] font-semibold text-blue-800">Recruiter Tip:</span>
-                      <ul className="mt-1 list-disc pl-4 text-[12px] text-blue-700 space-y-0.5">
+                    <div className="rounded-lg bg-brand/[0.06] p-2.5 border border-brand/20">
+                      <span className="text-[11.5px] font-semibold text-brand">Recruiter Tip:</span>
+                      <ul className="mt-1 list-disc pl-4 text-[12px] text-neutral-700 space-y-0.5">
                         {result.tips.map((tip, idx) => (
                           <li key={idx}>{tip}</li>
                         ))}
@@ -227,7 +227,7 @@ export function AINoteDrafter({
                 disabled={loading}
                 className="inline-flex items-center gap-1.5 text-[13px] font-medium text-brand hover:text-brand-hover disabled:opacity-50"
               >
-                <Icon icon={SparklesIcon} size={14} />
+                <Icon icon={Edit02Icon} size={14} />
                 <span>{result ? "Regenerate" : "Generate Draft"}</span>
               </button>
 

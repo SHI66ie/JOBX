@@ -191,7 +191,7 @@ const STATUS_STYLE: Record<ApplicationStatus, { text: string; fill: string }> = 
   pending: { text: "text-neutral-900", fill: "bg-brand" },
   reviewed: { text: "text-neutral-900", fill: "bg-brand" },
   interviewing: { text: "text-neutral-900", fill: "bg-brand" },
-  accepted: { text: "text-emerald-700", fill: "bg-emerald-500" },
+  accepted: { text: "text-brand", fill: "bg-brand" },
   rejected: { text: "text-neutral-500", fill: "bg-neutral-300" },
 };
 

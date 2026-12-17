@@ -2,12 +2,10 @@
 
 import { useState, useTransition } from "react";
 import {
-  SparklesIcon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
   AlertCircleIcon,
   UserGroupIcon,
-  ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { actionRankJobApplicants } from "@/app/actions/ai";
@@ -58,8 +56,8 @@ export function AIApplicantRanker({
         onClick={handleStartRanking}
         className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brand/30 bg-brand/[0.06] px-4 text-[13px] font-medium text-brand transition-colors hover:bg-brand/[0.12] disabled:opacity-50"
       >
-        <Icon icon={SparklesIcon} size={15} />
-        AI Rank & Shortlist ({applicants.length})
+        <Icon icon={UserGroupIcon} size={15} />
+        Rank applicants ({applicants.length})
       </button>
 
       {open ? (
@@ -72,7 +70,7 @@ export function AIApplicantRanker({
                   <Icon icon={UserGroupIcon} size={20} />
                 </div>
                 <div>
-                  <h3 className="text-[17px] font-semibold text-neutral-900">AI Applicant Ranking & Shortlist</h3>
+                  <h3 className="text-[17px] font-semibold text-neutral-900">Applicant ranking</h3>
                   <p className="text-[13px] text-neutral-500">
                     Semantically ranked candidates for {jobTitle} based on skill match and qualifications.
                   </p>
@@ -117,9 +115,9 @@ export function AIApplicantRanker({
 
                       const tierBadge =
                         ranked.tier === "Top Pick"
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          ? "bg-brand/[0.08] text-brand border-brand/20"
                           : ranked.tier === "Strong Potential"
-                            ? "bg-blue-50 text-blue-700 border-blue-200"
+                            ? "bg-brand/[0.06] text-brand border-brand/20"
                             : "bg-neutral-50 text-neutral-600 border-neutral-200";
 
                       return (
@@ -144,11 +142,11 @@ export function AIApplicantRanker({
 
                           <div className="mt-3 grid gap-2 sm:grid-cols-2 text-[12.5px]">
                             <div className="flex items-start gap-1.5 text-neutral-700">
-                              <Icon icon={CheckmarkCircle02Icon} size={15} className="mt-0.5 shrink-0 text-emerald-600" />
+                              <Icon icon={CheckmarkCircle02Icon} size={15} className="mt-0.5 shrink-0 text-brand" />
                               <span>{ranked.standoutReason}</span>
                             </div>
                             <div className="flex items-start gap-1.5 text-neutral-500">
-                              <Icon icon={AlertCircleIcon} size={15} className="mt-0.5 shrink-0 text-amber-600" />
+                              <Icon icon={AlertCircleIcon} size={15} className="mt-0.5 shrink-0 text-neutral-700" />
                               <span>{ranked.potentialRiskOrGap}</span>
                             </div>
                           </div>

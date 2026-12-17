@@ -158,7 +158,7 @@ export function ApplySheet({
                     id="cover-note"
                     label="Cover note"
                     meta={
-                      <span className={cn("tabular-nums", note.length > COVER_NOTE_LIMIT ? "font-medium text-red-700" : note.length > COVER_NOTE_LIMIT * 0.9 ? "text-amber-700" : "")}>
+                      <span className={cn("tabular-nums", note.length > COVER_NOTE_LIMIT ? "font-medium text-red-700" : note.length > COVER_NOTE_LIMIT * 0.9 ? "text-neutral-700" : "")}>
                         {note.length.toLocaleString()} / {COVER_NOTE_LIMIT.toLocaleString()}
                       </span>
                     }
@@ -303,9 +303,9 @@ function DetailsStep({
   return (
     <div>
       {!name ? (
-        <div role="alert" className="auth-swap mb-5 flex gap-3 rounded-xl bg-amber-50 px-4 py-3">
-          <Icon icon={Alert02Icon} size={17} className="mt-0.5 shrink-0 text-amber-700" />
-          <p className="text-[13px] leading-5 text-amber-700">
+        <div role="alert" className="auth-swap mb-5 flex gap-3 rounded-xl bg-neutral-100 px-4 py-3">
+          <Icon icon={Alert02Icon} size={17} className="mt-0.5 shrink-0 text-neutral-700" />
+          <p className="text-[13px] leading-5 text-neutral-700">
             <span className="font-medium">Add your name to apply.</span> Employers need it to consider you.{" "}
             <Link href="/dashboard/settings" className="font-medium underline underline-offset-2">
               Update your profile
@@ -512,9 +512,9 @@ function Sent({ heading, company, onDone }: { heading: RefObject<HTMLHeadingElem
   return (
     <div className="flex flex-col items-center px-2 pt-10 text-center">
       <span className="relative flex size-16 items-center justify-center">
-        <span className="absolute inset-0 rounded-full bg-emerald-50" />
-        <span className="apply-ring absolute inset-0 rounded-full ring-2 ring-emerald-400/60" />
-        <Icon icon={Tick02Icon} className="auth-pop relative size-7 text-emerald-700" strokeWidth={2.4} />
+        <span className="absolute inset-0 rounded-full bg-brand/[0.08]" />
+        <span className="apply-ring absolute inset-0 rounded-full ring-2 ring-brand/30" />
+        <Icon icon={Tick02Icon} className="auth-pop relative size-7 text-brand" strokeWidth={2.4} />
       </span>
       <h2 ref={heading} tabIndex={-1} className="auth-rise mt-6 text-[22px] font-semibold tracking-[-0.03em] text-neutral-950 focus:outline-none">
         Application sent

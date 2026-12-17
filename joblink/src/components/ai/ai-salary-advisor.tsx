@@ -5,7 +5,7 @@ import {
   MoneyBag02Icon,
   ChartBarIncreasingIcon,
   Target02Icon,
-  SparklesIcon,
+  Note01Icon,
   Copy01Icon,
   CheckIcon,
 } from "@hugeicons/core-free-icons";
@@ -78,9 +78,9 @@ export function AISalaryAdvisor({
 
   if (!expanded && !data) {
     return (
-      <div className="flex items-center justify-between rounded-xl border border-neutral-200/70 bg-gradient-to-r from-emerald-50/50 via-neutral-50/40 to-transparent p-4">
+      <div className="flex items-center justify-between rounded-xl border border-neutral-200/70 bg-gradient-to-r from-brand/[0.06] via-neutral-50/40 to-transparent p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
             <Icon icon={MoneyBag02Icon} size={18} />
           </div>
           <div>
@@ -96,7 +96,7 @@ export function AISalaryAdvisor({
           type="button"
           onClick={handleAnalyze}
           disabled={loading}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 text-[12.5px] font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-brand px-3.5 text-[12.5px] font-medium text-white transition hover:bg-brand disabled:opacity-50"
         >
           {loading ? (
             <>
@@ -105,7 +105,7 @@ export function AISalaryAdvisor({
             </>
           ) : (
             <>
-              <Icon icon={SparklesIcon} size={13} />
+              <Icon icon={Note01Icon} size={13} />
               <span>Analyze Salary</span>
             </>
           )}
@@ -115,10 +115,10 @@ export function AISalaryAdvisor({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-emerald-200/80 bg-surface text-neutral-900 shadow-sm">
-      <div className="border-b border-emerald-100 bg-emerald-50/40 px-5 py-3.5 flex items-center justify-between">
+    <div className="overflow-hidden rounded-xl border border-brand/20 bg-surface text-neutral-900 shadow-sm">
+      <div className="border-b border-brand/20 bg-brand/[0.08] px-5 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-700">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-brand/15 text-brand">
             <Icon icon={MoneyBag02Icon} size={16} />
           </div>
           <h4 className="text-[14px] font-semibold text-neutral-900">
@@ -128,7 +128,7 @@ export function AISalaryAdvisor({
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
-          className="text-[12px] font-medium text-emerald-700 hover:text-emerald-800"
+          className="text-[12px] font-medium text-brand hover:text-brand"
         >
           {expanded ? "Collapse" : "Expand"}
         </button>
@@ -150,7 +150,7 @@ export function AISalaryAdvisor({
                   <span className="text-[12.5px] font-medium text-neutral-500">
                     Estimated Annual Compensation (USD)
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100/70 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand/[0.08] px-2.5 py-0.5 text-[11px] font-medium text-brand">
                     <Icon icon={Target02Icon} size={12} />
                     {data.marketPosition}
                   </span>
@@ -163,9 +163,9 @@ export function AISalaryAdvisor({
                       {formatSalary(data.estimatedRange.low, data.estimatedRange.currency)}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-emerald-500/10 p-2.5 border border-emerald-200">
-                    <div className="text-[11px] font-semibold text-emerald-700">Market Midpoint</div>
-                    <div className="mt-0.5 text-[16px] font-extrabold text-emerald-900">
+                  <div className="rounded-lg bg-brand/10 p-2.5 border border-brand/20">
+                    <div className="text-[11px] font-semibold text-brand">Market Midpoint</div>
+                    <div className="mt-0.5 text-[16px] font-extrabold text-brand">
                       {formatSalary(data.estimatedRange.mid, data.estimatedRange.currency)}
                     </div>
                   </div>
@@ -196,13 +196,13 @@ export function AISalaryAdvisor({
               {/* Negotiation Tips */}
               <div>
                 <h5 className="flex items-center gap-1.5 text-[13px] font-semibold text-neutral-900">
-                  <Icon icon={ChartBarIncreasingIcon} size={14} className="text-emerald-600" />
+                  <Icon icon={ChartBarIncreasingIcon} size={14} className="text-brand" />
                   Tactical Negotiation Tips
                 </h5>
                 <ul className="mt-2 space-y-1.5">
                   {data.negotiationTips.map((tip, i) => (
                     <li key={i} className="flex items-start gap-2 text-[13px] text-neutral-700">
-                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700 mt-0.5">
+                      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand/[0.08] text-[10px] font-bold text-brand mt-0.5">
                         {i + 1}
                       </span>
                       <span>{tip}</span>
@@ -243,7 +243,7 @@ export function AISalaryAdvisor({
               type="button"
               onClick={handleAnalyze}
               disabled={loading}
-              className="text-[12px] text-neutral-500 hover:text-emerald-700 transition"
+              className="text-[12px] text-neutral-500 hover:text-brand transition"
             >
               {loading ? "Re-calculating..." : "↻ Refresh benchmark"}
             </button>

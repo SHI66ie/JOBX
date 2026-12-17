@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { SparklesIcon, MagicWand01Icon, Cancel01Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
+import { Edit02Icon, MagicWand01Icon, Cancel01Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { actionGenerateJob } from "@/app/actions/ai";
 import { RichDescription } from "@/components/jobs/rich-description";
@@ -87,7 +87,7 @@ export function AIJobAssistant({
         }}
         className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/[0.06] px-3.5 py-1.5 text-[13px] font-medium text-brand transition-colors hover:bg-brand/[0.12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
-        <Icon icon={SparklesIcon} size={15} className="text-brand" />
+        <Icon icon={Edit02Icon} size={15} className="text-brand" />
         Draft with AI
       </button>
 
@@ -202,7 +202,7 @@ export function AIJobAssistant({
                       </>
                     ) : (
                       <>
-                        <Icon icon={SparklesIcon} size={16} />
+                        <Icon icon={Edit02Icon} size={16} />
                         Generate Posting
                       </>
                     )}

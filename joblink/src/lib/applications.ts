@@ -28,9 +28,9 @@ export function applicationStatus(status: string | null | undefined): StatusMeta
 
 export const STATUS_TONES: Record<StatusMeta["tone"], string> = {
   neutral: "bg-neutral-100 text-neutral-700",
-  sky: "bg-sky-50 text-sky-700",
-  violet: "bg-violet-50 text-violet-700",
-  emerald: "bg-emerald-50 text-emerald-700",
+  sky: "bg-brand/[0.08] text-brand",
+  violet: "bg-brand/[0.16] text-brand",
+  emerald: "bg-brand text-brand-fg",
   muted: "bg-neutral-100 text-neutral-500",
 };
 

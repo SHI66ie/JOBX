@@ -132,7 +132,7 @@ export function ProfileForm({ initial, cvLink }: { initial: CandidateProfile; cv
 
         <SettingsRow id="field-bio" label="Bio" hint="Your experience, wins, and what you want next.">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[12.5px] text-neutral-400">Let AI polish your intro & extract skills</span>
+            <span className="text-[12.5px] text-neutral-400">We can polish your intro and pick out your skills</span>
             <AIBioEnhancer
               currentBio={draft.bio}
               currentTitle={draft.title}
@@ -170,7 +170,7 @@ export function ProfileForm({ initial, cvLink }: { initial: CandidateProfile; cv
             <div>
               <p className="text-[13px] font-semibold text-neutral-900">Need help arranging or typing your CV?</p>
               <p className="text-[12px] text-neutral-500">
-                Let AI arrange your CV into executive benchmark format, or type and format your own CV with Word tools.
+                We can organise your CV for you, or type and format your own with the editing tools.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -272,7 +272,7 @@ export function ProfileForm({ initial, cvLink }: { initial: CandidateProfile; cv
         <div className="flex w-full max-w-md items-center gap-3 rounded-2xl bg-neutral-900 py-2 pl-4 pr-2 text-neutral-50 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.45)]">
           {justSaved && !dirty ? (
             <p className="flex flex-1 items-center gap-2 py-1.5 text-[13px]">
-              <Icon icon={Tick02Icon} size={16} className="text-emerald-400" strokeWidth={2.2} />
+              <Icon icon={Tick02Icon} size={16} className="text-white" strokeWidth={2.2} />
               Profile saved
             </p>
           ) : (

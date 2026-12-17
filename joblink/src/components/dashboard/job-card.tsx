@@ -3,13 +3,13 @@
 import { richTextExcerpt } from "@/lib/rich-text";
 import Link from "next/link";
 import { useState } from "react";
-import { SparklesIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { ApplySheet, type Applicant } from "@/components/dashboard/apply-sheet";
 import { applyJob, isNew, jobTypeLabel, jobTypeOf, postedAgo, type ApplyJob, type JobListing } from "@/lib/jobs";
 import { cn } from "@/lib/utils";
 
-/** One job in the feed: Upwork-style full-width row. */
+/** One job in the feed: a full-width row, scannable at a glance. */
 export function JobRow({
   job,
   applicant,
@@ -24,34 +24,37 @@ export function JobRow({
   const [expanded, setExpanded] = useState(false);
   const type = jobTypeLabel(jobTypeOf(job));
   const description = richTextExcerpt(job.description ?? "");
-  const isLong = description.length > 280;
+  const isLong = description.length > 220;
+  const company = job.company?.name?.trim();
+  const where = [job.location?.trim(), type].filter(Boolean).join(" · ");
+  const salary = job.salary_range?.trim();
+  const shownSkills = matchedSkills.slice(0, 4);
+  const extraSkills = matchedSkills.length - shownSkills.length;
 
   return (
-    <article className="group relative px-1 py-6 transition-colors sm:px-5 sm:hover:bg-neutral-50/80">
-      <p className="flex items-center gap-2 text-[12.5px] text-neutral-500">
-        Posted {postedAgo(job.created_at).toLowerCase()}
-        {isNew(job.created_at) ? (
-          <span className="rounded-full bg-brand/[0.07] px-2 py-0.5 text-[11px] font-medium text-brand">New</span>
-        ) : null}
-      </p>
-
-      <div className="mt-1.5 flex items-start justify-between gap-4">
-        <h3 className="text-[18px] font-semibold leading-snug tracking-[-0.015em] text-neutral-900">
-          <Link href={`/dashboard/jobs/${job.id}`} className="hover:text-brand hover:underline hover:decoration-brand/30 hover:underline-offset-4">
-            {job.title}
-          </Link>
-        </h3>
+    <article className="group relative px-1 py-5 transition-colors sm:px-5 sm:hover:bg-neutral-50/80">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h3 className="font-heading text-[17px] font-semibold leading-snug text-neutral-900">
+            <Link href={`/dashboard/jobs/${job.id}`} className="hover:text-brand hover:underline hover:decoration-brand/30 hover:underline-offset-4">
+              {job.title}
+            </Link>
+          </h3>
+          {company || where ? (
+            <p className="mt-1 text-[14px] text-neutral-500">
+              {company ? <span className="font-medium text-neutral-800">{company}</span> : null}
+              {company && where ? "  ·  " : null}
+              {where}
+            </p>
+          ) : null}
+        </div>
         <ApplyButton job={applyJob(job)} applicant={applicant} hasApplied={hasApplied} />
       </div>
 
-      <p className="mt-1.5 text-[13px] text-neutral-500">
-        {[job.company?.name || "Company", type, job.location?.trim() || "Remote", job.salary_range || "Pay not listed"]
-          .filter(Boolean)
-          .join("  ·  ")}
-      </p>
+      {salary ? <p className="mt-2 text-[14px] font-semibold tabular-nums text-neutral-900">{salary}</p> : null}
 
       {description ? (
-        <p className={cn("mt-3 whitespace-pre-line text-[14px] leading-6 text-neutral-700", !expanded && "line-clamp-3")}>
+        <p className={cn("mt-2 whitespace-pre-line text-[14px] leading-6 text-neutral-700", !expanded && "line-clamp-2")}>
           {description}
         </p>
       ) : null}
@@ -61,26 +64,25 @@ export function JobRow({
           onClick={() => setExpanded((value) => !value)}
           className="mt-1 text-[13px] font-medium text-brand hover:underline"
         >
-          {expanded ? "Show less" : "More"}
+          {expanded ? "Show less" : "Read more"}
         </button>
       ) : null}
 
-      {matchedSkills.length ? (
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full border border-brand/25 bg-brand/[0.08] px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-            <Icon icon={SparklesIcon} size={12} className="text-brand" />
-            Niche Match ({matchedSkills.length})
-          </span>
-          {matchedSkills.map((skill) => (
-            <span key={skill} className="rounded-full bg-neutral-100 px-2.5 py-1 text-[12px] font-medium text-neutral-700">
-              {skill}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-neutral-500">
+        {matchedSkills.length ? (
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 font-medium text-brand">
+              <Icon icon={Tick02Icon} size={14} strokeWidth={2.2} />
+              Matches {matchedSkills.length} of your {matchedSkills.length === 1 ? "skill" : "skills"}
             </span>
-          ))}
-          <span className="ml-1 text-[12px] text-neutral-400">
-            matched on your profile
+            <span className="text-neutral-600">{shownSkills.join(", ")}{extraSkills > 0 ? ` +${extraSkills}` : ""}</span>
           </span>
-        </div>
-      ) : null}
+        ) : null}
+        <span className="inline-flex items-center gap-2">
+          Posted {postedAgo(job.created_at).toLowerCase()}
+          {isNew(job.created_at) ? <span className="font-medium text-brand">· New</span> : null}
+        </span>
+      </div>
     </article>
   );
 }
@@ -106,7 +108,7 @@ export function ApplyButton({
   return (
     <>
       {applied ? (
-        <span className="auth-pop inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-neutral-100 px-3.5 text-[13px] font-medium text-neutral-700">
+        <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-[13px] font-medium text-neutral-700">
           <Icon icon={Tick02Icon} size={15} strokeWidth={2.2} className="text-neutral-500" />
           Applied
         </span>
@@ -114,7 +116,7 @@ export function ApplyButton({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex h-9 shrink-0 items-center rounded-full bg-brand px-4 text-[13px] font-medium text-brand-fg transition-[background-color,transform] hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 active:scale-95"
+          className="inline-flex h-9 shrink-0 items-center rounded-lg bg-brand px-4 text-[13px] font-medium text-brand-fg transition-[background-color,transform] hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 active:scale-[0.98]"
         >
           Apply now
         </button>

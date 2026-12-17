@@ -49,18 +49,18 @@ function SignupForm() {
       showcase={
         isEmployer
           ? {
-              title: "Hire the right people, faster.",
-              body: "Post roles, review applicants in one place, and connect with qualified candidates across the JOMP network.",
+              title: "Find the right person for the role.",
+              body: "Post a role, review the people who apply, and keep your hiring organised in one place.",
             }
           : {
               title: "Your next role starts here.",
-              body: "Browse employer-posted jobs, apply in a few clicks, and build connections that move your career forward.",
+              body: "Browse open roles, apply in a few minutes, and track every application.",
             }
       }
     >
       <AuthHeading
         title={isEmployer ? "Create an employer account" : "Create your account"}
-        description={isEmployer ? "Start posting roles in minutes." : "Free forever for job seekers."}
+        description={isEmployer ? "Start posting roles in minutes." : "Free for job seekers."}
       />
 
       <nav
@@ -154,7 +154,7 @@ function SignupForm() {
             className={cn(
               "flex items-start gap-3 rounded-xl border p-3.5 transition-colors duration-150",
               acceptedTerms
-                ? "border-emerald-300 bg-emerald-50/50 text-neutral-900"
+                ? "border-brand/20 bg-brand/[0.08] text-neutral-900"
                 : "border-neutral-200/90 bg-neutral-50/60 text-neutral-600 hover:bg-neutral-50"
             )}
           >
@@ -190,7 +190,7 @@ function SignupForm() {
             </label>
           </div>
           {!acceptedTerms && (
-            <p className="text-[11px] text-amber-700 pl-1">
+            <p className="text-[11px] text-neutral-700 pl-1">
               * Reading and checking the terms &amp; conditions is required to create an account.
             </p>
           )}

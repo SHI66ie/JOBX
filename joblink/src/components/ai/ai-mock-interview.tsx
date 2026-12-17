@@ -2,12 +2,10 @@
 
 import { useState, useTransition } from "react";
 import {
-  SparklesIcon,
+  HelpCircleIcon,
   Cancel01Icon,
   Mic01Icon,
-  CheckmarkCircle02Icon,
   LightbulbIcon,
-  ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
 import { actionGenerateInterviewQuestions, actionEvaluateInterviewAnswer } from "@/app/actions/ai";
@@ -192,7 +190,7 @@ export function AIMockInterview({
                           </>
                         ) : (
                           <>
-                            <Icon icon={SparklesIcon} size={14} />
+                            <Icon icon={HelpCircleIcon} size={14} />
                             Critique My Answer
                           </>
                         )}
@@ -207,7 +205,7 @@ export function AIMockInterview({
                     <div className="space-y-4 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
                       <div className="flex items-center justify-between border-b border-neutral-200/80 pb-3">
                         <div className="flex items-center gap-2">
-                          <span className="rounded-lg bg-emerald-100 px-2.5 py-1 text-[13px] font-bold text-emerald-800">
+                          <span className="rounded-lg bg-brand/[0.08] px-2.5 py-1 text-[13px] font-bold text-brand">
                             Score: {critique.score}/10 · {critique.rating}
                           </span>
                         </div>
@@ -220,11 +218,11 @@ export function AIMockInterview({
 
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div className="rounded-lg border border-neutral-200/80 bg-surface p-3">
-                          <h5 className="text-[12px] font-semibold text-emerald-700">Strengths</h5>
+                          <h5 className="text-[12px] font-semibold text-brand">Strengths</h5>
                           <ul className="mt-1.5 space-y-1 text-[12px] text-neutral-600">
                             {critique.strengths.map((s, idx) => (
                               <li key={idx} className="flex items-start gap-1.5">
-                                <span className="text-emerald-500 font-bold">•</span>
+                                <span className="text-brand font-bold">•</span>
                                 <span>{s}</span>
                               </li>
                             ))}
@@ -232,11 +230,11 @@ export function AIMockInterview({
                         </div>
 
                         <div className="rounded-lg border border-neutral-200/80 bg-surface p-3">
-                          <h5 className="text-[12px] font-semibold text-amber-700">Areas to Improve</h5>
+                          <h5 className="text-[12px] font-semibold text-neutral-700">Areas to Improve</h5>
                           <ul className="mt-1.5 space-y-1 text-[12px] text-neutral-600">
                             {critique.improvements.map((imp, idx) => (
                               <li key={idx} className="flex items-start gap-1.5">
-                                <span className="text-amber-500 font-bold">•</span>
+                                <span className="text-neutral-700 font-bold">•</span>
                                 <span>{imp}</span>
                               </li>
                             ))}

@@ -67,8 +67,8 @@ function SinglePills({
 }
 
 const VERIFICATION_LABELS: Record<string, { label: string; className: string; hint: string }> = {
-  verified: { label: "Verified", className: "bg-emerald-50 text-emerald-700", hint: "Your identity is verified. Higher limits and escrow are available." },
-  pending: { label: "Pending review", className: "bg-amber-50 text-amber-700", hint: "We're reviewing your details. This usually takes 1–2 working days." },
+  verified: { label: "Verified", className: "bg-brand/[0.08] text-brand", hint: "Your identity is verified. Higher limits and escrow are available." },
+  pending: { label: "Pending review", className: "bg-neutral-100 text-neutral-700", hint: "We're reviewing your details. This usually takes 1–2 working days." },
   unverified: { label: "Not verified", className: "bg-neutral-100 text-neutral-600", hint: "Only needed for higher spend limits or escrow." },
 };
 
@@ -225,7 +225,7 @@ export function HiringProfileForm({ initial }: { initial: HiringProfile }) {
         <div className="flex w-full max-w-md items-center gap-3 rounded-2xl bg-neutral-900 py-2 pl-4 pr-2 text-neutral-50 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.45)]">
           {justSaved && !dirty ? (
             <p className="flex flex-1 items-center gap-2 py-1.5 text-[13px]">
-              <Icon icon={Tick02Icon} size={16} className="text-emerald-400" strokeWidth={2.2} />
+              <Icon icon={Tick02Icon} size={16} className="text-white" strokeWidth={2.2} />
               Settings saved
             </p>
           ) : (
