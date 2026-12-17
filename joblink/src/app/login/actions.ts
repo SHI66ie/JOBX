@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/server'
 import { headers } from 'next/headers'
 import { getUserRoles, hasCompletedOnboarding, isGoogleUser, onboardingPath } from '@/utils/auth'
 import { logActivity } from '@/lib/admin-events'
+import { isSignupEnabled } from '@/lib/app-settings'
 
 function signupUrl(role: string, message?: string) {
   const params = new URLSearchParams()
@@ -81,6 +82,12 @@ export async function signup(formData: FormData) {
   const last_name = String(formData.get('last_name') || '').trim()
   const role = (formData.get('role') as string) === 'employer' ? 'employer' : 'candidate'
   const acceptTerms = formData.get('accept_terms')
+
+  if (!(await isSignupEnabled())) {
+    return redirect(
+      signupUrl(role, 'New signups are paused. Existing users can still sign in.')
+    )
+  }
 
   if (!acceptTerms) {
     return redirect(

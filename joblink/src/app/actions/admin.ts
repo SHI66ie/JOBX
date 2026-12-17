@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { logActivity } from "@/lib/admin-events";
+import { isMissingTableError } from "@/lib/admin-format";
 
 // ---------------------------------------------------------------------------
 // Auth guard — only admins may call these actions
@@ -299,6 +300,79 @@ export async function actionChangePassword(
     return { ok: true, message: "Your password has been updated." };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Could not change the password.";
+    if (message === "Unauthenticated" || message === "Forbidden") {
+      return { ok: false, message: "Admin access required. Sign in again." };
+    }
+    return { ok: false, message };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Signup switch
+// ---------------------------------------------------------------------------
+export async function actionSetSignupsEnabled(
+  _prev: { ok: boolean; message: string } | null,
+  formData: FormData
+) {
+  try {
+    const raw = String(formData.get("enabled") ?? "");
+    if (raw !== "true" && raw !== "false") {
+      return { ok: false, message: "Invalid signup setting." };
+    }
+    const enabled = raw === "true";
+
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return {
+        ok: false,
+        message: "SUPABASE_SERVICE_ROLE_KEY is not set on the server. Add it and try again.",
+      };
+    }
+
+    const { user, adminClient } = await requireAdmin();
+
+    const { error } = await adminClient.from("app_settings").upsert(
+      {
+        key: "signups_enabled",
+        value: enabled,
+        updated_at: new Date().toISOString(),
+        updated_by: user.id,
+      },
+      { onConflict: "key" }
+    );
+
+    if (error) {
+      if (isMissingTableError(error)) {
+        return {
+          ok: false,
+          message:
+            "The app_settings table is not ready. Run supabase/migrations/20261218_signup_control.sql in the Supabase SQL Editor.",
+        };
+      }
+      return { ok: false, message: error.message || "Could not save the signup setting." };
+    }
+
+    await logActivity({
+      userId: user.id,
+      userEmail: user.email,
+      userRole: "admin",
+      eventType: "admin_action",
+      description: enabled ? "Resumed new signups" : "Paused new signups",
+      metadata: { action: "set_signups_enabled", enabled },
+    });
+
+    revalidatePath("/admin/settings");
+    revalidatePath("/signup");
+    revalidatePath("/admin/activity");
+    revalidatePath("/admin");
+
+    return {
+      ok: true,
+      message: enabled
+        ? "New signups are open again."
+        : "New signups are paused. Existing users can still sign in.",
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Could not save the signup setting.";
     if (message === "Unauthenticated" || message === "Forbidden") {
       return { ok: false, message: "Admin access required. Sign in again." };
     }

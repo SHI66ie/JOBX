@@ -1,7 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
-import { actionChangePassword, actionCreateUser } from "@/app/actions/admin";
+import {
+  actionChangePassword,
+  actionCreateUser,
+  actionSetSignupsEnabled,
+} from "@/app/actions/admin";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -127,6 +131,60 @@ export function AddUserForm() {
         <p className="text-xs text-muted-foreground">The user can sign in right away with this password.</p>
       </div>
     </form>
+  );
+}
+
+export function SignupsToggleForm({ enabled }: { enabled: boolean }) {
+  const [state, formAction, isPending] = useActionState<FormState, FormData>(
+    actionSetSignupsEnabled,
+    null,
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
+            enabled
+              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+              : "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300",
+          )}
+        >
+          <span
+            className={cn(
+              "h-1.5 w-1.5 rounded-full",
+              enabled ? "bg-emerald-500" : "bg-amber-500",
+            )}
+          />
+          {enabled ? "Open" : "Paused"}
+        </span>
+        <p className="text-sm text-muted-foreground">
+          {enabled
+            ? "New people can create accounts on the signup page and with Google."
+            : "New signups are blocked. Existing users can still sign in."}
+        </p>
+      </div>
+
+      <form action={formAction} className="space-y-4">
+        <input type="hidden" name="enabled" value={enabled ? "false" : "true"} />
+        <FormNotice state={state} />
+        <button
+          type="submit"
+          disabled={isPending}
+          className={cn(
+            buttonVariants({ variant: enabled ? "destructive" : "default" }),
+            "disabled:opacity-60",
+          )}
+        >
+          {isPending
+            ? "Saving…"
+            : enabled
+              ? "Pause new signups"
+              : "Resume new signups"}
+        </button>
+      </form>
+    </div>
   );
 }
 

@@ -1,6 +1,8 @@
 import { createClient } from '@/utils/supabase/server'
 import { NextResponse } from 'next/server'
 import { getUserRoles, hasCompletedOnboarding, isGoogleUser, onboardingPath } from '@/utils/auth'
+import { getSignupSetting } from '@/lib/app-settings'
+import { createAdminClient } from '@/utils/supabase/admin'
 
 /** Send failures to the login page with a readable reason instead of failing silently. */
 function loginWithError(origin: string, message: string) {
@@ -41,6 +43,28 @@ export async function GET(request: Request) {
       const {
         data: { user },
       } = await supabase.auth.getUser()
+
+      if (user && !(await getSignupSetting()).enabled) {
+        const admin = await createAdminClient()
+        const { data: profile, error: profileError } = await admin
+          .from('users')
+          .select('id')
+          .eq('id', user.id)
+          .maybeSingle()
+        if (profileError) {
+          console.warn('Could not check existing profile:', profileError.message)
+        } else if (!profile) {
+          const { error: deleteError } = await admin.auth.admin.deleteUser(user.id)
+          if (deleteError) {
+            console.warn('Could not remove blocked signup:', deleteError.message)
+          }
+          await supabase.auth.signOut()
+          return loginWithError(
+            requestUrl.origin,
+            'New signups are paused. Existing users can still sign in.'
+          )
+        }
+      }
 
       if (user && isGoogleUser(user) && intent === 'employer' && !hasCompletedOnboarding(user, 'employer')) {
         const fullName = String(user.user_metadata?.full_name || user.user_metadata?.name || '').trim()

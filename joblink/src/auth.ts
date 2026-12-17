@@ -50,6 +50,28 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         { auth: { autoRefreshToken: false, persistSession: false } }
       )
 
+      // When new signups are paused, only existing accounts may use Google.
+      const { data: signupSetting } = await supabase
+        .from("app_settings")
+        .select("value")
+        .eq("key", "signups_enabled")
+        .maybeSingle()
+
+      if (signupSetting?.value === false) {
+        const email = user.email?.trim().toLowerCase()
+        if (!email) return false
+
+        const { data: existingProfile, error: profileError } = await supabase
+          .from("users")
+          .select("id")
+          .eq("email", email)
+          .maybeSingle()
+
+        if (profileError || !existingProfile) {
+          return false
+        }
+      }
+
       // Sign the user into Supabase using the Google ID token
       const { data, error } = await supabase.auth.signInWithIdToken({
         provider: "google",

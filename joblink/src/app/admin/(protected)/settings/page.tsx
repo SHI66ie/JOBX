@@ -9,7 +9,8 @@ import {
   AdminSetupNotice,
 } from "@/components/admin/admin-ui";
 import { formatDateTime, isMissingTableError } from "@/lib/admin-format";
-import { AddUserForm, ChangePasswordForm } from "./settings-forms";
+import { getSignupSetting } from "@/lib/app-settings";
+import { AddUserForm, ChangePasswordForm, SignupsToggleForm } from "./settings-forms";
 
 export const dynamic = "force-dynamic";
 
@@ -51,13 +52,27 @@ export default async function AdminSettingsPage() {
   const logMissing = isMissingTableError(logError);
   const logFailed = Boolean(logError) && !logMissing;
   const logs = (logData ?? []) as AdminLogRow[];
+  const signupSetting = await getSignupSetting();
 
   return (
     <div className="space-y-8">
       <AdminPageHeader
         title="Settings"
-        description="Create user accounts, change your password, and review admin activity."
+        description="Create user accounts, change your password, control signups, and review admin activity."
       />
+
+      <AdminPanel
+        title="New signups"
+        description="Pause or resume new account signups. Existing users can still sign in."
+      >
+        {signupSetting.ready ? (
+          <SignupsToggleForm enabled={signupSetting.enabled} />
+        ) : (
+          <AdminSetupNotice title="Signup setting is not ready">
+            Run <code className="font-mono">supabase/migrations/20261218_signup_control.sql</code> in the Supabase SQL Editor to control new signups.
+          </AdminSetupNotice>
+        )}
+      </AdminPanel>
 
       <div className="grid gap-6 xl:grid-cols-2">
         <AdminPanel

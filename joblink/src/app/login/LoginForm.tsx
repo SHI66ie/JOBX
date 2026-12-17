@@ -18,6 +18,13 @@ import {
 function LoginFormInner() {
   const searchParams = useSearchParams();
   const message = searchParams.get("message");
+  const authError = searchParams.get("error");
+  const authErrorMessage =
+    authError === "AccessDenied"
+      ? "New signups are paused. Existing users can still sign in."
+      : authError
+        ? "Google sign-in failed. Please try again."
+        : null;
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleError, setGoogleError] = useState<string | null>(null);
 
@@ -83,7 +90,7 @@ function LoginFormInner() {
           }
         />
 
-        <FormMessage message={googleError || message} />
+        <FormMessage message={googleError || message || authErrorMessage} />
 
         <div className="pt-2">
           <SubmitButton label="Sign in" pendingLabel="Signing in…" />
