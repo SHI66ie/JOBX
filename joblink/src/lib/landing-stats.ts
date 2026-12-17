@@ -1,11 +1,18 @@
 import { createAdminClient } from "@/utils/supabase/admin";
 
+export type LandingHistoryPoint = {
+  label: string;
+  applicants: number;
+  hires: number;
+};
+
 export type LandingStats = {
   candidates: number;
   employers: number;
   openJobs: number;
   applications: number;
   hires: number;
+  history: LandingHistoryPoint[];
 };
 
 /**
@@ -20,7 +27,12 @@ export async function getLandingStats(): Promise<LandingStats | null> {
 
   try {
     const admin = await createAdminClient();
-    const [candidatesRes, employersRes, jobsRes, applicationsRes, hiresRes] = await Promise.all([
+    const now = new Date();
+    const monthStarts = Array.from({ length: 6 }, (_, i) => {
+      return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (5 - i), 1));
+    });
+
+    const baseQuery = Promise.all([
       admin.from("users").select("id", { count: "exact", head: true }).eq("role", "candidate"),
       admin.from("users").select("id", { count: "exact", head: true }).eq("role", "employer"),
       admin.from("jobs").select("id", { count: "exact", head: true }).in("status", ["published", "active"]),
@@ -28,8 +40,44 @@ export async function getLandingStats(): Promise<LandingStats | null> {
       admin.from("applications").select("id", { count: "exact", head: true }).eq("status", "accepted"),
     ]);
 
-    const results = [candidatesRes, employersRes, jobsRes, applicationsRes, hiresRes];
-    if (results.some((res) => res.error || res.count === null)) return null;
+    const historyQuery = Promise.all(
+      monthStarts.map(async (start) => {
+        const nextMonth = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
+        const cutoff = nextMonth.toISOString();
+        const [applicantsRes, hiresRes] = await Promise.all([
+          admin
+            .from("users")
+            .select("id", { count: "exact", head: true })
+            .eq("role", "candidate")
+            .lt("created_at", cutoff),
+          admin
+            .from("applications")
+            .select("id", { count: "exact", head: true })
+            .eq("status", "accepted")
+            .lt("created_at", cutoff),
+        ]);
+        return {
+          label: new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" }).format(start),
+          applicantsRes,
+          hiresRes,
+        };
+      }),
+    );
+
+    const [baseResults, historyResults] = await Promise.all([baseQuery, historyQuery]);
+    const [candidatesRes, employersRes, jobsRes, applicationsRes, hiresRes] = baseResults;
+
+    const allResults = [
+      ...baseResults,
+      ...historyResults.flatMap((item) => [item.applicantsRes, item.hiresRes]),
+    ];
+    if (allResults.some((res) => res.error || res.count === null)) return null;
+
+    const history: LandingHistoryPoint[] = historyResults.map((item) => ({
+      label: item.label,
+      applicants: item.applicantsRes.count ?? 0,
+      hires: item.hiresRes.count ?? 0,
+    }));
 
     return {
       candidates: candidatesRes.count ?? 0,
@@ -37,6 +85,7 @@ export async function getLandingStats(): Promise<LandingStats | null> {
       openJobs: jobsRes.count ?? 0,
       applications: applicationsRes.count ?? 0,
       hires: hiresRes.count ?? 0,
+      history,
     };
   } catch {
     return null;

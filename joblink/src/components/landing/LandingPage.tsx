@@ -10,6 +10,27 @@ import type { LandingStats } from "@/lib/landing-stats";
 
 const numberFormat = new Intl.NumberFormat("en-US");
 
+function niceChartMax(value: number): number {
+  if (value <= 4) return 4;
+  const rawStep = value / 4;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const normalized = rawStep / magnitude;
+  const step = (normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10) * magnitude;
+  return step * 4;
+}
+
+function formatAxisNumber(value: number): string {
+  if (value >= 1_000_000) {
+    const n = value / 1_000_000;
+    return `${Number.isInteger(n) ? n : n.toFixed(1)}m`;
+  }
+  if (value >= 1_000) {
+    const n = value / 1_000;
+    return `${Number.isInteger(n) ? n : n.toFixed(1)}k`;
+  }
+  return String(value);
+}
+
 export default function LandingPage({ stats }: { stats: LandingStats | null }) {
   useEffect(() => {
     const els = Array.from(document.querySelectorAll(".jomp-landing .reveal"));
@@ -45,6 +66,34 @@ export default function LandingPage({ stats }: { stats: LandingStats | null }) {
       window.clearTimeout(fallback);
     };
   }, []);
+
+  const peopleTotal = stats ? stats.candidates + stats.employers : 0;
+  const applicantPct = peopleTotal > 0 ? Math.round(((stats?.candidates ?? 0) / peopleTotal) * 100) : 0;
+  const employerPct = peopleTotal > 0 ? 100 - applicantPct : 0;
+
+  const history = stats?.history ?? [];
+  const chartMax = niceChartMax(
+    Math.max(0, ...history.map((point) => point.applicants), ...history.map((point) => point.hires)),
+  );
+  const chartLeft = 52;
+  const chartRight = 620;
+  const chartTop = 20;
+  const chartBottom = 250;
+  const chartSpan = chartRight - chartLeft;
+  const chartHeight = chartBottom - chartTop;
+  const pointX = (index: number) =>
+    history.length <= 1 ? chartLeft : chartLeft + (index * chartSpan) / (history.length - 1);
+  const pointY = (value: number) => chartBottom - (value / chartMax) * chartHeight;
+  const applicantPoints = history.map((point, index) => [pointX(index), pointY(point.applicants)] as const);
+  const hirePoints = history.map((point, index) => [pointX(index), pointY(point.hires)] as const);
+  const linePath = (points: readonly (readonly [number, number])[]) =>
+    points.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  const areaPath = (points: readonly (readonly [number, number])[]) =>
+    points.length === 0
+      ? ""
+      : `${linePath(points)} L${points[points.length - 1][0].toFixed(1)},${chartBottom} L${points[0][0].toFixed(1)},${chartBottom} Z`;
+  const chartTicks = [0, 1, 2, 3, 4].map((index) => (chartMax / 4) * index);
+  const lastMonthLabel = history[history.length - 1]?.label ?? "now";
 
   return (
     <div className="jomp-landing min-h-screen bg-white text-[#111111]">
@@ -155,24 +204,102 @@ export default function LandingPage({ stats }: { stats: LandingStats | null }) {
           <div className="mx-auto max-w-[1120px] px-7">
             <div className="reveal max-w-[620px]">
               <span className="inline-flex rounded-md bg-[#01224F]/10 px-3 py-1 text-[12.5px] font-semibold uppercase tracking-wider text-[#01224F]">Platform stats</span>
-              <h2 className="mt-5 text-[clamp(28px,4vw,42px)] font-bold leading-tight text-[#01224F]" style={{ fontFamily: "var(--font-heading)" }}>Live numbers from {APP_NAME}.</h2>
-              <p className="mt-5 text-[16.5px] leading-relaxed text-[#111111]/70">These totals come directly from the platform database. They update as people join, post roles and apply.</p>
+              <h2 className="mt-5 text-[clamp(28px,4vw,42px)] font-bold leading-tight text-[#01224F]" style={{ fontFamily: "var(--font-heading)" }}>{APP_NAME} by the numbers</h2>
+              <p className="mt-5 text-[16.5px] leading-relaxed text-[#111111]/70">A live look at who is on the platform, how the mix is split, and how many applicants go on to get hired.</p>
             </div>
-            <div className="reveal mt-10 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-5">
-              {[
-                ["Job seekers", stats.candidates],
-                ["Employers", stats.employers],
-                ["Open roles", stats.openJobs],
-                ["Applications sent", stats.applications],
-                ["Hires made", stats.hires],
-              ].map(([label, value]) => (
-                <div key={label} className="rounded-xl border border-[#01224F]/10 bg-[#f5f6fa] p-5 sm:p-6">
-                  <div className="text-[clamp(28px,3vw,38px)] font-bold leading-none tracking-[-0.02em] text-[#01224F] tabular-nums" style={{ fontFamily: "var(--font-heading)" }}>
-                    {numberFormat.format(Number(value))}
+            <div className="mt-10 grid grid-cols-1 items-stretch gap-7 lg:grid-cols-[0.85fr_1.15fr]">
+              <div className="reveal rounded-xl bg-[#01224F] p-9 text-white">
+                <span className="text-[13px] font-semibold uppercase tracking-[0.22em] text-white/70">Platform mix</span>
+                <h3 className="mt-2.5 text-[20px] font-semibold text-white" style={{ fontFamily: "var(--font-heading)" }}>Applicants vs Employers</h3>
+                <div className="my-8 flex justify-center">
+                  <div
+                    className="flex h-[190px] w-[190px] shrink-0 items-center justify-center rounded-full"
+                    style={{ background: `conic-gradient(#ffffff 0% ${applicantPct}%, rgba(255,255,255,0.28) ${applicantPct}% 100%)` }}
+                  >
+                    <div className="flex h-[120px] w-[120px] flex-col items-center justify-center rounded-full bg-[#01224F]">
+                      <strong className="text-[26px] font-bold text-white">{applicantPct}%</strong>
+                      <span className="mt-1 text-xs text-white/65">Applicants</span>
+                    </div>
                   </div>
-                  <div className="mt-2.5 text-[13.5px] font-medium text-[#111111]/70">{String(label)}</div>
                 </div>
-              ))}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2.5 text-[14px] text-white/80">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white" />
+                    <span>Applicants</span>
+                    <span className="ml-auto font-bold text-white">
+                      {applicantPct}% <span className="font-normal text-white/70">({numberFormat.format(stats.candidates)})</span>
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5 text-[14px] text-white/80">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-white/60" />
+                    <span>Employers</span>
+                    <span className="ml-auto font-bold text-white">
+                      {employerPct}% <span className="font-normal text-white/70">({numberFormat.format(stats.employers)})</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="reveal rounded-xl bg-[#01224F] p-9 text-white">
+                <span className="text-[13px] font-semibold uppercase tracking-[0.22em] text-white/70">Growth index</span>
+                <h3 className="mt-2.5 text-[20px] font-semibold text-white" style={{ fontFamily: "var(--font-heading)" }}>Applicants & Hires</h3>
+                <svg
+                  className="mt-7 block h-auto w-full"
+                  viewBox="0 0 640 280"
+                  preserveAspectRatio="xMidYMid meet"
+                  role="img"
+                  aria-label={`Monthly applicants and hires for the last 6 months. ${numberFormat.format(stats.candidates)} applicants and ${numberFormat.format(stats.hires)} hires in total.`}
+                >
+                  <g stroke="rgba(255,255,255,0.1)" strokeWidth="1">
+                    {chartTicks.map((_, index) => {
+                      const y = chartBottom - (index / 4) * chartHeight;
+                      return <line key={index} x1={chartLeft} y1={y} x2={chartRight} y2={y} />;
+                    })}
+                  </g>
+                  <g fill="rgba(255,255,255,0.65)" fontSize="11" fontFamily="var(--font-sans), sans-serif" textAnchor="end">
+                    {chartTicks.map((tick, index) => (
+                      <text key={index} x={chartLeft - 10} y={chartBottom - (index / 4) * chartHeight + 4}>
+                        {formatAxisNumber(Math.round(tick))}
+                      </text>
+                    ))}
+                  </g>
+                  <g fill="rgba(255,255,255,0.65)" fontSize="11" fontFamily="var(--font-sans), sans-serif" textAnchor="middle">
+                    {history.map((point, index) => (
+                      <text key={point.label} x={pointX(index)} y="270">
+                        {point.label}
+                      </text>
+                    ))}
+                  </g>
+                  <defs>
+                    <linearGradient id="applicantFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+                      <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                    </linearGradient>
+                    <linearGradient id="hireFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#ffffff" stopOpacity="0.2" />
+                      <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <path d={areaPath(applicantPoints)} fill="url(#applicantFill)" />
+                  <path d={linePath(applicantPoints)} fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d={areaPath(hirePoints)} fill="url(#hireFill)" />
+                  <path d={linePath(hirePoints)} fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <g fill="#ffffff">
+                    {applicantPoints.map(([x, y], index) => (
+                      <circle key={index} cx={x} cy={y} r="4" />
+                    ))}
+                  </g>
+                  <g fill="rgba(255,255,255,0.6)">
+                    {hirePoints.map(([x, y], index) => (
+                      <circle key={index} cx={x} cy={y} r="4" />
+                    ))}
+                  </g>
+                </svg>
+                <div className="mt-5 flex flex-wrap gap-6">
+                  <div className="flex items-center gap-2.5 text-[14px] text-white/80"><span className="h-2.5 w-2.5 rounded-full bg-white" />Applicants</div>
+                  <div className="flex items-center gap-2.5 text-[14px] text-white/80"><span className="h-2.5 w-2.5 rounded-full bg-white/60" />Hires</div>
+                </div>
+                <p className="mt-5 border-t border-white/10 pt-4 text-[13.5px] leading-relaxed text-white/70">By {lastMonthLabel}, <strong className="text-white">{numberFormat.format(stats.applications)}</strong> applications had been sent across {numberFormat.format(stats.openJobs)} open roles on {APP_NAME}.</p>
+              </div>
             </div>
           </div>
         </section>
