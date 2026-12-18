@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/utils/supabase/admin";
 
 export type LandingHistoryPoint = {
@@ -20,7 +21,7 @@ export type LandingStats = {
  * Returns null when the service role key is missing or a query fails,
  * so the page never shows stale or made-up numbers.
  */
-export async function getLandingStats(): Promise<LandingStats | null> {
+async function loadLandingStats(): Promise<LandingStats | null> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return null;
   }
@@ -91,3 +92,11 @@ export async function getLandingStats(): Promise<LandingStats | null> {
     return null;
   }
 }
+
+/**
+ * Caches the live totals for 60 seconds so homepage visits reuse the same
+ * database reads. The visualisers update within one minute of a change.
+ */
+export const getLandingStats = unstable_cache(loadLandingStats, ["landing-stats"], {
+  revalidate: 60,
+});
