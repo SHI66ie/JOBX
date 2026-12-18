@@ -121,7 +121,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
       return <Icon icon={CheckmarkCircle02Icon} size={18} className="text-brand" />;
     }
     if (lower.includes("reject") || lower.includes("decline")) {
-      return <Icon icon={Cancel01Icon} size={18} className="text-neutral-400" />;
+      return <Icon icon={Cancel01Icon} size={18} className="text-neutral-500" />;
     }
     if (lower.includes("interview")) {
       return <Icon icon={Note01Icon} size={18} className="text-brand" />;
@@ -180,7 +180,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
           {/* List */}
           <div className="max-h-[380px] divide-y divide-neutral-100 overflow-y-auto py-1">
             {isLoading ? (
-              <div className="py-8 text-center text-[13px] text-neutral-400">
+              <div className="py-8 text-center text-[13px] text-neutral-500">
                 Loading updates...
               </div>
             ) : notifications.length > 0 ? (
@@ -202,7 +202,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
                       <p className={cn("truncate text-[13.5px]", !item.read ? "font-semibold text-neutral-900" : "font-medium text-neutral-700")}>
                         {item.title}
                       </p>
-                      <span className="shrink-0 text-[11.5px] text-neutral-400">
+                      <span className="shrink-0 text-[11.5px] text-neutral-500">
                         {postedAgo(item.created_at)}
                       </span>
                     </div>
@@ -219,7 +219,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
               ))
             ) : (
               <div className="flex flex-col items-center py-10 text-center">
-                <div className="flex size-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-400">
+                <div className="flex size-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-500">
                   <Icon icon={Notification03Icon} size={20} />
                 </div>
                 <p className="mt-3 text-[14px] font-medium text-neutral-800">No notifications</p>

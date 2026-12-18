@@ -79,7 +79,7 @@ export function AIApplicantRanker({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
+                className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700"
               >
                 <Icon icon={Cancel01Icon} size={18} />
               </button>

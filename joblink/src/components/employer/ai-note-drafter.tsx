@@ -103,7 +103,7 @@ export function AINoteDrafter({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
               >
                 <Icon icon={Cancel01Icon} size={16} />
               </button>
@@ -146,7 +146,7 @@ export function AINoteDrafter({
                 </div>
 
                 <div className="flex items-center gap-1 text-[12px]">
-                  <span className="text-neutral-400">Tone:</span>
+                  <span className="text-neutral-500">Tone:</span>
                   {(["warm", "professional", "brief"] as const).map((t) => (
                     <button
                       key={t}
@@ -171,20 +171,20 @@ export function AINoteDrafter({
             {/* Content area */}
             <div className="mt-4 flex-1 overflow-y-auto space-y-3 min-h-[180px]">
               {error && (
-                <div className="rounded-lg bg-red-50 p-3 text-[13px] text-red-600">
+                <div className="rounded-lg bg-red-50 p-3 text-[13px] text-red-700">
                   {error}
                 </div>
               )}
 
               {loading ? (
-                <div className="flex h-44 flex-col items-center justify-center gap-2 text-neutral-400">
+                <div className="flex h-44 flex-col items-center justify-center gap-2 text-neutral-500">
                   <div className="h-6 w-6 animate-spin rounded-full border-2 border-brand/20 border-t-brand" />
                   <span className="text-[13px]">Drafting thoughtful note...</span>
                 </div>
               ) : result ? (
                 <div className="space-y-3">
                   <div>
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                       Subject
                     </label>
                     <div className="mt-1 rounded-lg border border-neutral-200/80 bg-neutral-100/50 p-2.5 text-[13px] font-medium text-neutral-900">
@@ -193,7 +193,7 @@ export function AINoteDrafter({
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                    <label className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                       Body
                     </label>
                     <div className="mt-1 whitespace-pre-wrap rounded-lg border border-neutral-200/80 bg-neutral-100/50 p-3 text-[13px] leading-relaxed text-neutral-900 font-sans">
@@ -213,7 +213,7 @@ export function AINoteDrafter({
                   )}
                 </div>
               ) : (
-                <div className="flex h-36 flex-col items-center justify-center text-center text-neutral-400">
+                <div className="flex h-36 flex-col items-center justify-center text-center text-neutral-500">
                   <p className="text-[13px]">Click &ldquo;Generate Draft&rdquo; below to create the email draft.</p>
                 </div>
               )}

@@ -132,7 +132,7 @@ export function ProfileForm({ initial, cvLink }: { initial: CandidateProfile; cv
 
         <SettingsRow id="field-bio" label="Bio" hint="Your experience, wins, and what you want next.">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[12.5px] text-neutral-400">We can polish your intro and pick out your skills</span>
+            <span className="text-[12.5px] text-neutral-500">We can polish your intro and pick out your skills</span>
             <AIBioEnhancer
               currentBio={draft.bio}
               currentTitle={draft.title}
@@ -149,7 +149,7 @@ export function ProfileForm({ initial, cvLink }: { initial: CandidateProfile; cv
             />
           </div>
           <TextArea id="bio" label="Bio" hideLabel maxLength={600} value={draft.bio} onChange={(e) => update("bio", e.target.value)} placeholder="A few sentences about you." />
-          <p className="mt-1.5 text-right text-xs tabular-nums text-neutral-400">{draft.bio.length}/600</p>
+          <p className="mt-1.5 text-right text-xs tabular-nums text-neutral-500">{draft.bio.length}/600</p>
         </SettingsRow>
 
 
@@ -200,7 +200,7 @@ export function ProfileForm({ initial, cvLink }: { initial: CandidateProfile; cv
           </div>
           {draft.resumeUrl && !replacingCv && !newFile ? (
             <div className="flex items-center gap-3">
-              <Icon icon={File01Icon} size={20} className="shrink-0 text-neutral-400" />
+              <Icon icon={File01Icon} size={20} className="shrink-0 text-neutral-500" />
               <span className="min-w-0 flex-1 truncate text-[14px] text-neutral-900">{cvName}</span>
               <div className="flex shrink-0 items-center gap-1 text-[13px] font-medium">
                 {cvViewUrl ? (

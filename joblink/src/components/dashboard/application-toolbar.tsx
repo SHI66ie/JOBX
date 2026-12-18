@@ -71,7 +71,7 @@ export function ApplicationToolbar() {
   return (
     <div className={cn("flex flex-col gap-2 py-4 sm:flex-row sm:items-center", isPending && "opacity-70")}>
       <label className="flex h-10 flex-1 items-center gap-2.5 rounded-xl bg-neutral-100 px-3.5 transition-colors hover:bg-neutral-200/60 focus-within:bg-neutral-200/60">
-        <Icon icon={Search01Icon} size={17} className="shrink-0 text-neutral-400" />
+        <Icon icon={Search01Icon} size={17} className="shrink-0 text-neutral-500" />
         <span className="sr-only">Search applications</span>
         <input
           value={query}
@@ -82,7 +82,7 @@ export function ApplicationToolbar() {
             timer.current = window.setTimeout(() => set("q", value.trim()), 300);
           }}
           placeholder="Search by job title or company"
-          className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-neutral-900 placeholder:text-neutral-600 focus:outline-none"
         />
       </label>
 

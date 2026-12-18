@@ -9,13 +9,13 @@ export function JobSearch({ q, hidden }: { q: string; hidden: Record<string, str
         (Array.isArray(value) ? value : [value]).map((item) => <input key={`${key}-${item}`} type="hidden" name={key} value={item} />),
       )}
       <label className="flex h-12 items-center gap-3 rounded-xl bg-neutral-100 pl-4 pr-1.5 transition-colors hover:bg-neutral-200/60 focus-within:bg-neutral-200/60">
-        <Icon icon={Search01Icon} size={19} className="shrink-0 text-neutral-400" />
+        <Icon icon={Search01Icon} size={19} className="shrink-0 text-neutral-500" />
         <span className="sr-only">Search for jobs</span>
         <input
           name="q"
           defaultValue={q}
           placeholder="Search for jobs, skills or companies"
-          className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+          className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-neutral-900 placeholder:text-neutral-600 focus:outline-none"
         />
         <button
           type="submit"

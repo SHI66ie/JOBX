@@ -294,7 +294,7 @@ export default async function AdminAiPage({
                       <td className="py-3 text-right tabular-nums">
                         {formatDuration(tool.totalMs / tool.calls)}
                       </td>
-                      <td className={`py-3 text-right tabular-nums ${tool.errors > 0 ? "text-rose-600" : ""}`}>
+                      <td className={`py-3 text-right tabular-nums ${tool.errors > 0 ? "text-rose-600 dark:text-rose-300" : ""}`}>
                         {tool.errors}
                       </td>
                     </tr>
@@ -323,7 +323,7 @@ export default async function AdminAiPage({
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-semibold tabular-nums">{user.calls}</p>
                     {user.errors > 0 ? (
-                      <p className="text-[11px] text-rose-600">{user.errors} errors</p>
+                      <p className="text-[11px] text-rose-600 dark:text-rose-300">{user.errors} errors</p>
                     ) : null}
                   </div>
                 </div>

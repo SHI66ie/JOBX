@@ -107,7 +107,7 @@ export function AIJobAssistant({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
               >
                 <Icon icon={Cancel01Icon} size={18} />
               </button>
@@ -142,7 +142,7 @@ export function AIJobAssistant({
                       value={promptTitle}
                       onChange={(e) => setPromptTitle(e.target.value)}
                       placeholder="e.g. Senior Backend Engineer"
-                      className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50/70 focus:bg-surface px-3.5 py-2.5 text-[14px] text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50/70 focus:bg-surface px-3.5 py-2.5 text-[14px] text-neutral-900 placeholder:text-neutral-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                     />
                   </div>
 
@@ -174,7 +174,7 @@ export function AIJobAssistant({
                       value={promptNotes}
                       onChange={(e) => setPromptNotes(e.target.value)}
                       placeholder="e.g. 4+ years experience, async remote team in European/Americas timezones, modern stack..."
-                      className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50/70 focus:bg-surface px-3.5 py-2.5 text-[14px] text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-neutral-50/70 focus:bg-surface px-3.5 py-2.5 text-[14px] text-neutral-900 placeholder:text-neutral-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                     />
                   </div>
                 </div>

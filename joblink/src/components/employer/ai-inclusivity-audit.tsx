@@ -128,7 +128,7 @@ export function AIInclusivityAudit({
       {isOpen && (
         <div className="p-5 space-y-5">
           {error && (
-            <div className="rounded-lg bg-red-50 p-3 text-[13px] text-red-600">
+            <div className="rounded-lg bg-red-50 p-3 text-[13px] text-red-700">
               {error}
             </div>
           )}
@@ -138,14 +138,14 @@ export function AIInclusivityAudit({
               {/* Score header */}
               <div className="flex items-center justify-between rounded-xl bg-neutral-50 p-4 border border-neutral-100">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
                     Inclusivity Score
                   </span>
                   <div className="mt-1 flex items-baseline gap-2">
                     <span className="text-[28px] font-extrabold tracking-tight text-neutral-900">
                       {data.overallScore}
                     </span>
-                    <span className="text-[14px] text-neutral-400">/ 100</span>
+                    <span className="text-[14px] text-neutral-500">/ 100</span>
                     <span
                       className={`ml-2 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${scoreColor(
                         data.overallScore

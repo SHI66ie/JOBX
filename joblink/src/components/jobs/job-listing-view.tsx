@@ -61,7 +61,7 @@ export function JobListingView({
 
         {matchedSkills.length ? (
           <p className="mt-5 flex items-start gap-2 text-[13.5px] leading-6 text-neutral-600">
-            <Icon icon={Tick02Icon} size={16} strokeWidth={2} className="mt-1 shrink-0 text-neutral-400" />
+            <Icon icon={Tick02Icon} size={16} strokeWidth={2} className="mt-1 shrink-0 text-neutral-500" />
             <span>
               Matches your skills: <span className="font-medium text-neutral-900">{matchedSkills.join(", ")}</span>
             </span>
@@ -91,7 +91,7 @@ export function JobListingView({
       <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
         {action ? <div className="hidden lg:block">{action}</div> : null}
         <dl className={cn("divide-y divide-neutral-100", action && "lg:mt-6")}>
-          <Fact label="Pay">{job.salary_range || <span className="text-neutral-400">Not listed</span>}</Fact>
+          <Fact label="Pay">{job.salary_range || <span className="text-neutral-500">Not listed</span>}</Fact>
           <Fact label="Job type">{type ?? "—"}</Fact>
           <Fact label="Location">Remote</Fact>
           <Fact label="Posted">{postedAgo(job.created_at)}</Fact>

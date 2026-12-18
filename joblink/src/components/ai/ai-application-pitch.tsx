@@ -107,7 +107,7 @@ export function AIApplicationPitch({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-full p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                className="rounded-full p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
               >
                 <Icon icon={Cancel01Icon} size={18} />
               </button>
@@ -156,7 +156,7 @@ export function AIApplicationPitch({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-                  <span className="text-[12px] text-neutral-400">Ready to use in your application</span>
+                  <span className="text-[12px] text-neutral-500">Ready to use in your application</span>
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"

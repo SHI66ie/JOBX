@@ -245,7 +245,7 @@ export function AICVArranger({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
               >
                 <Icon icon={Cancel01Icon} size={18} />
               </button>
@@ -269,7 +269,7 @@ export function AICVArranger({
                       value={targetNiche}
                       onChange={(e) => setTargetNiche(e.target.value)}
                       placeholder="e.g. IT / ICT Officer, Cloud & Asset Control, Full-Stack"
-                      className="mt-1 h-9.5 w-full rounded-lg border border-neutral-200/80 bg-surface px-3 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      className="mt-1 h-9.5 w-full rounded-lg border border-neutral-200/80 bg-surface px-3 text-[13px] text-neutral-900 placeholder:text-neutral-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                     />
                   </div>
                   <div>
@@ -279,7 +279,7 @@ export function AICVArranger({
                       value={currentTitle}
                       onChange={(e) => setCurrentTitle(e.target.value)}
                       placeholder="e.g. Senior Frontend Engineer"
-                      className="mt-1 h-9.5 w-full rounded-lg border border-neutral-200/80 bg-surface px-3 text-[13px] text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      className="mt-1 h-9.5 w-full rounded-lg border border-neutral-200/80 bg-surface px-3 text-[13px] text-neutral-900 placeholder:text-neutral-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                     />
                   </div>
                 </div>
@@ -293,7 +293,7 @@ export function AICVArranger({
                     value={rawText}
                     onChange={(e) => setRawText(e.target.value)}
                     placeholder="Paste your resume draft, past responsibilities, projects, certifications, or rough notes here..."
-                    className="mt-1 w-full rounded-lg border border-neutral-200/80 bg-surface p-3 text-[13px] leading-5 text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    className="mt-1 w-full rounded-lg border border-neutral-200/80 bg-surface p-3 text-[13px] leading-5 text-neutral-900 placeholder:text-neutral-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                   />
                 </div>
 
@@ -425,7 +425,7 @@ export function AICVArranger({
                       </div>
 
                       {/* Header Watermark Banner */}
-                      <div className="mb-4 flex items-center justify-between border-b border-neutral-100 pb-2 text-[10.5px] uppercase tracking-wider text-neutral-400">
+                      <div className="mb-4 flex items-center justify-between border-b border-neutral-100 pb-2 text-[10.5px] uppercase tracking-wider text-neutral-500">
                         <span>JOMP AI RESUME BUILDER</span>
                         <span className="rounded-full bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700">Free Tier Watermark</span>
                       </div>
@@ -636,7 +636,7 @@ export function AICVArranger({
                               <div key={idx} className="rounded-xl border border-neutral-200 bg-surface p-4 shadow-xs">
                                 <div className="flex items-center justify-between">
                                   <h5 className="text-[14px] font-semibold text-neutral-900">{item.role}</h5>
-                                  <span className="text-[12px] text-neutral-400">{item.period || item.company}</span>
+                                  <span className="text-[12px] text-neutral-500">{item.period || item.company}</span>
                                 </div>
                                 {item.context ? (
                                   <p className="mt-1 text-[12px] italic text-neutral-500">{item.context}</p>

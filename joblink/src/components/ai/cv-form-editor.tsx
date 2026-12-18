@@ -322,7 +322,7 @@ export function CVFormEditor({
                 <button
                   type="button"
                   onClick={() => removeCompetency(idx)}
-                  className="rounded p-1 text-neutral-400 hover:bg-red-50 hover:text-red-600"
+                  className="rounded p-1 text-neutral-500 hover:bg-red-50 hover:text-red-700"
                   title="Remove competency"
                 >
                   <Icon icon={Delete02Icon} size={16} />
@@ -432,7 +432,7 @@ export function CVFormEditor({
 
                   {exp.highlights.map((hl, hlIdx) => (
                     <div key={hlIdx} className="flex items-start gap-2">
-                      <span className="mt-2 text-xs text-neutral-400">•</span>
+                      <span className="mt-2 text-xs text-neutral-500">•</span>
                       <textarea
                         rows={2}
                         value={hl}
@@ -443,7 +443,7 @@ export function CVFormEditor({
                       <button
                         type="button"
                         onClick={() => removeHighlight(expIdx, hlIdx)}
-                        className="mt-1.5 rounded p-1 text-neutral-400 hover:text-red-600"
+                        className="mt-1.5 rounded p-1 text-neutral-500 hover:text-red-600"
                         title="Remove bullet"
                       >
                         <Icon icon={Delete02Icon} size={14} />
@@ -505,7 +505,7 @@ export function CVFormEditor({
                 <button
                   type="button"
                   onClick={() => removeEducation(idx)}
-                  className="rounded p-1 text-neutral-400 hover:text-red-600"
+                  className="rounded p-1 text-neutral-500 hover:text-red-600"
                   title="Remove education"
                 >
                   <Icon icon={Delete02Icon} size={16} />
@@ -549,7 +549,7 @@ export function CVFormEditor({
                   <button
                     type="button"
                     onClick={() => removeWork(idx)}
-                    className="rounded p-1 text-neutral-400 hover:text-red-600"
+                    className="rounded p-1 text-neutral-500 hover:text-red-600"
                   >
                     <Icon icon={Delete02Icon} size={15} />
                   </button>

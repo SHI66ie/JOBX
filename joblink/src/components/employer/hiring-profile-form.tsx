@@ -178,7 +178,7 @@ export function HiringProfileForm({ initial }: { initial: HiringProfile }) {
             onChange={(e) => update("description", e.target.value)}
             placeholder="A few sentences about you or your business."
           />
-          <p className="mt-1.5 text-right text-xs tabular-nums text-neutral-400">{draft.description.length}/1000</p>
+          <p className="mt-1.5 text-right text-xs tabular-nums text-neutral-500">{draft.description.length}/1000</p>
         </SettingsRow>
 
         <SettingsRow label="Website" hint="Optional.">

@@ -171,7 +171,7 @@ export function ApplySheet({
                   <ul className="mt-4 space-y-1.5 text-[13px] leading-5 text-neutral-500">
                     {["Mention one result you're proud of that fits this role.", "Say when you could start and your time zone.", "Keep it short. Three or four sentences is plenty."].map((tip) => (
                       <li key={tip} className="flex gap-2">
-                        <Icon icon={Tick02Icon} size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-neutral-400" />
+                        <Icon icon={Tick02Icon} size={14} strokeWidth={2} className="mt-0.5 shrink-0 text-neutral-500" />
                         {tip}
                       </li>
                     ))}
@@ -283,7 +283,7 @@ function CvFile({ path, url }: { path: string; url?: string | null }) {
       className="group/cv flex items-center gap-3 rounded-xl bg-neutral-100 px-3.5 py-3 transition-colors duration-200 hover:bg-neutral-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
       {body}
-      <Icon icon={LinkSquare02Icon} size={15} className="shrink-0 text-neutral-400 transition-[color,transform] duration-200 group-hover/cv:-translate-y-px group-hover/cv:translate-x-px group-hover/cv:text-neutral-700" />
+      <Icon icon={LinkSquare02Icon} size={15} className="shrink-0 text-neutral-500 transition-[color,transform] duration-200 group-hover/cv:-translate-y-px group-hover/cv:translate-x-px group-hover/cv:text-neutral-700" />
     </a>
   );
 }
@@ -341,7 +341,7 @@ function DetailsStep({
           {applicant.bio ? (
             <p className="line-clamp-4 whitespace-pre-line leading-6 text-neutral-700">{applicant.bio}</p>
           ) : (
-            <p className="text-neutral-400">No bio yet. A couple of lines about your experience helps you stand out.</p>
+            <p className="text-neutral-500">No bio yet. A couple of lines about your experience helps you stand out.</p>
           )}
         </Row>
         <Row label="Skills" action={<EditLink href="/dashboard/settings#field-skills" label="Edit your skills" />}>
@@ -354,7 +354,7 @@ function DetailsStep({
               ))}
             </div>
           ) : (
-            <p className="text-neutral-400">No skills listed.</p>
+            <p className="text-neutral-500">No skills listed.</p>
           )}
         </Row>
       </div>
@@ -479,7 +479,7 @@ function ReviewStep({
           {note.trim() ? (
             <p className="line-clamp-5 whitespace-pre-line leading-6 text-neutral-700">{note.trim()}</p>
           ) : (
-            <p className="text-neutral-400">No cover note</p>
+            <p className="text-neutral-500">No cover note</p>
           )}
         </Row>
       </div>
@@ -495,7 +495,7 @@ function ReviewStep({
           aria-hidden
           className={cn(
             "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md transition-[background-color,transform] duration-200",
-            confirmed ? "scale-100 bg-brand text-brand-fg" : "scale-95 bg-surface ring-1 ring-inset ring-neutral-300",
+            confirmed ? "scale-100 bg-brand text-brand-fg" : "scale-95 bg-surface ring-1 ring-inset ring-neutral-500",
           )}
         >
           {confirmed ? <Icon icon={Tick02Icon} key="on" className="auth-pop size-3" strokeWidth={3.2} /> : null}

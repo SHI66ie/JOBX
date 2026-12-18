@@ -107,8 +107,8 @@ export default async function AdminCompaniesPage({
 
       {/* Table */}
       {companies && companies.length > 0 ? (
-        <div className="rounded-xl border overflow-hidden">
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-muted/50 text-muted-foreground">
               <tr>
                 <th className="px-4 py-3 text-left font-medium">Company</th>
@@ -168,7 +168,7 @@ export default async function AdminCompaniesPage({
                           >
                             <button
                               type="submit"
-                              className="text-xs font-medium text-green-600 hover:underline"
+                              className="text-xs font-medium text-green-700 hover:underline dark:text-green-400"
                             >
                               Verify
                             </button>
@@ -183,7 +183,7 @@ export default async function AdminCompaniesPage({
                           >
                             <button
                               type="submit"
-                              className="text-xs font-medium text-yellow-600 hover:underline"
+                              className="text-xs font-medium text-amber-700 hover:underline dark:text-amber-400"
                             >
                               Unverify
                             </button>

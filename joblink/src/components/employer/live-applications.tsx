@@ -67,7 +67,7 @@ export function LiveApplications({ userId }: { userId: string }) {
           type="button"
           aria-label="Dismiss"
           onClick={() => setArrival(null)}
-          className="flex size-8 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="flex size-8 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <Icon icon={Cancel01Icon} size={15} />
         </button>

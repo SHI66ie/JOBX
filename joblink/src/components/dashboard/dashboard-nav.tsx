@@ -107,7 +107,7 @@ export function UserMenu({
       >
         <UserAvatar seed={email || name} imageUrl={avatarUrl} size={32} />
         <span className="hidden text-[14px] font-medium text-neutral-800 sm:block">{name}</span>
-        <Icon icon={ArrowDown01Icon} size={16} className={cn("text-neutral-400 transition-transform", open && "rotate-180")} />
+        <Icon icon={ArrowDown01Icon} size={16} className={cn("text-neutral-500 transition-transform", open && "rotate-180")} />
       </button>
 
       {open ? (

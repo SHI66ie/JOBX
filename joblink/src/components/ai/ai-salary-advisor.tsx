@@ -137,7 +137,7 @@ export function AISalaryAdvisor({
       {expanded && (
         <div className="p-5 space-y-5">
           {error && (
-            <div className="rounded-lg bg-red-50 p-3 text-[13px] text-red-600">
+            <div className="rounded-lg bg-red-50 p-3 text-[13px] text-red-700">
               {error}
             </div>
           )}
@@ -158,7 +158,7 @@ export function AISalaryAdvisor({
 
                 <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-lg bg-surface p-2.5 border border-neutral-200/60">
-                    <div className="text-[11px] text-neutral-400">Entry / Low</div>
+                    <div className="text-[11px] text-neutral-500">Entry / Low</div>
                     <div className="mt-0.5 text-[15px] font-bold text-neutral-800">
                       {formatSalary(data.estimatedRange.low, data.estimatedRange.currency)}
                     </div>
@@ -170,7 +170,7 @@ export function AISalaryAdvisor({
                     </div>
                   </div>
                   <div className="rounded-lg bg-surface p-2.5 border border-neutral-200/60">
-                    <div className="text-[11px] text-neutral-400">Top / High Tier</div>
+                    <div className="text-[11px] text-neutral-500">Top / High Tier</div>
                     <div className="mt-0.5 text-[15px] font-bold text-neutral-800">
                       {formatSalary(data.estimatedRange.high, data.estimatedRange.currency)}
                     </div>
@@ -227,7 +227,7 @@ export function AISalaryAdvisor({
                         type="button"
                         onClick={() => handleCopy(point, i)}
                         title="Copy talking point"
-                        className="absolute right-2.5 top-2.5 rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
+                        className="absolute right-2.5 top-2.5 rounded p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700"
                       >
                         <Icon icon={copiedIdx === i ? CheckIcon : Copy01Icon} size={14} />
                       </button>

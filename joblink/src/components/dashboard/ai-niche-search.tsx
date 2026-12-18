@@ -156,7 +156,7 @@ export function AINicheSearch({
 
       <form onSubmit={handleSearchSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-400">
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-neutral-500">
             <Icon icon={Search01Icon} size={17} />
           </div>
           <input
@@ -164,7 +164,7 @@ export function AINicheSearch({
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="e.g. 'Senior remote React & TypeScript' or 'Entry-level product design'"
-            className="h-11 w-full rounded-xl border border-neutral-200 bg-surface pl-10 pr-4 text-[13.5px] text-neutral-900 placeholder:text-neutral-400 shadow-2xs focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+            className="h-11 w-full rounded-xl border border-neutral-200 bg-surface pl-10 pr-4 text-[13.5px] text-neutral-900 placeholder:text-neutral-600 shadow-2xs focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
           />
         </div>
         <button

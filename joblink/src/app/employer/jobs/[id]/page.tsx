@@ -277,12 +277,12 @@ export default async function JobDetailsPage({
               <Fact label="Status">
                 <span className="flex flex-col items-end gap-0.5">
                   <Pill className={meta.className}>{meta.label}</Pill>
-                  <span className="text-[12px] text-neutral-400">{meta.value === "open" ? "Visible to job seekers" : "Hidden from job seekers"}</span>
+                  <span className="text-[12px] text-neutral-500">{meta.value === "open" ? "Visible to job seekers" : "Hidden from job seekers"}</span>
                 </span>
               </Fact>
               <Fact label="Job type">{type ?? "—"}</Fact>
               <Fact label="Location">Remote</Fact>
-              <Fact label="Pay">{job.salary_range || <span className="text-neutral-400">Not listed</span>}</Fact>
+              <Fact label="Pay">{job.salary_range || <span className="text-neutral-500">Not listed</span>}</Fact>
               <Fact label="Applicants">
                 <Link href={base} className="font-medium text-brand hover:underline">
                   {apps.length} {apps.length === 1 ? "applicant" : "applicants"}

@@ -219,7 +219,7 @@ export function DescriptionEditor({ value, error, onChange }: { value: string; e
           <label htmlFor="description-link" className="sr-only">Link URL</label>
           <div className="flex items-center gap-1.5">
             <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg bg-surface px-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.05)] focus-within:ring-2 focus-within:ring-brand/60">
-              <Icon icon={Link01Icon} size={15} className="shrink-0 text-neutral-400" />
+              <Icon icon={Link01Icon} size={15} className="shrink-0 text-neutral-500" />
               <input
                 id="description-link"
                 type="url"
@@ -227,7 +227,7 @@ export function DescriptionEditor({ value, error, onChange }: { value: string; e
                 autoFocus
                 onChange={(event) => { setUrl(event.target.value); setLinkError(""); }}
                 placeholder="Paste a link — https://…"
-                className="h-full min-w-0 flex-1 bg-transparent text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+                className="h-full min-w-0 flex-1 bg-transparent text-sm text-neutral-900 placeholder:text-neutral-600 focus:outline-none"
                 onKeyDown={(event) => {
                   if (event.key === "Enter") { event.preventDefault(); applyLink(); }
                   if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setLinkOpen(false); editor?.commands.focus(); }
@@ -247,7 +247,7 @@ export function DescriptionEditor({ value, error, onChange }: { value: string; e
 
       <div className={cn("relative cursor-text", expanded ? "flex-1 pt-2" : "max-h-96 overflow-y-auto")} onClick={(event) => { if (event.target === event.currentTarget) editor?.commands.focus("end"); }}>
         {!editor || editor.isEmpty ? (
-          <p className={cn("pointer-events-none absolute left-4 text-sm leading-7 text-neutral-400", expanded ? "top-5.5" : "top-3.5")}>
+          <p className={cn("pointer-events-none absolute left-4 text-sm leading-7 text-neutral-600", expanded ? "top-5.5" : "top-3.5")}>
             Describe the role and what success looks like…
           </p>
         ) : null}
@@ -255,7 +255,7 @@ export function DescriptionEditor({ value, error, onChange }: { value: string; e
       </div>
 
       {!expanded ? (
-        <div className="flex items-center justify-between gap-3 px-4 pb-2.5 pt-1 text-[12px] text-neutral-400">
+        <div className="flex items-center justify-between gap-3 px-4 pb-2.5 pt-1 text-[12px] text-neutral-600">
           <span key={inList ? "list" : "text"} className="auth-swap truncate">
             {inList ? "Tab to indent · Shift + Tab to outdent" : words ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}` : " "}
           </span>
@@ -302,7 +302,7 @@ export function DescriptionEditor({ value, error, onChange }: { value: string; e
           {expanded ? surface : null}
         </div>
         <footer className="flex items-center justify-between gap-4 border-t border-neutral-100 px-5 py-3.5 sm:px-8">
-          <p className="flex min-w-0 items-center gap-3 text-[12px] text-neutral-400">
+          <p className="flex min-w-0 items-center gap-3 text-[12px] text-neutral-500">
             <span className="truncate">{words.toLocaleString()} {words === 1 ? "word" : "words"}</span>
             <CharCount count={count} nearLimit={nearLimit} />
           </p>
@@ -326,7 +326,7 @@ function CharCount({ count, nearLimit }: { count: number; nearLimit: boolean }) 
   return (
     <span
       key={over ? "over" : nearLimit ? "near" : "ok"}
-      className={cn("shrink-0 tabular-nums", (nearLimit || over) && "auth-swap", over ? "font-medium text-red-700" : nearLimit ? "font-medium text-neutral-900" : "text-neutral-400")}
+      className={cn("shrink-0 tabular-nums", (nearLimit || over) && "auth-swap", over ? "font-medium text-red-700" : nearLimit ? "font-medium text-neutral-900" : "text-neutral-600")}
     >
       {count.toLocaleString()} / {LIMIT.toLocaleString()}
     </span>

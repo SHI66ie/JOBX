@@ -110,7 +110,7 @@ export function AIMockInterview({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+                className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
               >
                 <Icon icon={Cancel01Icon} size={18} />
               </button>
@@ -171,10 +171,10 @@ export function AIMockInterview({
                       value={candidateAnswer}
                       onChange={(e) => setCandidateAnswer(e.target.value)}
                       placeholder="Type your response as you would explain it to the hiring manager..."
-                      className="mt-1.5 w-full rounded-xl border border-neutral-200/80 bg-neutral-50/70 focus:bg-surface p-3 text-[13px] leading-relaxed text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      className="mt-1.5 w-full rounded-xl border border-neutral-200/80 bg-neutral-50/70 focus:bg-surface p-3 text-[13px] leading-relaxed text-neutral-900 placeholder:text-neutral-600 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
                     />
                     <div className="mt-2 flex items-center justify-between">
-                      <span className="text-[12px] text-neutral-400">
+                      <span className="text-[12px] text-neutral-500">
                         Tip: Use the STAR method (Situation, Task, Action, Result)
                       </span>
                       <button

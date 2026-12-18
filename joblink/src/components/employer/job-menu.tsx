@@ -177,7 +177,7 @@ function MenuButton({
       <Icon icon={icon} size={16} className={danger ? "text-red-500" : "text-neutral-500"} />
       <span className="flex-1">
         {children}
-        {hint ? <span className="block text-[11.5px] text-neutral-400">{hint}</span> : null}
+        {hint ? <span className="block text-[11.5px] text-neutral-500">{hint}</span> : null}
       </span>
     </button>
   );

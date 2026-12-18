@@ -170,7 +170,7 @@ export function ApplicationReview({
                   {note ? (
                     <p className="whitespace-pre-line text-[14.5px] leading-7 text-neutral-800">{note}</p>
                   ) : (
-                    <p className="text-[14px] text-neutral-400">No cover note.</p>
+                    <p className="text-[14px] text-neutral-500">No cover note.</p>
                   )}
                 </Section>
 
@@ -191,7 +191,7 @@ export function ApplicationReview({
                       </span>
                     </button>
                   ) : (
-                    <p className="text-[14px] text-neutral-400">No CV attached.</p>
+                    <p className="text-[14px] text-neutral-500">No CV attached.</p>
                   )}
                 </Section>
 
@@ -199,7 +199,7 @@ export function ApplicationReview({
                   {profile.bio ? (
                     <p className="whitespace-pre-line text-[14.5px] leading-7 text-neutral-700">{profile.bio}</p>
                   ) : (
-                    <p className="text-[14px] text-neutral-400">No bio yet.</p>
+                    <p className="text-[14px] text-neutral-500">No bio yet.</p>
                   )}
                 </Section>
 
@@ -213,7 +213,7 @@ export function ApplicationReview({
                       ))}
                     </div>
                   ) : (
-                    <p className="text-[14px] text-neutral-400">No skills listed.</p>
+                    <p className="text-[14px] text-neutral-500">No skills listed.</p>
                   )}
                 </Section>
 

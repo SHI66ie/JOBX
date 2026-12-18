@@ -130,7 +130,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
                   )}
                 >
                   {item.label}
-                  <span className={cn("text-[12px] tabular-nums", active ? "text-neutral-500" : "text-neutral-400")}>{counts[item.value]}</span>
+                  <span className={cn("text-[12px] tabular-nums", active ? "text-neutral-600" : "text-neutral-500")}>{counts[item.value]}</span>
                 </Link>
               );
             })}
@@ -211,7 +211,7 @@ function ApplicationRow({ row }: { row: Row }) {
         </h2>
         <p className="mt-1 truncate text-[13px] text-neutral-500">
           {meta.join("  ·  ")}
-          {closedListing ? <span className="text-neutral-400">{"  ·  "}Listing closed</span> : null}
+          {closedListing ? <span className="text-neutral-500">{"  ·  "}Listing closed</span> : null}
         </p>
       </div>
 
@@ -228,7 +228,7 @@ function ApplicationRow({ row }: { row: Row }) {
           <Icon
             icon={ArrowRight01Icon}
             size={16}
-            className="hidden shrink-0 -translate-x-1 text-neutral-400 opacity-0 transition-[opacity,transform] duration-200 group-hover/app:translate-x-0 group-hover/app:opacity-100 sm:block"
+            className="hidden shrink-0 -translate-x-1 text-neutral-500 opacity-0 transition-[opacity,transform] duration-200 group-hover/app:translate-x-0 group-hover/app:opacity-100 sm:block"
           />
         ) : null}
       </div>

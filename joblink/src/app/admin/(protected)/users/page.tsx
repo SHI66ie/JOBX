@@ -182,7 +182,7 @@ export default async function AdminUsersPage({
                         >
                           <button
                             type="submit"
-                            className="text-xs font-medium text-green-600 hover:underline"
+                            className="text-xs font-medium text-green-700 hover:underline dark:text-green-400"
                           >
                             Restore
                           </button>

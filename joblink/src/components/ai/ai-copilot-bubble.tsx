@@ -485,7 +485,7 @@ export function AICoPilotBubble({
             {/* Profile Context Bar */}
             <div className="mt-2.5 flex items-center justify-between border-t border-neutral-200/80 pt-2 text-[11px]">
               <div className="flex items-center gap-1.5 text-neutral-500">
-                <Icon icon={Target02Icon} size={12} className={useProfileContext ? "text-brand" : "text-neutral-400"} />
+                <Icon icon={Target02Icon} size={12} className={useProfileContext ? "text-brand" : "text-neutral-500"} />
                 <span className="truncate max-w-[210px]">
                   {useProfileContext
                     ? `${candidateTitle || "Profile"} · ${candidateSkills?.length || 0} skills`
@@ -546,7 +546,7 @@ export function AICoPilotBubble({
             ))}
 
             {loading && (
-              <div className="flex items-center gap-2 rounded-2xl rounded-bl-xs bg-neutral-100 px-4 py-3 text-neutral-500 border border-neutral-200/80 shadow-xs w-fit">
+              <div className="flex items-center gap-2 rounded-2xl rounded-bl-xs bg-neutral-100 px-4 py-3 text-neutral-700 border border-neutral-200/80 shadow-xs w-fit">
                 <div className="flex items-center gap-1.5">
                   <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand" />
                   <div className="h-1.5 w-1.5 animate-bounce rounded-full bg-brand [animation-delay:0.2s]" />
@@ -559,7 +559,7 @@ export function AICoPilotBubble({
             {/* Suggested Tasks / Action Chips */}
             {!loading && suggestedActions.length > 0 && (
               <div className="pt-2">
-                <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block mb-2">
+                <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wider block mb-2">
                   {userRole === "employer" ? "Suggested Employer Inquiries:" : "Suggested Questions & Site Guides:"}
                 </span>
                 <div className="flex flex-col gap-1.5">
@@ -571,7 +571,7 @@ export function AICoPilotBubble({
                       className="group flex items-start justify-between text-left text-[12.5px] text-neutral-700 bg-neutral-100/70 hover:bg-neutral-100 hover:text-neutral-900 border border-neutral-200/80 rounded-xl px-3 py-2 transition shadow-2xs hover:border-brand/40"
                     >
                       <span className="pr-2">{action}</span>
-                      <span className="text-neutral-400 group-hover:text-brand text-[11px] transition">
+                      <span className="text-neutral-500 group-hover:text-brand text-[11px] transition">
                         ↵
                       </span>
                     </button>

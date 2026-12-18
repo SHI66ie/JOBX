@@ -29,7 +29,7 @@ function Checkbox({ checked }: { checked: boolean }) {
       aria-hidden
       className={cn(
         "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] transition-colors duration-150",
-        checked ? "bg-brand" : "bg-surface ring-1 ring-inset ring-neutral-300 group-hover/opt:ring-neutral-400",
+        checked ? "bg-brand" : "bg-surface ring-1 ring-inset ring-neutral-500 group-hover/opt:ring-neutral-700",
       )}
     >
       {checked ? (
@@ -86,7 +86,7 @@ export function JobFilters({ counts, mode = "both" }: { counts: Record<string, n
                 <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleType(type.value)} />
                 <Checkbox checked={checked} />
                 <span className="flex-1">{type.label}</span>
-                <span className="text-xs tabular-nums text-neutral-400">{counts[type.value] ?? 0}</span>
+                <span className="text-xs tabular-nums text-neutral-500">{counts[type.value] ?? 0}</span>
               </label>
             );
           })}
@@ -124,8 +124,8 @@ export function JobFilters({ counts, mode = "both" }: { counts: Record<string, n
                 </span>
               ) : null}
             </span>
-            <span className="text-xs text-neutral-400 group-open:hidden">Show</span>
-            <span className="hidden text-xs text-neutral-400 group-open:inline">Hide</span>
+            <span className="text-xs text-neutral-500 group-open:hidden">Show</span>
+            <span className="hidden text-xs text-neutral-500 group-open:inline">Hide</span>
           </summary>
           <div className="mt-4">{body}</div>
         </details>

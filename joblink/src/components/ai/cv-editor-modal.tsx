@@ -193,7 +193,7 @@ export function CVEditorModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900"
+            className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
           >
             <Icon icon={Cancel01Icon} size={18} />
           </button>

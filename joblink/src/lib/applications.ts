@@ -31,7 +31,7 @@ export const STATUS_TONES: Record<StatusMeta["tone"], string> = {
   sky: "bg-brand/[0.08] text-brand",
   violet: "bg-brand/[0.16] text-brand",
   emerald: "bg-brand text-brand-fg",
-  muted: "bg-neutral-100 text-neutral-500",
+  muted: "bg-neutral-100 text-neutral-700",
 };
 
 /** Employer-facing labels for the same statuses. */

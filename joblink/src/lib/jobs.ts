@@ -121,7 +121,7 @@ export function jobStatusMeta(status: string | null | undefined) {
     case "draft":
       return { value: "draft" as const, label: "Draft", className: "bg-neutral-100 text-neutral-600" };
     default:
-      return { value: "closed" as const, label: "Closed", className: "bg-neutral-100 text-neutral-500" };
+      return { value: "closed" as const, label: "Closed", className: "bg-neutral-100 text-neutral-700" };
   }
 }
 
