@@ -18,7 +18,7 @@ type WaitlistRow = {
   email: string;
   role: string | null;
   source: string | null;
-  ip_hash: string | null;
+  device_hash: string | null;
   created_at: string;
 };
 
@@ -37,7 +37,7 @@ export default async function AdminWaitlistPage({
 
   let listQuery = adminClient
     .from("waitlist_signups")
-    .select("id, email, role, source, ip_hash, created_at", { count: "exact" })
+    .select("id, email, role, source, device_hash, created_at", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(offset, offset + PAGE_SIZE - 1);
 
@@ -92,8 +92,9 @@ export default async function AdminWaitlistPage({
       {tableMissing ? (
         <AdminSetupNotice title="Waitlist table is not ready">
           Run <code className="font-mono">20261207_waitlist_signups.sql</code>,{" "}
-          <code className="font-mono">20261216_waitlist_ip_limit.sql</code>, and{" "}
-          <code className="font-mono">20261216_waitlist_server_only.sql</code> in the Supabase SQL
+          <code className="font-mono">20261216_waitlist_ip_limit.sql</code>,{" "}
+          <code className="font-mono">20261216_waitlist_server_only.sql</code>, and{" "}
+          <code className="font-mono">20261219_waitlist_device_limit.sql</code> in the Supabase SQL
           Editor.
         </AdminSetupNotice>
       ) : (
@@ -139,7 +140,7 @@ export default async function AdminWaitlistPage({
                       <th className="px-4 py-3 text-left font-medium">Role</th>
                       <th className="px-4 py-3 text-left font-medium">Source</th>
                       <th className="px-4 py-3 text-left font-medium">Signed up</th>
-                      <th className="px-4 py-3 text-left font-medium">Network hash</th>
+                      <th className="px-4 py-3 text-left font-medium">Device hash</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -155,8 +156,8 @@ export default async function AdminWaitlistPage({
                         <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
                           {formatDateTime(row.created_at)}
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground" title={row.ip_hash ?? undefined}>
-                          {row.ip_hash ? `${row.ip_hash.slice(0, 12)}…` : "—"}
+                        <td className="px-4 py-3 font-mono text-xs text-muted-foreground" title={row.device_hash ?? undefined}>
+                          {row.device_hash ? `${row.device_hash.slice(0, 12)}…` : "—"}
                         </td>
                       </tr>
                     ))}

@@ -24,12 +24,18 @@ run these migrations in the connected project's Supabase SQL Editor, in order:
 1. [`supabase/migrations/20261207_waitlist_signups.sql`](supabase/migrations/20261207_waitlist_signups.sql)
 2. [`supabase/migrations/20261216_waitlist_ip_limit.sql`](supabase/migrations/20261216_waitlist_ip_limit.sql)
 3. [`supabase/migrations/20261216_waitlist_server_only.sql`](supabase/migrations/20261216_waitlist_server_only.sql)
+4. [`supabase/migrations/20261219_waitlist_device_limit.sql`](supabase/migrations/20261219_waitlist_device_limit.sql)
 
 The form shows an inline error until the table exists. Waitlist inserts are server-only: set
-`SUPABASE_SERVICE_ROLE_KEY` in Netlify (never expose it as `NEXT_PUBLIC_*`). The `/waitlist` server
-action reads the real client IP from Netlify's `x-nf-client-connection-ip` header and inserts with
-the service role. Anonymous and authenticated roles have no access to the table, so a direct
-Supabase request with the anon key cannot bypass the one-spot-per-IP limit.
+`SUPABASE_SERVICE_ROLE_KEY` in Netlify (never expose it as `NEXT_PUBLIC_*`). Anonymous and
+authenticated roles have no access to the table, so a direct Supabase request with the anon key
+cannot bypass the one-spot-per-device limit.
+
+The `/waitlist` server action gives each browser a long-lived httpOnly cookie
+(`jomp_waitlist_device`) on the first signup and stores only its SHA-256 hash in `device_hash`.
+The unique index on `device_hash` enforces one spot per device. The old per-IP unique index is
+dropped, so people on the same network can each join. Clearing site data gives a device a new
+cookie, so the limit is a speed bump, not a hard identity check.
 
 ## Admin console
 
