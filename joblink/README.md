@@ -48,6 +48,10 @@ The admin console has its own URL and sign in:
 - AI performance: `/admin/ai`
 - Users, jobs, and companies: `/admin/users`, `/admin/jobs`, `/admin/companies`
 
+The public homepage stats use one SQL function. Run
+[`supabase/migrations/20261220_landing_stats.sql`](supabase/migrations/20261220_landing_stats.sql)
+in the Supabase SQL Editor. Until it is applied, the homepage hides the stats section.
+
 Run [`supabase/migrations/20261217_admin_analytics.sql`](supabase/migrations/20261217_admin_analytics.sql)
 in the Supabase SQL Editor after the waitlist migrations. It creates `activity_events` and
 `ai_usage_logs`, locks both tables to the service role, and backfills history from existing users,
