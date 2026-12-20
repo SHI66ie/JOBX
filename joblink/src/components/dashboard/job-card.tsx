@@ -51,7 +51,16 @@ export function JobRow({
         <ApplyButton job={applyJob(job)} applicant={applicant} hasApplied={hasApplied} />
       </div>
 
-      {salary ? <p className="mt-2 text-[14px] font-semibold tabular-nums text-neutral-900">{salary}</p> : null}
+      <div className="mt-2.5">
+        {salary ? (
+          <p className="inline-flex max-w-full flex-wrap items-baseline gap-x-1.5 rounded-lg bg-brand/[0.06] px-2.5 py-1 text-[13.5px] font-semibold tabular-nums text-brand">
+            <span className="text-[11px] font-medium uppercase tracking-wide opacity-70">Pay</span>
+            <span className="min-w-0 break-words">{salary}</span>
+          </p>
+        ) : (
+          <p className="text-[13px] text-neutral-500">Pay not listed</p>
+        )}
+      </div>
 
       {description ? (
         <p className={cn("mt-2 whitespace-pre-line text-[14px] leading-6 text-neutral-700", !expanded && "line-clamp-2")}>

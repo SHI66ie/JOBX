@@ -2,7 +2,7 @@ import { RichDescription } from "@/components/jobs/rich-description";
 import type { ReactNode } from "react";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
-import { jobTypeLabel, postedAgo } from "@/lib/jobs";
+import { isRemote, jobTypeLabel, postedAgo } from "@/lib/jobs";
 import { cn } from "@/lib/utils";
 
 export type ListingJob = {
@@ -12,6 +12,7 @@ export type ListingJob = {
   type: string | null;
   job_type?: string | null;
   salary_range: string | null;
+  location?: string | null;
   created_at: string;
 };
 
@@ -47,6 +48,8 @@ export function JobListingView({
   const companyName = company?.name || "Company";
   const type = jobTypeLabel(job.type || job.job_type || null);
   const website = company?.website?.trim();
+  const location = job.location?.trim() || "Remote";
+  const companyMode = isRemote(location) ? "Hiring remotely" : "Hiring now";
 
   return (
     <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -54,9 +57,25 @@ export function JobListingView({
         <header>
           <h1 className="text-balance text-[28px] font-semibold leading-tight tracking-[-0.03em] text-neutral-900 sm:text-[32px]">{job.title}</h1>
           <p className="mt-2 text-[15px] text-neutral-500">
-            {[companyName, type, "Remote", `Posted ${postedAgo(job.created_at).toLowerCase()}`].filter(Boolean).join("  ·  ")}
+            {[companyName, type, location, `Posted ${postedAgo(job.created_at).toLowerCase()}`].filter(Boolean).join("  ·  ")}
           </p>
-          {action ? <div className="mt-6 lg:hidden">{action}</div> : null}
+
+          {/* Pay stays above the fold on mobile, where the sidebar sits below the full description. */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-brand/[0.055] px-4 py-3 lg:hidden">
+            <div className="min-w-0">
+              <p className="text-[11.5px] font-medium uppercase tracking-wide text-neutral-500">Pay</p>
+              <p className="mt-0.5 break-words text-[15px] font-semibold tabular-nums text-neutral-900">
+                {job.salary_range || <span className="font-normal text-neutral-500">Not listed</span>}
+              </p>
+            </div>
+            {type ? (
+              <span className="rounded-full bg-surface px-2.5 py-1 text-[12px] font-medium text-neutral-700 ring-1 ring-inset ring-neutral-200">
+                {type}
+              </span>
+            ) : null}
+          </div>
+
+          {action ? <div className="mt-5 lg:hidden">{action}</div> : null}
         </header>
 
         {matchedSkills.length ? (
@@ -91,9 +110,11 @@ export function JobListingView({
       <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
         {action ? <div className="hidden lg:block">{action}</div> : null}
         <dl className={cn("divide-y divide-neutral-100", action && "lg:mt-6")}>
-          <Fact label="Pay">{job.salary_range || <span className="text-neutral-500">Not listed</span>}</Fact>
+          <Fact label="Pay">
+            <span className="font-semibold tabular-nums">{job.salary_range || <span className="font-normal text-neutral-500">Not listed</span>}</span>
+          </Fact>
           <Fact label="Job type">{type ?? "—"}</Fact>
-          <Fact label="Location">Remote</Fact>
+          <Fact label="Location">{location}</Fact>
           <Fact label="Posted">{postedAgo(job.created_at)}</Fact>
         </dl>
 
@@ -101,7 +122,7 @@ export function JobListingView({
           <p className="text-[13px] text-neutral-500">Company</p>
           <p className="mt-2 truncate text-[14px] font-semibold text-neutral-900">{companyName}</p>
           <p className="mt-0.5 truncate text-[13px] text-neutral-500">
-            {[company?.team_size ? TEAM_SIZE_LABELS[company.team_size] ?? company.team_size : null, "Hiring remotely"].filter(Boolean).join(" · ")}
+            {[company?.team_size ? TEAM_SIZE_LABELS[company.team_size] ?? company.team_size : null, companyMode].filter(Boolean).join(" · ")}
           </p>
           {website ? (
             <a

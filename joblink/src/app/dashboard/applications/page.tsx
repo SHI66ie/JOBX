@@ -115,7 +115,7 @@ export default async function MyApplicationsPage({ searchParams }: { searchParam
 
       {rows.length ? (
         <>
-          <nav aria-label="Filter by status" className="mt-8 flex gap-6 overflow-x-auto border-b border-neutral-200">
+          <nav aria-label="Filter by status" className="no-scrollbar mt-8 flex gap-6 overflow-x-auto border-b border-neutral-200">
             {FILTERS.map((item) => {
               const active = item.value === filter;
               return (

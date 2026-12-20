@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { JobRow } from "@/components/dashboard/job-card";
-import { JobFilters } from "@/components/dashboard/job-filters";
+import { ActiveJobFilters, JobFilters } from "@/components/dashboard/job-filters";
 import { JobSearch } from "@/components/dashboard/job-search";
 import { EmptyJobsArt } from "@/components/dashboard/empty-jobs-art";
 import { UserAvatar } from "@/components/ui/user-avatar";
@@ -14,7 +14,7 @@ import { loadCandidateProfile } from "@/lib/public-user";
 import { signResume } from "@/lib/resumes";
 import { cn } from "@/lib/utils";
 
-type SearchParams = { q?: string; type?: string | string[]; tab?: string; hide?: string };
+type SearchParams = { q?: string; type?: string | string[]; tab?: string; hide?: string; pay?: string };
 
 export default async function JobBoardPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const supabase = await createClient();
@@ -39,6 +39,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
   );
   const tab = params.tab === "recent" || !skills.length ? "recent" : "best";
   const hideApplied = params.hide === "applied";
+  const onlyWithPay = params.pay === "listed";
 
   let query = supabase
     .from("jobs")
@@ -81,7 +82,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
   };
 
   const feed = ((jobRows ?? []) as unknown as JobListing[])
-    .filter((job) => !hideApplied || !appliedJobIds.has(job.id))
+    .filter((job) => (!hideApplied || !appliedJobIds.has(job.id)) && (!onlyWithPay || Boolean(job.salary_range?.trim())))
     .map((job) => ({ job, matched: matchSkills(job, skills), queryHits: termScore(job) }));
 
   // Best matches: most query-term hits first (when searching), then overlapping skills, then recency.
@@ -103,6 +104,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
     if (q) search.set("q", q);
     types.forEach((type) => search.append("type", type));
     if (hideApplied) search.set("hide", "applied");
+    if (onlyWithPay) search.set("pay", "listed");
     if (next === "recent") search.set("tab", "recent");
     const qs = search.toString();
     return qs ? `/dashboard?${qs}` : "/dashboard";
@@ -112,8 +114,9 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
   if (types.length) hidden.type = types;
   if (tab === "recent" && skills.length) hidden.tab = "recent";
   if (hideApplied) hidden.hide = "applied";
+  if (onlyWithPay) hidden.pay = "listed";
 
-  const isFiltered = Boolean(q || types.length || hideApplied);
+  const isFiltered = Boolean(q || types.length || hideApplied || onlyWithPay);
 
   const fallbackRecentRows =
     isFiltered && feed.length === 0
@@ -150,7 +153,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
         </h1>
         <p className="mt-1 text-[15px] text-neutral-600">Here are the latest roles that suit you.</p>
 
-        <div className="mt-5">
+        <div className="mt-5 lg:sticky lg:top-16 lg:z-30 lg:-mx-2 lg:rounded-b-2xl lg:bg-surface/95 lg:px-2 lg:py-2.5 lg:backdrop-blur">
           <JobSearch q={q} hidden={hidden} />
         </div>
 
@@ -184,11 +187,13 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
               Most recent
             </FeedTab>
           </nav>
-          <p className="pb-3 text-[13px] text-neutral-500">
+          <p aria-live="polite" className="pb-3 text-[13px] tabular-nums text-neutral-500">
             {feed.length} {feed.length === 1 ? "job" : "jobs"}
             {q ? ` for “${q}”` : ""}
           </p>
         </div>
+
+        <ActiveJobFilters />
 
         {tab === "best" ? (
           <p className="mt-4 text-[13px] text-neutral-500">
@@ -241,6 +246,11 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
       </section>
 
       <aside className="space-y-6 lg:pt-1">
+        <div className="hidden rounded-xl p-5 ring-1 ring-neutral-200/80 lg:block">
+          <p className="mb-4 font-heading text-[14px] font-semibold text-neutral-900">Filter jobs</p>
+          <JobFilters counts={counts} mode="desktop" />
+        </div>
+
         <div className="rounded-xl p-5 ring-1 ring-neutral-200/80">
           <div className="flex items-center gap-3">
             <UserAvatar seed={user.email || fullName} imageUrl={avatarUrl} size={48} />
@@ -311,9 +321,6 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
           </div>
         </div>
 
-        <div className="hidden rounded-xl p-5 ring-1 ring-neutral-200/80 lg:block">
-          <JobFilters counts={counts} mode="desktop" />
-        </div>
       </aside>
     </div>
   );

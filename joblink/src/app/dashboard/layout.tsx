@@ -5,6 +5,7 @@ import { getUserRoles, hasCompletedOnboarding, onboardingPath } from "@/utils/au
 import { JompMark, JompWordmark } from "@/components/brand/logo";
 import { DashboardNavLinks, DashboardNavMobile, UserMenu } from "@/components/dashboard/dashboard-nav";
 import { ThemeSwitch } from "@/components/dashboard/theme-switch";
+import { ScrollToTop } from "@/components/dashboard/scroll-to-top";
 
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { AICoPilotBubble } from "@/components/ai/ai-copilot-bubble";
@@ -79,6 +80,7 @@ export default async function DashboardLayout({
       </header>
 
       <main className="flex-1">{children}</main>
+      <ScrollToTop />
       <AICoPilotBubble
         candidateName={name}
         candidateTitle={profile.title}

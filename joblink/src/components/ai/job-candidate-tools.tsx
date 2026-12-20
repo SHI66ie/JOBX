@@ -43,32 +43,6 @@ export function JobCandidateWorkspace({
 
   return (
     <div className="mt-6 space-y-6">
-      <AIJobFitAdvisor
-        jobTitle={job.title}
-        companyName={job.company?.name || undefined}
-        jobDescription={job.description || undefined}
-        jobRequirements={job.requirements || undefined}
-        candidateTitle={candidateTitle}
-        candidateBio={candidateBio}
-        candidateSkills={candidateSkills}
-        onOpenPitch={(analysis: JobFitAnalysis) => {
-          setStrategyContext({
-            tips: analysis.strategicAdvice,
-            gaps: analysis.missingGaps,
-          });
-          setPitchOpenToken((n) => n + 1);
-        }}
-      />
-
-      <AISalaryAdvisor
-        jobTitle={job.title}
-        companyName={job.company?.name || undefined}
-        jobDescription={job.description || undefined}
-        candidateTitle={candidateTitle}
-        candidateBio={candidateBio}
-        candidateSkills={candidateSkills}
-      />
-
       <JobListingView
         job={job}
         company={job.company}
@@ -116,6 +90,35 @@ export function JobCandidateWorkspace({
           </div>
         }
       />
+
+      <section aria-label="AI tools for this role" className="space-y-4 border-t border-neutral-200/80 pt-8">
+        <h2 className="font-heading text-[18px] font-semibold tracking-[-0.015em] text-neutral-900">Prepare your application</h2>
+        <AIJobFitAdvisor
+          jobTitle={job.title}
+          companyName={job.company?.name || undefined}
+          jobDescription={job.description || undefined}
+          jobRequirements={job.requirements || undefined}
+          candidateTitle={candidateTitle}
+          candidateBio={candidateBio}
+          candidateSkills={candidateSkills}
+          onOpenPitch={(analysis: JobFitAnalysis) => {
+            setStrategyContext({
+              tips: analysis.strategicAdvice,
+              gaps: analysis.missingGaps,
+            });
+            setPitchOpenToken((n) => n + 1);
+          }}
+        />
+
+        <AISalaryAdvisor
+          jobTitle={job.title}
+          companyName={job.company?.name || undefined}
+          jobDescription={job.description || undefined}
+          candidateTitle={candidateTitle}
+          candidateBio={candidateBio}
+          candidateSkills={candidateSkills}
+        />
+      </section>
     </div>
   );
 }

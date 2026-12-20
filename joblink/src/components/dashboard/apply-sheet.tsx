@@ -140,7 +140,7 @@ export function ApplySheet({
         ) : null}
       </header>
 
-      <div className="flex-1 overflow-y-auto px-5 pb-8 pt-6 sm:px-8">
+      <div className="flex-1 overscroll-contain overflow-y-auto px-5 pb-8 pt-6 sm:px-8">
         {sent ? (
           <Sent heading={heading} company={job.company} onDone={close} />
         ) : (

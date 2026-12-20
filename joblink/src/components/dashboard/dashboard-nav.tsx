@@ -39,16 +39,29 @@ export function DashboardNavLinks({ items }: { items: NavItem[] }) {
 /** Mobile nav: a horizontal scroller under the header. */
 export function DashboardNavMobile({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // Keep the active tab in view without moving the page itself.
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const target = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, target), behavior: reduce ? "auto" : "smooth" });
+  }, [pathname]);
+
   return (
-    <nav aria-label="Dashboard" className="-mx-1 flex gap-1 overflow-x-auto pb-3 md:hidden">
+    <nav ref={navRef} aria-label="Dashboard" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pb-3 md:hidden">
       {items.map((item) => {
         const active = item.exact || item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
         return (
           <Link
             key={item.href}
             href={item.href}
+            aria-current={active ? "page" : undefined}
             className={cn(
-              "shrink-0 rounded-md px-3 py-1.5 text-[13px] transition-colors",
+              "shrink-0 rounded-md px-3 py-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
               active ? "bg-neutral-100 font-medium text-neutral-900" : "text-neutral-500 hover:text-neutral-900",
             )}
           >
