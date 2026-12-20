@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { headers } from 'next/headers'
-import { getUserRoles, hasCompletedOnboarding, isGoogleUser, onboardingPath } from '@/utils/auth'
+import { getStoredRoles, getUserRoles, hasCompletedOnboarding, isGoogleUser, onboardingPath } from '@/utils/auth'
 import { logActivity } from '@/lib/admin-events'
 import { isSignupEnabled } from '@/lib/app-settings'
 
@@ -184,11 +184,17 @@ export async function addRole(formData: FormData) {
   }
 
   const currentRoles = getUserRoles(user)
-  if (currentRoles.includes(role) && hasCompletedOnboarding(user, role)) {
+  // New accounts cannot add the other role. Accounts that already hold this
+  // role (including older dual-role accounts) keep working as before.
+  if (!getStoredRoles(user).includes(role)) {
+    redirect(role === 'employer' ? '/dashboard/settings?tab=account' : '/employer/settings?tab=account')
+  }
+
+  if (hasCompletedOnboarding(user, role)) {
     redirect(role === 'employer' ? '/employer/dashboard' : '/dashboard')
   }
 
-  const newRoles = currentRoles.includes(role) ? currentRoles : [...currentRoles, role]
+  const newRoles = currentRoles
   const { error } = await supabase.auth.updateUser({
     data: {
       roles: newRoles,

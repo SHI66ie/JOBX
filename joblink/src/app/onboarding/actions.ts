@@ -3,7 +3,7 @@
 import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import { isEnterpriseTeam } from "@/lib/employer-options";
-import { getUserRoles } from "@/utils/auth";
+import { getStoredRoles, getUserRoles } from "@/utils/auth";
 import { ownsResume, resumePath } from "@/lib/resumes";
 import { ensurePublicUser, loadCandidateProfile, persistCandidateProfile, publicErrorMessage } from "@/lib/public-user";
 import { mergeSkills } from "@/lib/profile";
@@ -24,6 +24,12 @@ export async function startOnboardingRole(role: "employer" | "candidate") {
   const first_name = user.user_metadata?.first_name || given || "";
   const last_name = user.user_metadata?.last_name || rest.join(" ") || "";
   const currentRoles = getUserRoles(user);
+  const storedRoles = getStoredRoles(user);
+  // Only first-time role selection is allowed. An existing account cannot add
+  // the other role, but older accounts that already have it keep working.
+  if (storedRoles.length > 0 && !storedRoles.includes(role)) {
+    return { error: "This account already has a role. Use your existing dashboard." };
+  }
   const roles = Array.from(new Set([role, ...currentRoles.filter(Boolean)]));
 
   const { error } = await supabase.auth.updateUser({
@@ -55,6 +61,11 @@ export async function completeCandidateOnboarding(formData: FormData) {
 
   if (!user) {
     return { error: "You need to be signed in." };
+  }
+
+  const storedRoles = getStoredRoles(user);
+  if (storedRoles.length > 0 && !storedRoles.includes("candidate")) {
+    return { error: "This account does not have job seeker access." };
   }
 
   const first_name = String(formData.get("first_name") || "").trim();
@@ -128,6 +139,11 @@ export async function completeEmployerOnboarding(formData: FormData) {
 
   if (!user) {
     return { error: "You need to be signed in." };
+  }
+
+  const storedRoles = getStoredRoles(user);
+  if (storedRoles.length > 0 && !storedRoles.includes("employer")) {
+    return { error: "This account does not have employer access." };
   }
 
   const first_name = String(formData.get("first_name") || "").trim();

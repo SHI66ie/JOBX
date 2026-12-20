@@ -172,23 +172,23 @@ export async function askAI(opts: {
   temperature?: number;
   maxOutputTokens?: number;
 }): Promise<string> {
-  if (process.env.GEMINI_API_KEY) {
+  if (process.env.OPENAI_API_KEY) {
     try {
-      return await callGemini(opts);
+      return await callOpenAI(opts);
     } catch (err) {
-      console.warn("Gemini call failed, trying OpenAI if configured:", err);
-      if (process.env.OPENAI_API_KEY) {
-        return await callOpenAI(opts);
+      console.warn("OpenAI call failed, trying Gemini if configured:", err);
+      if (process.env.GEMINI_API_KEY) {
+        return await callGemini(opts);
       }
       throw err;
     }
   }
 
-  if (process.env.OPENAI_API_KEY) {
-    return await callOpenAI(opts);
+  if (process.env.GEMINI_API_KEY) {
+    return await callGemini(opts);
   }
 
-  throw new Error("AI is not configured on this server (missing GEMINI_API_KEY or OPENAI_API_KEY).");
+  throw new Error("AI is not configured on this server (missing OPENAI_API_KEY or GEMINI_API_KEY).");
 }
 
 /** Strict JSON helper that parses AI responses and surfaces real failures. */

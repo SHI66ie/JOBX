@@ -19,6 +19,15 @@ export function getUserRoles(user: AuthUser | null | undefined): string[] {
   return [typeof meta.role === "string" ? meta.role : "candidate"];
 }
 
+/** Roles stored on the account itself, without the legacy candidate default. */
+export function getStoredRoles(user: AuthUser | null | undefined): string[] {
+  const meta = (user?.user_metadata || {}) as Record<string, unknown>;
+  if (Array.isArray(meta.roles)) {
+    return (meta.roles as string[]).filter(Boolean);
+  }
+  return typeof meta.role === "string" && meta.role ? [meta.role] : [];
+}
+
 export function isGoogleUser(user: AuthUser | null | undefined): boolean {
   const identities = user?.identities || [];
   if (Array.isArray(identities) && identities.some((item) => item.provider === "google")) {

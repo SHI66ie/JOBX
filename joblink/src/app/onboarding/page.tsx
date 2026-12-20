@@ -1,6 +1,6 @@
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
-import { getUserRoles, hasCompletedOnboarding } from "@/utils/auth";
+import { getStoredRoles, getUserRoles, hasCompletedOnboarding } from "@/utils/auth";
 import { loadCandidateProfile } from "@/lib/public-user";
 import OnboardingForm from "./onboarding-form";
 import EmployerOnboardingForm from "./employer-onboarding-form";
@@ -33,7 +33,17 @@ export default async function OnboardingPage({
 
   const params = await Promise.resolve(searchParams || {});
   const roles = getUserRoles(user);
-  const isEmployer = params.role === "employer" || (params.role !== "candidate" && roles.includes("employer") && !roles.includes("candidate"));
+  const storedRoles = getStoredRoles(user);
+  // First-time accounts may pick a role. Existing accounts can only onboard
+  // for a role they already hold; dual-role accounts keep both paths.
+  const canTake = (role: "employer" | "candidate") => storedRoles.length === 0 || storedRoles.includes(role);
+  const defaultEmployer = roles.includes("employer") && !roles.includes("candidate");
+  const isEmployer =
+    params.role === "employer"
+      ? canTake("employer")
+      : params.role === "candidate"
+        ? !canTake("candidate") && canTake("employer")
+        : defaultEmployer;
 
   // Finished accounts see the success screen rather than a server redirect.
   // Completing onboarding sets auth cookies, which re-renders this page; a

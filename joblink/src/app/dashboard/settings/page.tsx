@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import { addRole } from "@/app/login/actions";
 import { getUserRoles } from "@/utils/auth";
 import { loadCandidateProfile } from "@/lib/public-user";
 import { signResume } from "@/lib/resumes";
@@ -62,20 +61,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <p className="pt-0.5 text-[14px] text-neutral-900">{provider === "google" ? "Google" : "Email and password"}</p>
             </SettingsRow>
 
-            <SettingsRow label="Employer access" hint={hasEmployer ? "You can post jobs and review applicants." : "Post jobs from this same account."}>
-              {hasEmployer ? (
+            {hasEmployer ? (
+              <SettingsRow label="Employer access" hint="You can post jobs and review applicants.">
                 <Link href="/employer/dashboard" className="inline-flex text-[14px] font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">
                   Open employer dashboard
                 </Link>
-              ) : (
-                <form action={addRole}>
-                  <input type="hidden" name="role" value="employer" />
-                  <button type="submit" className="text-[14px] font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">
-                    Add employer access
-                  </button>
-                </form>
-              )}
-            </SettingsRow>
+              </SettingsRow>
+            ) : null}
 
             <SettingsRow label="Sign out" hint="Sign out of JOMP on this device.">
               <form action="/auth/signout" method="post">

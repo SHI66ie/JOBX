@@ -1,8 +1,13 @@
 import { createClient } from '@/utils/supabase/server'
 import { NextResponse } from 'next/server'
-import { getUserRoles, hasCompletedOnboarding, isGoogleUser, onboardingPath } from '@/utils/auth'
+import { getStoredRoles, getUserRoles, hasCompletedOnboarding, isGoogleUser, onboardingPath } from '@/utils/auth'
 import { getSignupSetting } from '@/lib/app-settings'
 import { createAdminClient } from '@/utils/supabase/admin'
+
+function canTakeIntentRole(user: Parameters<typeof getStoredRoles>[0], role: string) {
+  const stored = getStoredRoles(user)
+  return stored.length === 0 || stored.includes(role)
+}
 
 /** Send failures to the login page with a readable reason instead of failing silently. */
 function loginWithError(origin: string, message: string) {
@@ -66,7 +71,7 @@ export async function GET(request: Request) {
         }
       }
 
-      if (user && isGoogleUser(user) && intent === 'employer' && !hasCompletedOnboarding(user, 'employer')) {
+      if (user && isGoogleUser(user) && intent === 'employer' && canTakeIntentRole(user, 'employer') && !hasCompletedOnboarding(user, 'employer')) {
         const fullName = String(user.user_metadata?.full_name || user.user_metadata?.name || '').trim()
         const [first_name, ...rest] = fullName.split(' ')
         await supabase.auth.updateUser({
@@ -82,7 +87,7 @@ export async function GET(request: Request) {
         return NextResponse.redirect(new URL(onboardingPath('employer'), requestUrl.origin))
       }
 
-      if (user && isGoogleUser(user) && intent === 'candidate' && !hasCompletedOnboarding(user, 'candidate')) {
+      if (user && isGoogleUser(user) && intent === 'candidate' && canTakeIntentRole(user, 'candidate') && !hasCompletedOnboarding(user, 'candidate')) {
         const fullName = String(user.user_metadata?.full_name || user.user_metadata?.name || '').trim()
         const [first_name, ...rest] = fullName.split(' ')
         await supabase.auth.updateUser({

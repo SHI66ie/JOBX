@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { addRole } from "@/app/login/actions";
 import { getUserRoles } from "@/utils/auth";
 import { requireEmployerUser } from "@/lib/employer";
 import { MOCK_COMPANY } from "@/lib/mock-data";
@@ -92,20 +91,13 @@ export default async function EmployerSettings({ searchParams }: { searchParams:
           <SettingsRow label="Sign-in method">
             <p className="pt-0.5 text-[14px] text-neutral-900">{provider === "google" ? "Google" : "Email and password"}</p>
           </SettingsRow>
-          <SettingsRow label="Job seeker access" hint={hasCandidate ? "You can also browse and apply to jobs." : "Look for work from this same account."}>
-            {hasCandidate ? (
+          {hasCandidate ? (
+            <SettingsRow label="Job seeker access" hint="You can also browse and apply to jobs.">
               <Link href="/dashboard" className="inline-flex text-[14px] font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">
                 Open job seeker dashboard
               </Link>
-            ) : (
-              <form action={addRole}>
-                <input type="hidden" name="role" value="candidate" />
-                <button type="submit" className="text-[14px] font-medium text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand">
-                  Add job seeker access
-                </button>
-              </form>
-            )}
-          </SettingsRow>
+            </SettingsRow>
+          ) : null}
           <SettingsRow label="Sign out" hint="Sign out of JOMP on this device.">
             <form action="/auth/signout" method="post">
               <button type="submit" className="text-[14px] font-medium text-red-600 underline decoration-red-200 underline-offset-4 hover:decoration-red-600">

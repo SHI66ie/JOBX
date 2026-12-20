@@ -2,8 +2,13 @@ import { NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
-import { getUserRoles, hasCompletedOnboarding, onboardingPath } from "@/utils/auth"
+import { getStoredRoles, getUserRoles, hasCompletedOnboarding, onboardingPath } from "@/utils/auth"
 import { clearAuthJsCookies } from "@/utils/auth-cookies"
+
+function canTakeIntentRole(user: Parameters<typeof getStoredRoles>[0], role: string) {
+  const stored = getStoredRoles(user)
+  return stored.length === 0 || stored.includes(role)
+}
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url)
@@ -59,7 +64,7 @@ export async function GET(request: Request) {
   let user = data.user
 
   // If user signed up with an intent (employer or candidate), ensure metadata is set
-  if (intent === "employer" && !hasCompletedOnboarding(user, "employer")) {
+  if (intent === "employer" && canTakeIntentRole(user, "employer") && !hasCompletedOnboarding(user, "employer")) {
     const fullName = String(user.user_metadata?.full_name || user.user_metadata?.name || "").trim()
     const [first_name, ...rest] = fullName.split(" ")
     const updated = await supabase.auth.updateUser({
@@ -76,7 +81,7 @@ export async function GET(request: Request) {
     return redirectWithClearedAuthJs(new URL(onboardingPath("employer"), baseUrl), 303)
   }
 
-  if (intent === "candidate" && !hasCompletedOnboarding(user, "candidate")) {
+  if (intent === "candidate" && canTakeIntentRole(user, "candidate") && !hasCompletedOnboarding(user, "candidate")) {
     const fullName = String(user.user_metadata?.full_name || user.user_metadata?.name || "").trim()
     const [first_name, ...rest] = fullName.split(" ")
     const updated = await supabase.auth.updateUser({

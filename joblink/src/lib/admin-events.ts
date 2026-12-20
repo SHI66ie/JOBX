@@ -23,11 +23,11 @@ export function aiToolLabel(tool: string): string {
 }
 
 export function activeAiModel(): string | null {
-  if (process.env.GEMINI_API_KEY) {
-    return process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  }
   if (process.env.OPENAI_API_KEY) {
     return process.env.OPENAI_MODEL || "gpt-4o-mini";
+  }
+  if (process.env.GEMINI_API_KEY) {
+    return process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   }
   return null;
 }
