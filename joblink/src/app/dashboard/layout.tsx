@@ -39,6 +39,7 @@ export default async function DashboardLayout({
   const navItems = [
     { href: "/dashboard", label: "Find jobs" },
     { href: "/dashboard/applications", label: "My applications" },
+    { href: "/dashboard/premium", label: "Premium" },
     { href: "/dashboard/settings", label: "Settings" },
     ...(isAdmin ? [{ href: "/admin", label: "Admin" }] : []),
   ];

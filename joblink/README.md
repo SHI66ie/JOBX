@@ -37,6 +37,30 @@ The unique index on `device_hash` enforces one spot per device. The old per-IP u
 dropped, so people on the same network can each join. Clearing site data gives a device a new
 cookie, so the limit is a speed bump, not a hard identity check.
 
+## Premium plan (Paystack)
+
+Candidates can pay NGN 2,500 per month for JOMP Premium. Premium removes the daily AI cap
+(free accounts get 10 successful AI actions per day) and removes the JOMP watermark from CV PDFs.
+Employer and admin accounts are not capped and do not need Premium.
+
+Run [`supabase/migrations/20261224_premium_subscriptions.sql`](supabase/migrations/20261224_premium_subscriptions.sql)
+in the Supabase SQL Editor. It creates `subscriptions` and `paystack_events`, both locked to the
+service role.
+
+Setup in Paystack:
+
+1. Create a plan in the Paystack dashboard: NGN 2,500, monthly interval. Copy its plan code (`PLN_...`).
+2. Add the webhook URL `https://jomponline.com/api/paystack/webhook` in Paystack (Settings → API Keys & Webhooks).
+3. Set these server-only variables in Netlify (never `NEXT_PUBLIC_*`):
+   - `PAYSTACK_SECRET_KEY` (`sk_live_...` or `sk_test_...`)
+   - `PAYSTACK_PREMIUM_PLAN_CODE` (`PLN_...`)
+
+Checkout starts from `/dashboard/premium`. Paystack returns the browser to
+`/api/paystack/callback`, which verifies the payment before Premium turns on. Renewals and
+cancellations arrive by webhook. `paystack_events` stops a callback and webhook for the same
+charge from granting two billing periods. The Premium page and settings show the status; no
+Supabase session can write the `subscriptions` table directly.
+
 ## Admin console
 
 The admin console has its own URL and sign in:

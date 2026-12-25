@@ -50,6 +50,7 @@ import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/utils/supabase/server";
 import { generateAICVPdf, type CVPdfData } from "@/lib/cv-pdf";
 import { logActivity, logAiUsage } from "@/lib/admin-events";
+import { checkAiAccess, getPremiumStatus } from "@/lib/premium";
 import { RESUME_BUCKET } from "@/lib/resumes";
 import { isMissingColumnError, persistCandidateProfile, publicErrorMessage } from "@/lib/public-user";
 import { mergeSkills } from "@/lib/profile";
@@ -104,6 +105,27 @@ async function runAiAction<T>(
   let user: User | null = null;
   try {
     user = await requireAuthUser();
+
+    // Free candidate accounts have a daily AI cap. Premium is unlimited.
+    // Employers and admins are not on the candidate Premium plan.
+    const role = userRoleOf(user);
+    if (role !== "admin" && role !== "employer") {
+      const access = await checkAiAccess(user.id);
+      if (!access.allowed) {
+        const limitMessage = `You have used all ${access.limit} free AI actions for today. Upgrade to Premium for unlimited AI tools.`;
+        await logAiUsage({
+          userId: user.id,
+          userEmail: user.email,
+          userRole: role,
+          tool,
+          status: "error",
+          durationMs: Date.now() - startedAt,
+          errorMessage: limitMessage,
+        });
+        return { error: limitMessage };
+      }
+    }
+
     const data = await run();
     await logAiUsage({
       userId: user.id,
@@ -379,8 +401,9 @@ export async function actionSaveAICV(params: {
       return { error: "Please sign in again." };
     }
 
-    // 1. Generate watermarked PDF bytes server-side (watermark: true is default)
-    const pdfBytes = generateAICVPdf({ ...params.cvData, watermark: true });
+    // 1. Premium accounts get a clean PDF. Free accounts get the JOMP watermark.
+    const premium = await getPremiumStatus(user.id);
+    const pdfBytes = generateAICVPdf({ ...params.cvData, watermark: !premium.active });
 
     // 2. Upload to the private resumes bucket
     const fileName = `ai-cv-${Date.now()}.pdf`;

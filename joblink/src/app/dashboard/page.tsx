@@ -12,6 +12,7 @@ import { JOB_TYPES, jobTypeOf, matchSkills, sanitizeSearch, type JobListing } fr
 import { profileStrength } from "@/lib/profile";
 import { loadCandidateProfile } from "@/lib/public-user";
 import { signResume } from "@/lib/resumes";
+import { getPremiumStatus } from "@/lib/premium";
 import { cn } from "@/lib/utils";
 
 type SearchParams = { q?: string; type?: string | string[]; tab?: string; hide?: string };
@@ -28,6 +29,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
 
   const meta = user.user_metadata ?? {};
   const profile = await loadCandidateProfile(supabase, user);
+  const premium = await getPremiumStatus(user.id);
   const applicant = { ...profile, email: user.email ?? "", resumeViewUrl: await signResume(supabase, profile.resumeUrl) };
   const skills = profile.skills;
 
@@ -305,6 +307,7 @@ export default async function JobBoardPage({ searchParams }: { searchParams: Pro
           <div className="mt-3 flex">
             <AICVArranger
               initialProfile={profile}
+              isPremium={premium.active}
               label="Tidy up my CV"
               triggerClassName="inline-flex w-full justify-center items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-medium text-brand-fg hover:bg-brand-hover transition-colors"
             />

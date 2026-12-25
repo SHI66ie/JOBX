@@ -20,11 +20,14 @@ export function CVEditorModal({
   open,
   onClose,
   onSaved,
+  isPremium = false,
 }: {
   profile: CandidateProfile;
   open: boolean;
   onClose: () => void;
   onSaved?: (updatedProfile: CandidateProfile, viewUrl?: string | null) => void;
+  /** Premium accounts get a clean, watermark-free PDF. */
+  isPremium?: boolean;
 }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"edit" | "preview">("edit");
@@ -84,7 +87,7 @@ export function CVEditorModal({
         workArrangement: "Available immediately for contract or permanent positions",
         referencesNote: "References available upon request",
       },
-      watermark: true,
+      watermark: !isPremium,
     };
   }
 
@@ -111,7 +114,7 @@ export function CVEditorModal({
   function handleDownload() {
     if (!cvData) return;
     try {
-      const bytes = generateAICVPdf(cvData);
+      const bytes = generateAICVPdf({ ...cvData, watermark: !isPremium });
       const blob = new Blob([bytes as unknown as BlobPart], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -266,15 +269,17 @@ export function CVEditorModal({
               ) : (
                 /* PDF PREVIEW */
                 <div className="relative overflow-hidden rounded-xl border border-neutral-200/80 bg-surface p-6 sm:p-8 shadow-sm text-neutral-900">
-                  {/* Diagonal Watermark: Faint, faded, embedded at the back of the document */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center select-none overflow-hidden"
-                  >
-                    <span className="rotate-[-54deg] text-center text-[100px] sm:text-[140px] font-black tracking-widest text-[#01224F]/[0.06] uppercase select-none">
-                      JOMP
-                    </span>
-                  </div>
+                  {/* Diagonal Watermark: only on the free plan */}
+                  {!isPremium ? (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center select-none overflow-hidden"
+                    >
+                      <span className="rotate-[-54deg] text-center text-[100px] sm:text-[140px] font-black tracking-widest text-[#01224F]/[0.06] uppercase select-none">
+                        JOMP
+                      </span>
+                    </div>
+                  ) : null}
 
                   <div className="relative">
                     <h2 className="text-[21px] font-bold tracking-tight text-brand uppercase">
@@ -383,9 +388,11 @@ export function CVEditorModal({
                   ) : null}
 
                   {/* Footer watermark */}
-                  <div className="mt-6 border-t border-neutral-200/80 pt-3 text-center text-[11px] text-neutral-500">
-                    Created with JOMP • Free Tier Watermarked
-                  </div>
+                  {!isPremium ? (
+                    <div className="mt-6 border-t border-neutral-200/80 pt-3 text-center text-[11px] text-neutral-500">
+                      Created with JOMP • Free Tier Watermarked
+                    </div>
+                  ) : null}
                 </div>
               )}
             </>

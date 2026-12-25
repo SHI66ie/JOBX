@@ -26,11 +26,14 @@ export function AICVArranger({
   onProfileUpdated,
   triggerClassName,
   label = "Arrange CV with AI",
+  isPremium = false,
 }: {
   initialProfile: CandidateProfile;
   onProfileUpdated?: (updated: CandidateProfile, viewUrl?: string | null) => void;
   triggerClassName?: string;
   label?: string;
+  /** Premium accounts get a clean, watermark-free PDF. */
+  isPremium?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -116,7 +119,7 @@ export function AICVArranger({
       additionalInfo: cvResult.additionalInfo,
       atsKeywords: cvResult.atsKeywords || [],
       nicheStrengths: cvResult.nicheStrengths || [],
-      watermark: true,
+      watermark: !isPremium,
     };
   }
 
@@ -124,7 +127,7 @@ export function AICVArranger({
     const payload = editedPayload || (result ? getPdfPayload(result) : null);
     if (!payload) return;
     try {
-      const bytes = generateAICVPdf(payload);
+      const bytes = generateAICVPdf({ ...payload, watermark: !isPremium });
       const blob = new Blob([bytes as unknown as BlobPart], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -338,7 +341,7 @@ export function AICVArranger({
                         }`}
                       >
                         <Icon icon={EyeIcon} size={14} />
-                        CV Preview (Watermarked)
+                        {isPremium ? "CV Preview" : "CV Preview (Watermarked)"}
                       </button>
                       <button
                         type="button"
@@ -401,33 +404,39 @@ export function AICVArranger({
                   </div>
 
                   {/* Watermark notice callout */}
-                  <div className="flex items-start gap-2.5 rounded-xl border border-neutral-200/70 bg-neutral-100 p-3 text-[12px] text-neutral-700">
-                    <span className="mt-0.5 inline-block text-[14px]">🏷️</span>
-                    <div>
-                      <span className="font-semibold">JOMP Watermark Applied (Free Tier)</span>
-                      <p className="mt-0.5 text-neutral-700">
-                        A JOMP watermark is embedded in AI-generated CVs. Subscriptions to export clean, watermark-free CVs will be available in an upcoming update.
-                      </p>
+                  {!isPremium ? (
+                    <div className="flex items-start gap-2.5 rounded-xl border border-neutral-200/70 bg-neutral-100 p-3 text-[12px] text-neutral-700">
+                      <span className="mt-0.5 inline-block text-[14px]">🏷️</span>
+                      <div>
+                        <span className="font-semibold">JOMP Watermark Applied (Free Tier)</span>
+                        <p className="mt-0.5 text-neutral-700">
+                          A JOMP watermark is embedded in AI-generated CVs. Upgrade to JOMP Premium to download clean, watermark-free CVs and remove the daily AI limit.
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  ) : null}
 
                   {/* TAB 1: CV DOCUMENT PREVIEW (FINE-TUNED BENCHMARK LAYOUT) */}
                   {activeTab === "preview" ? (
                     <div className="relative overflow-hidden rounded-xl border border-neutral-200 bg-surface p-6 sm:p-8 shadow-sm">
-                      {/* Diagonal Watermark Overlay: Faint, faded, embedded at the back of the document */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center select-none overflow-hidden"
-                      >
-                        <span className="rotate-[-54deg] text-center text-[100px] sm:text-[140px] font-black tracking-widest text-[#01224F]/[0.06] uppercase select-none">
-                          JOMP
-                        </span>
-                      </div>
+                      {/* Diagonal Watermark Overlay: only on the free plan */}
+                      {!isPremium ? (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center select-none overflow-hidden"
+                        >
+                          <span className="rotate-[-54deg] text-center text-[100px] sm:text-[140px] font-black tracking-widest text-[#01224F]/[0.06] uppercase select-none">
+                            JOMP
+                          </span>
+                        </div>
+                      ) : null}
 
                       {/* Header Watermark Banner */}
                       <div className="mb-4 flex items-center justify-between border-b border-neutral-100 pb-2 text-[10.5px] uppercase tracking-wider text-neutral-500">
                         <span>JOMP AI RESUME BUILDER</span>
-                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700">Free Tier Watermark</span>
+                        {!isPremium ? (
+                          <span className="rounded-full bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700">Free Tier Watermark</span>
+                        ) : null}
                       </div>
 
                       {/* 1. Header: Name, Multi-pillar Headline, Contact, Meta */}
@@ -569,9 +578,11 @@ export function AICVArranger({
                       ) : null}
 
                       {/* Bottom Footer Watermark */}
-                      <div className="mt-6 border-t border-neutral-200 pt-3 text-center text-[11px] text-neutral-500">
-                        Created with JOMP AI • Subscribe to remove watermark • https://jomponline.com
-                      </div>
+                      {!isPremium ? (
+                        <div className="mt-6 border-t border-neutral-200 pt-3 text-center text-[11px] text-neutral-500">
+                          Created with JOMP AI • Subscribe to remove watermark • https://jomponline.com
+                        </div>
+                      ) : null}
                     </div>
                   ) : activeTab === "edit" ? (
                     <div>
@@ -788,7 +799,7 @@ export function AICVArranger({
                     className="inline-flex items-center gap-1.5 rounded-lg border border-brand/30 bg-brand/[0.07] px-4 py-2 text-[13px] font-medium text-brand hover:bg-brand/[0.14]"
                   >
                     <Icon icon={Download04Icon} size={15} />
-                    Download Watermarked PDF
+                    {isPremium ? "Download Clean PDF" : "Download Watermarked PDF"}
                   </a>
                 ) : null}
               </div>

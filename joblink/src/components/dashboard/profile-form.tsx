@@ -42,7 +42,7 @@ export function SettingsRow({
 }
 
 /** `cvLink` is a signed viewing link for the CV saved at `cvLink.path`; it goes stale once the CV changes. */
-export function ProfileForm({ initial, cvLink }: { initial: CandidateProfile; cvLink?: { path: string; url: string | null } }) {
+export function ProfileForm({ initial, cvLink, isPremium = false }: { initial: CandidateProfile; cvLink?: { path: string; url: string | null }; isPremium?: boolean }) {
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState(initial);
   const [currentCvLink, setCurrentCvLink] = useState(cvLink);
@@ -184,6 +184,7 @@ export function ProfileForm({ initial, cvLink }: { initial: CandidateProfile; cv
               </button>
               <AICVArranger
                 initialProfile={draft}
+                isPremium={isPremium}
                 onProfileUpdated={(updated, viewUrl) => {
                   setDraft(updated);
                   setSaved(updated);
@@ -242,6 +243,7 @@ export function ProfileForm({ initial, cvLink }: { initial: CandidateProfile; cv
 
       <CVEditorModal
         profile={draft}
+        isPremium={isPremium}
         open={editorModalOpen}
         onClose={() => setEditorModalOpen(false)}
         onSaved={(updated, viewUrl) => {

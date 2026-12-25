@@ -5,6 +5,7 @@ import { addRole } from "@/app/login/actions";
 import { getUserRoles } from "@/utils/auth";
 import { loadCandidateProfile } from "@/lib/public-user";
 import { signResume } from "@/lib/resumes";
+import { getPremiumStatus } from "@/lib/premium";
 import { ProfileForm, SettingsRow } from "@/components/dashboard/profile-form";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const meta = user.user_metadata ?? {};
   const profile = await loadCandidateProfile(supabase, user);
   const cvLink = { path: profile.resumeUrl, url: await signResume(supabase, profile.resumeUrl) };
+  const premium = await getPremiumStatus(user.id);
   const roles = getUserRoles(user);
   const hasEmployer = roles.includes("employer");
   const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || "Your profile";
@@ -51,7 +53,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
       <div key={tab}>
         {tab === "profile" ? (
-          <ProfileForm initial={profile} cvLink={cvLink} />
+          <ProfileForm initial={profile} cvLink={cvLink} isPremium={premium.active} />
         ) : (
           <div className="divide-y divide-neutral-100">
             <SettingsRow label="Email" hint="Where we send updates about your applications.">
