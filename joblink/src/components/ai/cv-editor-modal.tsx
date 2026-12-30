@@ -15,6 +15,62 @@ import { generateAICVPdf, type CVPdfData } from "@/lib/cv-pdf";
 import { CVFormEditor } from "./cv-form-editor";
 import { mergeSkills, type CandidateProfile } from "@/lib/profile";
 
+// Default starting template when the user wants to type their own CV from scratch.
+function buildDefaultTemplate(
+  fullName: string,
+  profile: CandidateProfile,
+  isPremium: boolean,
+): CVPdfData {
+  return {
+    fullName,
+    suggestedTitle: profile.title || "Professional Title",
+    executiveSummary: profile.bio || "Dynamic and results-driven professional with proven expertise.",
+    location: "Abuja, FCT, Nigeria",
+    targetNiche: profile.title || "Technology",
+    competencies: [
+      {
+        pillar: "Core Discipline",
+        scope: profile.skills.length ? profile.skills.join(", ") : "Strategic Execution, Problem Solving, Communication",
+      },
+    ],
+    skillsByCategory: {},
+    recommendedSkills: profile.skills,
+    structuredExperience: [
+      {
+        role: profile.title || "Senior Role",
+        company: "Leading Organization",
+        period: "2023 — Present",
+        context: "Driving strategic initiatives and technical delivery across key products.",
+        highlights: [
+          "Delivered critical high-impact deliverables on schedule with measurable improvements.",
+          "Collaborated cross-functionally to streamline operational workflows and quality.",
+        ],
+      },
+    ],
+    education: [
+      {
+        degree: "Bachelor's Degree",
+        institution: "University / Institution",
+        year: "2021",
+        details: "Relevant coursework and honors",
+      },
+    ],
+    selectedWork: [
+      {
+        title: "Flagship Project",
+        description: "End-to-end architecture, implementation, and quantified performance metrics.",
+      },
+    ],
+    additionalInfo: {
+      locationAndRelocation: "Abuja, FCT, Nigeria (Open to Relocation & Remote)",
+      languages: ["English (Fluent)"],
+      workArrangement: "Available immediately for contract or permanent positions",
+      referencesNote: "References available upon request",
+    },
+    watermark: !isPremium,
+  };
+}
+
 export function CVEditorModal({
   profile,
   open,
@@ -31,84 +87,33 @@ export function CVEditorModal({
 }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"edit" | "preview">("edit");
-  const [cvData, setCvData] = useState<CVPdfData | null>(null);
+  const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || "Your Name";
+  const [cvData, setCvData] = useState<CVPdfData | null>(() =>
+    buildDefaultTemplate(fullName, profile, isPremium),
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [isSaving, startSaving] = useTransition();
 
-  const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || "Your Name";
-
-  // Build a default starting template when user wants to type their own CV from scratch
-  function getDefaultTemplate(): CVPdfData {
-    return {
-      fullName,
-      suggestedTitle: profile.title || "Professional Title",
-      executiveSummary: profile.bio || "Dynamic and results-driven professional with proven expertise.",
-      location: "Abuja, FCT, Nigeria",
-      targetNiche: profile.title || "Technology",
-      competencies: [
-        {
-          pillar: "Core Discipline",
-          scope: profile.skills.length ? profile.skills.join(", ") : "Strategic Execution, Problem Solving, Communication",
-        },
-      ],
-      skillsByCategory: {},
-      recommendedSkills: profile.skills,
-      structuredExperience: [
-        {
-          role: profile.title || "Senior Role",
-          company: "Leading Organization",
-          period: "2023 — Present",
-          context: "Driving strategic initiatives and technical delivery across key products.",
-          highlights: [
-            "Delivered critical high-impact deliverables on schedule with measurable improvements.",
-            "Collaborated cross-functionally to streamline operational workflows and quality.",
-          ],
-        },
-      ],
-      education: [
-        {
-          degree: "Bachelor's Degree",
-          institution: "University / Institution",
-          year: "2021",
-          details: "Relevant coursework and honors",
-        },
-      ],
-      selectedWork: [
-        {
-          title: "Flagship Project",
-          description: "End-to-end architecture, implementation, and quantified performance metrics.",
-        },
-      ],
-      additionalInfo: {
-        locationAndRelocation: "Abuja, FCT, Nigeria (Open to Relocation & Remote)",
-        languages: ["English (Fluent)"],
-        workArrangement: "Available immediately for contract or permanent positions",
-        referencesNote: "References available upon request",
-      },
-      watermark: !isPremium,
-    };
-  }
-
   useEffect(() => {
     if (!open) return;
-    setLoading(true);
-    setError("");
-    setSuccess(false);
+    let cancelled = false;
 
     actionLoadSavedCV().then((res) => {
+      if (cancelled) return;
       if (res.data) {
         setCvData({
           ...res.data,
           fullName: res.data.fullName || fullName,
         });
-      } else {
-        // No saved AI CV: provide interactive template for typing their own CV
-        setCvData(getDefaultTemplate());
       }
       setLoading(false);
     });
+
+    return () => {
+      cancelled = true;
+    };
   }, [open, fullName]);
 
   function handleDownload() {

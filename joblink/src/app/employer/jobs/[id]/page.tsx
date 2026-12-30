@@ -28,7 +28,6 @@ import { signResumes } from "@/lib/resumes";
 import { AIApplicantRanker } from "@/components/employer/ai-applicant-ranker";
 import { AINoteDrafter } from "@/components/employer/ai-note-drafter";
 import { AIInclusivityAudit } from "@/components/employer/ai-inclusivity-audit";
-import type { ApplicantForRanking } from "@/lib/ai";
 
 type ApplicationRow = {
   id: string;

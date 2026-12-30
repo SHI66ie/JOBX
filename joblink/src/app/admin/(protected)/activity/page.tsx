@@ -81,8 +81,9 @@ export default async function AdminActivityPage({
   const eventType = EVENT_FILTERS.some((item) => item.value === type) ? type : "all";
 
   const adminClient = await createAdminClient();
-  const since24 = new Date(Date.now() - 86_400_000).toISOString();
-  const since7 = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const now = new Date();
+  const since24 = new Date(now.getTime() - 86_400_000).toISOString();
+  const since7 = new Date(now.getTime() - 7 * 86_400_000).toISOString();
 
   let query = adminClient
     .from("activity_events")

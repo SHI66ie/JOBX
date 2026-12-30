@@ -37,6 +37,29 @@ const PADDING = 16;
 // Default offset from bottom to ensure floater stays safely above Netlify badge (~40px tall + margin)
 const DEFAULT_BOTTOM_MARGIN = 96;
 
+function computePanelPos(buttonPos: { x: number; y: number } | null): { x: number; y: number } {
+  const currentPanelWidth = Math.min(PANEL_WIDTH, window.innerWidth - PADDING * 2);
+  const currentPanelHeight = Math.min(PANEL_HEIGHT, window.innerHeight - PADDING * 2);
+
+  if (buttonPos) {
+    let x = buttonPos.x + BUTTON_SIZE - currentPanelWidth;
+    let y = buttonPos.y - currentPanelHeight - 12;
+
+    if (y < PADDING) {
+      y = buttonPos.y + BUTTON_SIZE + 12;
+    }
+
+    x = Math.max(PADDING, Math.min(x, window.innerWidth - currentPanelWidth - PADDING));
+    y = Math.max(PADDING, Math.min(y, window.innerHeight - currentPanelHeight - PADDING));
+    return { x, y };
+  }
+
+  return {
+    x: Math.max(PADDING, window.innerWidth - currentPanelWidth - 24),
+    y: Math.max(PADDING, window.innerHeight - currentPanelHeight - DEFAULT_BOTTOM_MARGIN),
+  };
+}
+
 export function AICoPilotBubble({
   candidateName,
   candidateTitle,
@@ -60,6 +83,7 @@ export function AICoPilotBubble({
 
   // Initialize position from localStorage or calculate safe default
   useEffect(() => {
+    /* eslint-disable react-hooks/set-state-in-effect -- Saved position is read from localStorage after mount to avoid a server/client hydration mismatch. */
     try {
       const stored = localStorage.getItem(POS_STORAGE_KEY);
       if (stored) {
@@ -77,6 +101,7 @@ export function AICoPilotBubble({
     const defaultX = Math.max(PADDING, window.innerWidth - BUTTON_SIZE - 24);
     const defaultY = Math.max(PADDING, window.innerHeight - BUTTON_SIZE - DEFAULT_BOTTOM_MARGIN);
     setButtonPos({ x: defaultX, y: defaultY });
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   // Keep button and panel clamped to viewport on window resize
@@ -102,31 +127,6 @@ export function AICoPilotBubble({
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-  // Position panel intelligently near button when opened
-  useEffect(() => {
-    if (isOpen && !panelPos) {
-      const currentPanelWidth = Math.min(PANEL_WIDTH, window.innerWidth - PADDING * 2);
-      const currentPanelHeight = Math.min(PANEL_HEIGHT, window.innerHeight - PADDING * 2);
-
-      if (buttonPos) {
-        let x = buttonPos.x + BUTTON_SIZE - currentPanelWidth;
-        let y = buttonPos.y - currentPanelHeight - 12;
-
-        if (y < PADDING) {
-          y = buttonPos.y + BUTTON_SIZE + 12;
-        }
-
-        x = Math.max(PADDING, Math.min(x, window.innerWidth - currentPanelWidth - PADDING));
-        y = Math.max(PADDING, Math.min(y, window.innerHeight - currentPanelHeight - PADDING));
-        setPanelPos({ x, y });
-      } else {
-        const x = Math.max(PADDING, window.innerWidth - currentPanelWidth - 24);
-        const y = Math.max(PADDING, window.innerHeight - currentPanelHeight - DEFAULT_BOTTOM_MARGIN);
-        setPanelPos({ x, y });
-      }
-    }
-  }, [isOpen, buttonPos, panelPos]);
 
   // Pointer drag logic for floating button
   const dragButtonRef = useRef({
@@ -179,6 +179,7 @@ export function AICoPilotBubble({
         localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(finalPos));
       } catch {}
     } else {
+      setPanelPos((prev) => prev ?? computePanelPos(buttonPos));
       setIsOpen(true);
     }
   };
@@ -272,23 +273,23 @@ export function AICoPilotBubble({
     };
   }, [candidateName, candidateTitle, candidateSkills, userRole]);
 
-  const [messages, setMessages] = useState<CoPilotMessage[]>([initialWelcome]);
-  const [suggestedActions, setSuggestedActions] = useState<string[]>(starterPrompts);
-
-  // Restore previous session from sessionStorage if available
-  useEffect(() => {
+  // Restore previous session from sessionStorage if available (lazy init avoids an effect)
+  const [messages, setMessages] = useState<CoPilotMessage[]>(() => {
+    if (typeof window === "undefined") return [initialWelcome];
     try {
       const stored = sessionStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setMessages(parsed);
+          return parsed;
         }
       }
     } catch {
       // Ignore storage errors
     }
-  }, []);
+    return [initialWelcome];
+  });
+  const [suggestedActions, setSuggestedActions] = useState<string[]>(starterPrompts);
 
   // Persist messages to sessionStorage
   useEffect(() => {

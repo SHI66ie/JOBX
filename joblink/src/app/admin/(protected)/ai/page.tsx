@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { createAdminClient } from "@/utils/supabase/admin";
-import { buttonVariants } from "@/components/ui/button";
 import {
   AdminEmptyState,
   AdminPageHeader,

@@ -241,23 +241,25 @@ export function ProfileForm({ initial, cvLink, isPremium = false }: { initial: C
         </SettingsRow>
       </div>
 
-      <CVEditorModal
-        profile={draft}
-        isPremium={isPremium}
-        open={editorModalOpen}
-        onClose={() => setEditorModalOpen(false)}
-        onSaved={(updated, viewUrl) => {
-          setDraft(updated);
-          setSaved(updated);
-          if (viewUrl && updated.resumeUrl) {
-            setCurrentCvLink({ path: updated.resumeUrl, url: viewUrl });
-          }
-          setReplacingCv(false);
-          setNewFile(null);
-          setJustSaved(true);
-          setEditorModalOpen(false);
-        }}
-      />
+      {editorModalOpen ? (
+        <CVEditorModal
+          profile={draft}
+          isPremium={isPremium}
+          open
+          onClose={() => setEditorModalOpen(false)}
+          onSaved={(updated, viewUrl) => {
+            setDraft(updated);
+            setSaved(updated);
+            if (viewUrl && updated.resumeUrl) {
+              setCurrentCvLink({ path: updated.resumeUrl, url: viewUrl });
+            }
+            setReplacingCv(false);
+            setNewFile(null);
+            setJustSaved(true);
+            setEditorModalOpen(false);
+          }}
+        />
+      ) : null}
 
       {error ? (
         <p role="alert" className="auth-shake mt-2 rounded-xl bg-red-50 px-3.5 py-2.5 text-[13px] text-red-700">

@@ -33,7 +33,8 @@ export default async function AdminWaitlistPage({
   const search = q.trim().replace(/[%_,]/g, " ").trim().slice(0, 120);
 
   const adminClient = await createAdminClient();
-  const since7 = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const now = new Date();
+  const since7 = new Date(now.getTime() - 7 * 86_400_000).toISOString();
 
   let listQuery = adminClient
     .from("waitlist_signups")
