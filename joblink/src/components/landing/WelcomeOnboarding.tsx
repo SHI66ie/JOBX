@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { startOnboardingRole } from "@/app/onboarding/actions";
 import { isGoogleUser } from "@/utils/auth";
 
 export default function WelcomeOnboarding() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const welcome = searchParams.get("welcome") === "1";
   const [open, setOpen] = useState(false);
@@ -44,7 +45,7 @@ export default function WelcomeOnboarding() {
     } catch {
       // Server action may redirect; if not, fall through to a hard navigation.
     }
-    window.location.assign(`/onboarding?role=${role}`);
+    router.push(`/onboarding?role=${role}`);
   }
 
   if (!open) return null;

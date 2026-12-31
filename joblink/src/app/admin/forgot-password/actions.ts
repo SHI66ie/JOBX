@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 
@@ -17,14 +16,10 @@ export async function adminRequestPasswordReset(formData: FormData) {
     redirect(forgotUrl("Enter a valid email address."));
   }
 
-  const h = await headers();
-  const forwardedHost = h.get("x-forwarded-host") || h.get("host");
-  const proto = h.get("x-forwarded-proto") || "https";
-  const origin =
-    h.get("origin") ||
-    (forwardedHost ? `${proto}://${forwardedHost}` : "") ||
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://jomponline.com";
+  const origin = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://jomponline.com").replace(
+    /\/+$/,
+    "",
+  );
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
